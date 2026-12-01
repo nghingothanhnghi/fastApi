@@ -272,6 +272,10 @@ class SessionService:
                 package_overtime_minutes(package, session.duration_minutes)
                 if package and session.duration_minutes is not None else None
             ),
+            table_segments=None if package else snap.get("segments"),      # frozen at Stop, never recomputed
+            table_fee_rounding=(
+                Decimal(snap["segments_rounding"]) if snap.get("segments") and not package else None
+            ),
             total_table_fee=session.total_table_fee,
             total_product_fee=session.total_product_fee,
             discount=session.discount or Decimal("0"),

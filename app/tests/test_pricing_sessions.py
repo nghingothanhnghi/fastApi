@@ -111,8 +111,10 @@ def test_happy_hour_not_applied_outside_window(db):
     assert s.total_table_fee == Decimal("100000")
 
 
-def test_happy_hour_rate_kept_when_session_runs_past_the_window(db):
-    """The rule is chosen once, at start: 19:30 -> 20:30 is billed entirely at the happy-hour rate."""
+def test_happy_hour_rate_kept_when_session_runs_past_the_window(db, monkeypatch):
+    """The rule is chosen once, at start: 19:30 -> 20:30 is billed entirely at the happy-hour rate.
+    This is the default (BILLIARD_SPLIT_RATE_WINDOWS off); the split mode is covered by test_rate_window_split.py."""
+    monkeypatch.setattr(config, "SPLIT_RATE_WINDOWS", False)
     table = _table(db)
     _rule(db, PricingRuleType.PER_MINUTE, rate="60000", start=time(18, 0), end=time(20, 0))
 

@@ -27,11 +27,26 @@ def billable_minutes(start: datetime, end: datetime) -> int:
     return max(config.MIN_BILLABLE_MINUTES, math.ceil(seconds / 60))
 
 
-def _round_fee(fee: Decimal) -> Decimal:
-    unit = config.FEE_ROUNDING_UNIT
+def round_fee(fee: Decimal, unit: Decimal) -> Decimal:
+    """Round to a currency `unit` (half up), then to cents. unit 0 or 1 = no rounding beyond cents."""
     if unit > 0:
         fee = (fee / unit).to_integral_value(rounding=ROUND_HALF_UP) * unit
     return fee.quantize(CENT, rounding=ROUND_HALF_UP)
+
+
+def _round_fee(fee: Decimal) -> Decimal:
+    return round_fee(fee, config.FEE_ROUNDING_UNIT)
+
+
+def calculate_fee_segments(pieces: list[tuple[Decimal, int]], rounding_unit: Decimal) -> tuple[Decimal, list[Decimal]]:
+    """Table fee of a session cut into pieces of (hourly_rate, minutes), all per_minute.
+
+    Each piece costs rate x minutes / 60 UNROUNDED; the pieces are added and `rounding_unit` is applied
+    ONCE to the sum. Returns (fee, display amounts to the cent). fee - sum(amounts) is the rounding line.
+    Pure: no database and no config, so a frozen snapshot always gives the same answer."""
+    exact = [Decimal(str(rate)) * Decimal(int(minutes)) / Decimal(60) for rate, minutes in pieces]
+    fee = round_fee(sum(exact, Decimal("0")), rounding_unit)
+    return fee, [x.quantize(CENT, rounding=ROUND_HALF_UP) for x in exact]
 
 
 def _positive_int(value, default: int) -> int:
