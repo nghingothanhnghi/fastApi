@@ -12,6 +12,7 @@ New to the project? Read "The whole process, start to finish" first. It follows 
 
 | Change | What to do in the frontend |
 | --- | --- |
+| The bill has `table_segments` and `table_fee_rounding`, and `GET /billiard/pricing-rules/quote` has `segments` and `rounding`. They are `null` today and stay `null` until the club turns on the optional split mode (a server setting, off by default) | Nothing is required now. When `table_segments` is not null, list its lines (time range, minutes, rule, amount) under the table fee, and show `table_fee_rounding` as a "Rounding" line when it is not 0. Do not add the lines yourself: `total_table_fee` already includes them |
 | New `WS /ws/billiard?token=<JWT>`: the server tells the POS when a table, session, game or controller status changed (a type and ids only). Polling still works | Open one socket after login, refetch what a message names, and keep a slow poll as fallback. See "Live updates (WebSocket)" under Polling |
 | Billing review is now role-based: `GET /sessions/billing-review` needs `billiard.billing_review.view` and `POST /sessions/{id}/billing-review` needs `billiard.billing_review.resolve` (managers and admins by default; a trusted cashier gets them from the role's permissions). Others get `403`. The bill has a new `billing_review_audit`. `GET /controller/state` tables have `status_version`; controllers must send it as `expected_version` on `table_status` | Show the review list and the Resolve button only to users who may use them (a `403` means hide them, do not retry). Everyone still sees the badge and the Pay lock. Poll the list every 10 to 15 s |
 | A table started from the controller with a package the server cannot apply now opens the session and is flagged for **billing review**. New fields on the board (`needs_billing_review`, `requested_package_id`, `billing_review_reason`) and on the bill (those plus `billing_review_resolution`, `billing_review_note`, `billing_reviewed_by`, `billing_reviewed_at`). New `GET /sessions/billing-review` and `POST /sessions/{id}/billing-review`. Payment returns `409` until it is resolved | Show a warning badge on the board tile and a "Needs billing review" list. On the bill, hide Pay while `needs_billing_review` is true and show a Resolve button (see screen 13) |
@@ -406,7 +407,7 @@ The table controller (the physical scoreboard) can change scores and start games
 
 ### 8. Pricing rules and price quote
 
-The table fee on the bill comes from the pricing rules; the bill shows the rule that applied in `pricing_rule_name` and `pricing_params`. The rule is chosen once, when the session starts, and stays fixed for that session, so a session that runs past the end of a happy-hour window keeps the happy-hour price.
+The table fee on the bill comes from the pricing rules; the bill shows the rule that applied in `pricing_rule_name` and `pricing_params`. **Optional split mode** (a server setting, off by default): when it is on, a session that crosses a window boundary is billed in pieces. The bill then has `table_segments` (one line per piece) and, when the rounding unit changes the sum, `table_fee_rounding`; the quote has the same as `segments` and `rounding`. A session with a package, or one that touches a non-`per_minute` rule, is never split and these fields are `null`. The live total on the board already includes the split. The rule is chosen once, when the session starts, and stays fixed for that session, so a session that runs past the end of a happy-hour window keeps the happy-hour price.
 
 - `GET /billiard/pricing-rules` lists the rules. Any logged-in user can read them. Managers create (`POST`), change (`PUT /{rule_id}`) and delete (`DELETE /{rule_id}`) them. Deleting or editing a rule never changes an existing bill.
 - A rule has a `rule_type`: `per_minute`, `hourly`, `block` (set `params.block_minutes`, 1 to 1440) or `minimum_hour` (set `params.min_minutes`, 1 to 1440). Other `params` keys are dropped by the server.
@@ -763,6 +764,19 @@ interface PricingQuote {             // GET /billiard/pricing-rules/quote
   package_minutes: number | null;
   overtime_minutes: number | null;
   fee: Money;                        // table time only (package price + overtime with a package)
+  segments: RateSegment[] | null;    // split mode only; null = billed as one rule (always null with a package)
+  rounding: Money | null;            // fee minus the sum of the segment amounts
+}
+
+interface RateSegment {              // one piece of a table fee split across rate windows (all per_minute)
+  start: ISODate;
+  end: ISODate;
+  minutes: number;
+  rule_id: number | null;            // null = the table's own rate (no rule matched)
+  rule_name: string | null;
+  rule_type: "per_minute";
+  hourly_rate: Money;
+  amount: Money;                     // rate x minutes / 60, to the cent
 }
 
 interface TableUsageRow {
@@ -862,6 +876,8 @@ interface Bill {                     // GET /sessions/{id}, /stop, and every /pa
   billing_policy: string;            // per_minute | hourly | block | minimum_hour (old bills: rounded_hour)
   pricing_rule_name: string | null;
   pricing_params: Record<string, unknown>;
+  table_segments: RateSegment[] | null;   // split mode: the pieces of the table fee, frozen at Stop; null otherwise
+  table_fee_rounding: Money | null;       // total_table_fee minus the sum of the segment amounts
   package_name: string | null;       // session started with a package
   package_price: Money | null;
   package_minutes: number | null;

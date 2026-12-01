@@ -12,6 +12,7 @@ from typing import Optional
 
 from sqlalchemy.orm import Session
 
+from app.billiard import config
 from app.billiard.models import BilliardPackage, BilliardTable, SessionItem, SessionStatus, TableSession
 from app.billiard.models.session import (
     BILLING_REVIEW_REQUIRED, BILLING_REVIEW_RESOLVED, REVIEW_ASSIGN_PACKAGE, REVIEW_CONFIRM_NORMAL,
@@ -19,7 +20,7 @@ from app.billiard.models.session import (
 from app.billiard.services.billing_service import billing_service, snapshot_package
 from app.billiard.services.game_lifecycle import cancel_active_game, close_active_game
 from app.billiard.services.table_lifecycle import mark_available, mark_playing
-from app.billiard.utils.billing import CENT, as_utc, billable_minutes
+from app.billiard.utils.billing import CENT, as_utc
 
 
 def resolve_time(at: Optional[datetime], floor: Optional[datetime] = None) -> tuple[datetime, str]:
@@ -110,6 +111,10 @@ def _set_package(session: TableSession, package: BilliardPackage) -> None:
     session.package_name = package.name
     session.package_price = Decimal(snap["price"])
     session.package_snapshot = snap
+    frozen = session.pricing_snapshot or {}
+    if "segments" in frozen:                   # a package session is never split: drop pieces frozen before it
+        frozen = {k: v for k, v in frozen.items() if k not in ("segments", "segments_rounding")}
+        session.pricing_snapshot = frozen
 
 
 def open_session(
@@ -136,7 +141,13 @@ def open_session(
     # The rule is chosen once, by the start time, and frozen into the session
     # (rate + rule type + params). With no matching rule this is exactly the old
     # behaviour: table rate + configured default policy.
-    quote = billing_service.quote_for_table(db, table, start)
+    # Split mode (flag on, no package): also freeze the club's rule windows, and choose the start rule the way
+    # the split does (a window is half-open, so a session starting exactly at its end is already outside it).
+    record_windows = config.SPLIT_RATE_WINDOWS and package is None
+    quote = billing_service.quote_for_table(db, table, start + timedelta(microseconds=1) if record_windows else start)
+    snapshot = quote.snapshot(start)
+    if record_windows:
+        snapshot["windows"] = billing_service.snapshot_windows(db, table)
     session = TableSession(
         table_id=table.id,
         start_time=start,
@@ -144,7 +155,7 @@ def open_session(
         status=SessionStatus.ACTIVE,
         hourly_rate=quote.hourly_rate,                 # snapshot
         billing_policy=quote.rule_type,                # snapshot
-        pricing_snapshot=quote.snapshot(start),        # snapshot (rule id/name/params)
+        pricing_snapshot=snapshot,                     # snapshot (rule id/name/params, + windows in split mode)
         opened_by_id=opened_by_id,
         ends_at=start + timedelta(minutes=planned_minutes) if planned_minutes else None,
     )
@@ -268,8 +279,12 @@ def finalize_stop(
     """Complete an ACTIVE session: official duration + fee, close its running
     game, free the table. Caller must have checked status == ACTIVE."""
     end, source = resolve_time(at, floor=session.start_time)
-    minutes = billable_minutes(session.start_time, end)
-    fee = billing_service.table_fee(session, minutes)   # from the session's own snapshot
+    result = billing_service.session_fee(session, end)   # from the session's own snapshot (same as the live total)
+    minutes, fee = result.minutes, result.fee
+    if result.segments is not None:                      # freeze the breakdown: an old bill never recomputes
+        session.pricing_snapshot = {
+            **(session.pricing_snapshot or {}), "segments": result.segments, "segments_rounding": str(result.rounding),
+        }
 
     session.end_time = end
     session.end_time_source = source

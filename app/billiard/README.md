@@ -311,7 +311,26 @@ Code: `utils/billing.py` (the math) and `services/billing_service.py` (which rul
 2. a rule for this specific table over an all-tables rule, then
 3. the newest rule (highest id).
 
-The rule is chosen **once**. A session that runs past the end of a happy-hour window keeps the happy-hour rate. If no rule matches, the table's own `hourly_rate` and the default policy from `BILLIARD_BILLING_POLICY` are used. The chosen rate, rule type and parameters are frozen into the session (`hourly_rate`, `billing_policy`, `pricing_snapshot`).
+The rule is chosen **once**. A session that runs past the end of a happy-hour window keeps the happy-hour rate. If no rule matches, the table's own `hourly_rate` and the default policy from `BILLIARD_BILLING_POLICY` are used. The chosen rate, rule type and parameters are frozen into the session (`hourly_rate`, `billing_policy`, `pricing_snapshot`). The optional split mode below changes this, only when it is switched on.
+
+### Optional: split a session across rate windows (`BILLIARD_SPLIT_RATE_WINDOWS`, OFF by default)
+
+Design, worked examples and the policies the owner approved: `RATE_WINDOWS_DESIGN.md`. With the flag **off** (the default) nothing described here happens. **Do not switch it on in production until the regression has passed and activation has been approved separately.**
+
+**What it does.** A session that starts at 20:30 and ends at 23:15 across a 22:00 night window is billed 90 min at the standard rate plus 75 min at the night rate, instead of all 165 min at the start rate. Prices can also go **up**: a session that leaves a cheap window is billed the normal rate for the rest.
+
+**When it applies** (all must be true, otherwise the **whole** session is billed exactly as before, never a partial split):
+- the session was opened while the flag was on, and without a package;
+- every piece of the session is won by a `per_minute` rule (or by the table's own rate when the default policy is `per_minute`). One `hourly`, `block` or `minimum_hour` piece sends the whole session back to the single start rule;
+- the session has no package. A package session (included part and overtime) is **never** split, even if the package was added later by a billing review.
+
+**Frozen at Start.** `pricing_snapshot["windows"]` holds everything needed to reproduce the cut: the club timezone, every active rule that applies to the table (id, name, type, rate, params, weekdays, time window, priority, whether it is table-specific), the table's own rate and default policy for when no rule matches, and the rounding unit and minimum billable minutes in force at Start. Editing, adding or deleting a rule, changing the timezone or the config, or turning the flag on or off never reprices an existing session: a session without `windows` is billed as before, one with `windows` is cut from them alone. No migration is needed (the JSON column already exists).
+
+**How it is cut.** Boundaries are every rule's start and end time and midnight, in the club timezone. Windows are half-open `[start, end)`; the overnight and day-of-week rules of rule selection are reused (after midnight belongs to the previous day's window). Minutes are rounded up **once** on the whole session and shared out by cumulative rounding, so the pieces add up to the billable minutes; a partial minute across a boundary goes to the earlier piece. Each piece costs rate x minutes / 60 unrounded; the pieces are added and `BILLIARD_FEE_ROUNDING_UNIT` is applied **once** to the sum (the bill shows the difference as `table_fee_rounding`). The minimum billable minutes apply once to the whole session; a shortfall is charged at the first piece's rate.
+
+**Where it shows.** The bill has `table_segments` (frozen at Stop, never recomputed) and `table_fee_rounding`; `GET /pricing-rules/quote` has `segments` and `rounding`; both are `null` when the session was billed as one rule or has a package. The live total on `GET /tables/active` uses the same function as Stop (`billing_service.session_fee`), so they cannot differ.
+
+**Three separate steps** (do not merge them): 1. implementation and tests (done); 2. regression verification on a copy of production data; 3. activation, by setting `BILLIARD_SPLIT_RATE_WINDOWS=true` after explicit approval. Switching it off again only stops **new** sessions from recording windows; open and closed sessions keep their bills.
 
 ### Step 2: billable minutes
 
@@ -370,6 +389,7 @@ Grand total:     310,000
 | `BILLIARD_BILLING_POLICY` | `per_minute` | Rule type for **new** sessions when no pricing rule matches (`per_minute` or `rounded_hour`) |
 | `BILLIARD_MIN_BILLABLE_MINUTES` | `1` | Minimum minutes to charge |
 | `BILLIARD_FEE_ROUNDING_UNIT` | `1` | Round the table fee to this unit (`1` = no rounding) |
+| `BILLIARD_SPLIT_RATE_WINDOWS` | `false` | Optional: new sessions also freeze the rule windows at Start and are split across them (see "Optional: split a session across rate windows"). **Keep off until activation is approved** |
 | `BILLIARD_CURRENCY` | `VND` | Currency label on bills and payments |
 | `BILLIARD_TIMEZONE` | `Asia/Ho_Chi_Minh` | The club's time zone. Report ranges, rule time windows and the `quote` `at` parameter (when sent without an offset) are read in this zone; stored times are UTC |
 | `BILLIARD_MAX_CLOCK_AHEAD_SECONDS` | `120` | How far ahead of the server a controller timestamp may be before the event is rejected |
@@ -682,7 +702,6 @@ Product and Payments remain the source of truth for their own data. Billiard onl
 | Feature | Idea |
 |---------|------|
 | **RS485 firmware** | Controller firmware and the physical display/button protocol |
-| **Split bills across rate windows** | Today one rule covers the whole session. Splitting a bill across rate windows is a possible later change |
 
 ---
 
@@ -703,6 +722,7 @@ Run from the project root, for example `python -m pytest app/tests/test_game_ser
 | `test_event_handlers_extra.py` | `time_extend` (device-time base, bad minutes, no or stopped session, package/items/billing/review untouched), `table_status` (all transitions, `playing` rejected, active session conflict, no-op repeat), `button_press` (every action, unknown action, no game), `device_error` (stored, truncated, shown in `/controller/status`), idempotency, `device_seq` order and cursor, tenant isolation, clock rules |
 | `test_table_status.py` | Reserve / maintenance / release rules, blocked start, playing and inactive tables, tenant 404, manager-only routes |
 | `test_game_service.py` | Game numbering, one active game, scores up/down/never negative, new game keeps billing, tenant 404, clamped device clock, stop closes the game |
+| `test_rate_window_split.py` | The flag (default off), the worked examples, mixed types fall back as a whole, overnight and weekday windows, club timezone, rounding and minimum applied once, the Start snapshot content, frozen at Start (rule edits, flag changes), historical bills reproduce, live total equals Stop, packages unchanged with the flag on and off, quote and bill |
 | `test_pricing_sessions.py` | Rule selection, happy hour, day windows, block pricing, snapshots survive rule edits, live total, bill rule name |
 | `test_event_service.py` | Device score wins, duplicates, ordering by `device_seq`, rejected vs duplicate, contiguous cursor, authentication |
 | `test_event_sessions.py` | Session/game start and stop from the controller, adopt existing sessions, clock rules, full offline replay, HTTP endpoints |

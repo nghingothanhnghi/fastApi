@@ -5,6 +5,7 @@ from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
+from app.billiard.schemas.pricing import RateSegmentOut
 from app.payments.schemas.order import PaymentLineResponse
 
 
@@ -153,6 +154,11 @@ class BillResponse(BaseModel):
     billing_review_audit: Optional[dict[str, Any]] = None   # action, resolver_roles, before / after bill
     billing_reviewed_by: Optional[str] = None
     billing_reviewed_at: Optional[datetime] = None
+
+    # Split mode: the pieces the table fee is made of (frozen at Stop; null when it was billed as one rule or a
+    # package applies). total_table_fee = sum of the amounts + table_fee_rounding.
+    table_segments: Optional[list[RateSegmentOut]] = None
+    table_fee_rounding: Optional[Decimal] = None
 
     total_table_fee: Decimal
     total_product_fee: Decimal

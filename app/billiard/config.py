@@ -26,6 +26,11 @@ MAX_OFFLINE_HOURS = int(os.getenv("BILLIARD_MAX_OFFLINE_HOURS", "48"))
 TIMEZONE = os.getenv("BILLIARD_TIMEZONE", "Asia/Ho_Chi_Minh")
 LOCAL_TZ = ZoneInfo(TIMEZONE)
 
+# Split a session's table fee across pricing-rule windows (see RATE_WINDOWS_DESIGN.md). OFF by default.
+# It only decides whether a NEW session records the rule windows at Start; a session without them is
+# billed as before, and a session that has them is never repriced when this changes.
+SPLIT_RATE_WINDOWS = os.getenv("BILLIARD_SPLIT_RATE_WINDOWS", "false").strip().lower() in ("1", "true", "yes", "on")
+
 # Controller watchdog: a device silent for MORE than this is stored and shown as offline.
 OFFLINE_AFTER_SECONDS = int(os.getenv("BILLIARD_OFFLINE_AFTER_SECONDS", "90"))
 # How often the watchdog job looks for silent controllers.

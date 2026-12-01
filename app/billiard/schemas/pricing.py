@@ -107,6 +107,18 @@ class PricingRuleOut(BaseModel):
     created_at: datetime
 
 
+class RateSegmentOut(BaseModel):
+    """One piece of a table fee that was split across rate windows (all per_minute)."""
+    start: datetime
+    end: datetime
+    minutes: int
+    rule_id: Optional[int] = None         # None = the table's own rate (no rule matched)
+    rule_name: Optional[str] = None
+    rule_type: str = "per_minute"
+    hourly_rate: Decimal
+    amount: Decimal                       # rate x minutes / 60, to the cent
+
+
 class PricingQuoteOut(BaseModel):
     table_id: int
     at: datetime
@@ -122,3 +134,5 @@ class PricingQuoteOut(BaseModel):
     package_minutes: Optional[int] = None
     overtime_minutes: Optional[int] = None
     fee: Decimal                    # table time only (package price + overtime when a package is given)
+    segments: Optional[list[RateSegmentOut]] = None   # split mode only: the pieces added up; None = billed as one rule
+    rounding: Optional[Decimal] = None                # fee minus the sum of the segment amounts (the rounding unit, applied once)

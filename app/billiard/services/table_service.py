@@ -14,7 +14,7 @@ from app.billiard.services.billing_service import billing_service, package_overt
 from app.billiard.services.package_service import package_service
 from app.billiard.services import session_lifecycle, table_lifecycle
 from app.billiard.services.session_lifecycle import open_session
-from app.billiard.utils.billing import as_utc, billable_minutes
+from app.billiard.utils.billing import as_utc
 from app.user.models.user import User
 
 
@@ -220,8 +220,8 @@ class TableService:
         now = datetime.now(timezone.utc)
         out = []
         for s in sessions:
-            minutes = billable_minutes(as_utc(s.start_time), now)
-            table_fee = billing_service.table_fee(s, minutes)   # same function as the final bill
+            fee = billing_service.session_fee(s, now)           # same function as the final bill (Stop)
+            minutes, table_fee = fee.minutes, fee.fee
             product_fee = s.total_product_fee
             discount = session_lifecycle.discount_amount(s, table_fee + product_fee)
             ends_at = as_utc(s.ends_at) if s.ends_at else None
