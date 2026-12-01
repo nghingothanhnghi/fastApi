@@ -387,6 +387,8 @@ The existing `app/utils/connection_manager.py` is built for hardware detection (
 
 ### J. Split bills across rate windows (L), needs a decision
 
+**J0 design page written: see `RATE_WINDOWS_DESIGN.md` (worked examples and the policies to sign off). No code yet.**
+
 Today one rule is chosen at Start (`billing_service` header comment). A 20:00 to 23:00 session that crosses a 22:00 happy-hour window is billed all at the start rate.
 
 **Proposal:** compute the fee per **segment** and store the breakdown in `pricing_snapshot["segments"]`. Only `per_minute` can be split cleanly. For `hourly`, `block`, `minimum_hour` the meaning of "rounded up" per segment is a business choice.
