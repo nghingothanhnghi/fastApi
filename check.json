@@ -1,0 +1,27 @@
+{
+ "categories": {
+  "compared=new fee vs previous calculation": 88,
+  "discount=discount": 4,
+  "discount=no_discount": 84,
+  "overtime=no_overtime": 87,
+  "overtime=overtime": 1,
+  "package=no_package": 86,
+  "package=package": 2,
+  "payment=paid": 59,
+  "payment=unpaid": 29,
+  "review=none": 88,
+  "rule_type=block": 6,
+  "rule_type=hourly": 59,
+  "rule_type=per_minute": 23,
+  "status=active": 3,
+  "status=completed": 85,
+  "total=sessions": 88
+ },
+ "failures": [],
+ "flag": false,
+ "j_needs_new_columns": false,
+ "notes": [],
+ "now": "2026-12-02T07:36:36.979271+00:00",
+ "pre_existing_drift": {},
+ "schema_missing": []
+}
