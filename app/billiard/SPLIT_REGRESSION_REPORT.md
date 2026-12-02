@@ -61,3 +61,23 @@ Run on a COPY (never the live DB), flag unset/false:
 The tool refuses to run without `--confirm-copy`, is read-only (`PRAGMA query_only` / `SET TRANSACTION READ ONLY`),
 rolls back, and prints ids/categories/amounts only. Pass criteria: 0 failures from `check`, 0 differences from `compare`;
 "pre-existing drift" lines are informational (stored totals that differ from a recomputation were already so before J).
+
+## 7. Result of the production-copy run (2026-12-02, run by the data owner on a copy of the real database)
+Flag `BILLIARD_SPLIT_RATE_WINDOWS` = false. Backend: SQLite. No deployment configuration changed.
+
+| Check | Result |
+|---|---|
+| `check`: new `session_fee` vs previous calculation | 88 of 88 sessions match, 0 failures |
+| Pre-existing drift (stored totals vs recomputation) | none |
+| Schema | nothing missing: no migration or backfill needed |
+| `compare`: previous release (pre-J) vs new code, flag off | **0 differences** |
+| Sessions compared | 88 (85 completed, 3 active), of which 59 already paid |
+| Live board rows | 3, identical |
+| Price quotes | 1,372, identical |
+
+Coverage of that copy: per_minute 23, hourly 59, block 6; 2 package sessions, 1 with overtime, 4 with discounts.
+It has no minimum_hour, rounded_hour or billing-review-resolution sessions; those, and more package/overtime
+cases, are covered by the synthetic run in section 2 (0 differences). The split path is not exercised on existing
+data because the flag is off; it is covered by the split tests and the half-open boundary tests.
+
+Step 2 passed. **Production activation is still NOT approved**; it waits for explicit approval from the owner.
