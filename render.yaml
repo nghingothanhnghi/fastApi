@@ -22,3 +22,8 @@ services:
         value: PAY
       - key: SEPAY_WEBHOOK_SECRET
         sync: false
+      # --- Billiard: split a session's table fee across rate windows (roadmap J). Approved 2026-12-02.
+      # Affects only sessions STARTED after this is on; running and past sessions keep their frozen price.
+      # Roll back by setting it to "false" (new sessions stop being split; split sessions keep their bill).
+      - key: BILLIARD_SPLIT_RATE_WINDOWS
+        value: "true"

@@ -387,7 +387,7 @@ The existing `app/utils/connection_manager.py` is built for hardware detection (
 
 ### J. Split bills across rate windows (L), needs a decision
 
-**J0 approved. J1 to J6 are implemented behind `BILLIARD_SPLIT_RATE_WINDOWS` (default `false`) and are NOT activated.** See `RATE_WINDOWS_DESIGN.md` and the README section "Optional: split a session across rate windows". Deliberate details: the start rule is chosen half-open when windows are recorded; rates in the snapshot are quantized to cents; the segment breakdown is frozen into `pricing_snapshot["segments"]` with `segments_rounding`. Activation is a separate approval after the regression on production data.
+**J0 approved. J1 to J6 are implemented behind `BILLIARD_SPLIT_RATE_WINDOWS` (code default `false`) and were ACTIVATED on 2026-12-02 after the production-copy regression passed and the owner approved (`render.yaml` sets it to `true`).** See `RATE_WINDOWS_DESIGN.md` and the README section "Optional: split a session across rate windows". Deliberate details: the start rule is chosen half-open when windows are recorded; rates in the snapshot are quantized to cents; the segment breakdown is frozen into `pricing_snapshot["segments"]` with `segments_rounding`. Activation was a separate approval, given after the regression on production data.
 
 Today one rule is chosen at Start (`billing_service` header comment). A 20:00 to 23:00 session that crosses a 22:00 happy-hour window is billed all at the start rate.
 
