@@ -1,6 +1,6 @@
 # Item J0: Split bills across rate windows (design spike, for sign-off)
 
-**Status: approved and implemented behind the flag (default OFF); NOT activated.** Activation is a separate approval. The mode is optional and OFF by default
+**Status: approved, implemented, regression-verified and ACTIVATED on 2026-12-02 by the owner's explicit approval (`BILLIARD_SPLIT_RATE_WINDOWS=true` in `render.yaml`; the code default stays `false`).** The mode is optional and OFF by default
 (`BILLIARD_SPLIT_RATE_WINDOWS=false`). Approve the examples and the policies in section 5, then J1 to J6 are built.
 All amounts below were computed with the real `calculate_fee` code, not by hand.
 

@@ -80,4 +80,7 @@ It has no minimum_hour, rounded_hour or billing-review-resolution sessions; thos
 cases, are covered by the synthetic run in section 2 (0 differences). The split path is not exercised on existing
 data because the flag is off; it is covered by the split tests and the half-open boundary tests.
 
-Step 2 passed. **Production activation is still NOT approved**; it waits for explicit approval from the owner.
+Step 2 passed. The owner approved activation on 2026-12-02 (section 8).
+
+## 8. Activation (2026-12-02)
+`BILLIARD_SPLIT_RATE_WINDOWS=true` is set in `render.yaml` (the code default stays `false`). Only sessions started after the deploy are split; running and past sessions keep their frozen price. Rollback: set it to `false` (new sessions stop being split; sessions already split keep their frozen bill).
