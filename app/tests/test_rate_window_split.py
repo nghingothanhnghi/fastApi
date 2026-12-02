@@ -636,3 +636,86 @@ def test_nothing_changes_in_the_database_schema(db, club, split):
     stored = db.get(TableSession, s.id)
     assert stored.status == SessionStatus.COMPLETED and stored.pricing_snapshot["windows"]["rules"][0]["name"] == "Night"
     assert len(stored.pricing_snapshot["segments"]) == 2
+
+
+# ---------------------------------------------------------------- the half-open boundary at 02:00 (review item)
+# Night = 22:00-02:00, Standard (name None, the table default) = the table rate. A window includes its start and excludes its end: [22:00, 02:00).
+# Day 6 is Tuesday; the Night window that ends at 02:00 on the 6th started at 22:00 on the 5th.
+
+STD = None                                                      # the default (table-rate) piece has no rule name
+
+
+def _names(session):
+    return [name for _, name, _ in seg_view(session)]
+
+
+def test_start_at_01_59_59_has_a_one_second_night_piece_then_standard(db, club, split):
+    night(db)
+    db.commit()
+    _, table = club
+    start = L(1, 59, day=6, s=59)
+    s = run(db, table, start, start + timedelta(hours=1))        # ends 02:59:59
+    view = seg_view(s)
+    assert [n for _, n, _ in view] == ["Night", STD]
+    assert sum(m for m, _, _ in view) == 60                     # 3600 s -> 60 minutes in total
+    assert s.pricing_snapshot["rule_id"] is not None             # 01:59:59 is inside [22:00, 02:00): Night at Start
+    first = s.pricing_snapshot["segments"][0]                    # the Night piece spans one second (01:59:59 -> 02:00:00)
+    assert (datetime.fromisoformat(first["end"]) - datetime.fromisoformat(first["start"])).total_seconds() == 1
+    assert D(first["minutes"]) == 1                              # ...and is billed as one minute (rounded up once, cumulatively)
+    assert s.total_table_fee == D("59667")                       # 1 min Night 666.67 + 59 min Standard 59,000 = 59,666.67 -> 59,667
+
+
+@pytest.mark.parametrize("h,m,s", [(2, 0, 0), (2, 0, 1)])
+def test_start_at_or_after_02_00_00_is_standard_only(db, club, split, h, m, s):
+    night(db)
+    db.commit()
+    _, table = club
+    start = L(h, m, day=6, s=s)
+    run_ = run(db, table, start, start + timedelta(minutes=30))
+    assert _names(run_) == [STD]
+    assert run_.total_table_fee == D("30000")                    # 30 min at 60,000/h
+    assert run_.pricing_snapshot["rule_id"] is None              # the Start rule is chosen half-open too: not Night
+
+
+@pytest.mark.parametrize("end_h,end_m,end_s,expected", [
+    (1, 59, 59, ["Night"]),                 # ends inside the window
+    (2, 0, 0, ["Night"]),                   # ends exactly at the excluded end: nothing is charged at Standard
+    (2, 0, 1, ["Night", STD]),       # one second past it: a 1-second Standard piece (rounded up to a minute)
+])
+def test_stop_around_0200_charges_each_side_of_the_half_open_boundary(db, club, split, end_h, end_m, end_s, expected):
+    night(db)
+    db.commit()
+    _, table = club
+    s = run(db, table, L(1, 0, day=6), L(end_h, end_m, day=6, s=end_s))
+    assert _names(s) == expected
+
+
+def test_stop_at_02_00_01_bills_sixty_night_minutes_plus_one_standard_minute(db, club, split):
+    night(db)
+    db.commit()
+    _, table = club
+    s = run(db, table, L(1, 0, day=6), L(2, 0, day=6, s=1))      # 60 min 1 s -> 61 billable minutes
+    assert seg_view(s) == [(60, "Night", D("40000.00")), (1, STD, D("1000.00"))]
+    assert s.total_table_fee == D("41000")
+
+
+def test_stop_at_02_00_00_is_exactly_sixty_night_minutes(db, club, split):
+    night(db)
+    db.commit()
+    _, table = club
+    s = run(db, table, L(1, 0, day=6), L(2, 0, day=6))
+    assert seg_view(s) == [(60, "Night", D("40000.00"))]
+    assert s.total_table_fee == D("40000")
+
+
+def test_flag_off_keeps_the_old_inclusive_start_rule_at_02_00_00(db, club, monkeypatch):
+    """Documented difference: with the flag OFF a session that starts exactly at 02:00:00 still gets Night
+    (the old _matches treats the end time as inclusive). Only flag-on sessions use the half-open rule."""
+    monkeypatch.setattr(config, "SPLIT_RATE_WINDOWS", False)
+    night(db)
+    db.commit()
+    _, table = club
+    s = run(db, table, L(2, 0, day=6), L(2, 30, day=6))
+    assert s.pricing_snapshot["rule_type"] == "per_minute"
+    assert s.total_table_fee == D("20000")                       # 30 min at the Night rate 40,000/h
+    assert "windows" not in s.pricing_snapshot and "segments" not in s.pricing_snapshot
