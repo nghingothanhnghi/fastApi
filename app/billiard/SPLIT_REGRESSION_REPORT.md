@@ -4,7 +4,7 @@ Status: J1-J6 code-complete and merged behind `BILLIARD_SPLIT_RATE_WINDOWS` (def
 **Not activated. No deployment configuration was changed.** Activation needs explicit approval after the
 production-copy run below has been done by the owner of the data.
 
-## 1. Code-review map (`git diff a0e313e..origin/main`, 7 source files, +243/-19; no model/migration file touched)
+## 1. Code-review map (`git diff a0e313e..origin/main`, 8 source files, +245/-17; no model or migration file touched)
 
 | Area | Change |
 |---|---|
@@ -25,7 +25,7 @@ In every other case it runs the old path verbatim: `billable_minutes` then `tabl
   `verify_billiard_split.py dump` + `compare`: every bill, stored total, live total, board row and 1,512 price quotes
   identical (0 differences). The compare step was mutation-checked (a changed amount is reported).
 * Dataset (synthetic, created by the OLD code; see section 6): 43 sessions in 2 clubs: per_minute 26, block 6,
-  hourly 4, minimum_hour 4, rounded_hour 3; 9 package sessions (5 with overtime counted across all sessions),
+  hourly 4, minimum_hour 4, rounded_hour 3; 9 package sessions, 5 sessions with overtime,
   6 with discounts, 2 billing-review resolutions, 2 cancelled, 4 active, 19 marked paid, 3 with no pricing snapshot.
 * Flag ON over the same data: the existing sessions, stored totals, live totals and board are still identical (nothing
   is frozen on them); only quotes for NEW sessions differ (96 of 1,512 quote cells touch a Night window).
