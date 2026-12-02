@@ -1,0 +1,320 @@
+{
+ "_about": "RS485 frames between the STM32 table unit and the ESP32, with the backend event each one becomes. CRC-16/MODBUS, little-endian. The ESP32 adds event_id, device_seq, timestamp, clock_synced, local ids (and expected_version for table_status). `frames` is ONE ordered scenario for table address 1 = table_id 1.",
+ "addr_to_table": {
+  "1": 1
+ },
+ "frames": [
+  {
+   "name": "heartbeat_v1_2_3",
+   "note": "",
+   "frame_hex": "aa 01 0b 04 01 01 02 03 ea 26",
+   "addr": 1,
+   "cmd": 11,
+   "frame_counter": 1,
+   "event": "heartbeat",
+   "table_id": 1,
+   "data": {
+    "firmware_version": "1.2.3"
+   }
+  },
+  {
+   "name": "session_start",
+   "note": "package_id 0 = no package: data is empty",
+   "frame_hex": "aa 01 03 03 02 00 00 e4 4e",
+   "addr": 1,
+   "cmd": 3,
+   "frame_counter": 2,
+   "event": "session_start",
+   "table_id": 1,
+   "data": {}
+  },
+  {
+   "name": "game_start",
+   "note": "",
+   "frame_hex": "aa 01 05 01 03 50 48",
+   "addr": 1,
+   "cmd": 5,
+   "frame_counter": 3,
+   "event": "game_start",
+   "table_id": 1,
+   "data": {}
+  },
+  {
+   "name": "score_3_2",
+   "note": "",
+   "frame_hex": "aa 01 02 05 04 00 03 00 02 22 53",
+   "addr": 1,
+   "cmd": 2,
+   "frame_counter": 4,
+   "event": "score_change",
+   "table_id": 1,
+   "data": {
+    "score_a": 3,
+    "score_b": 2
+   }
+  },
+  {
+   "name": "button_score_a_up",
+   "note": "",
+   "frame_hex": "aa 01 01 02 05 01 7b 6c",
+   "addr": 1,
+   "cmd": 1,
+   "frame_counter": 5,
+   "event": "button_press",
+   "table_id": 1,
+   "data": {
+    "action": "score_a_up"
+   }
+  },
+  {
+   "name": "button_score_a_down",
+   "note": "",
+   "frame_hex": "aa 01 01 02 06 02 3b 9d",
+   "addr": 1,
+   "cmd": 1,
+   "frame_counter": 6,
+   "event": "button_press",
+   "table_id": 1,
+   "data": {
+    "action": "score_a_down"
+   }
+  },
+  {
+   "name": "button_score_b_up",
+   "note": "",
+   "frame_hex": "aa 01 01 02 07 03 fb cd",
+   "addr": 1,
+   "cmd": 1,
+   "frame_counter": 7,
+   "event": "button_press",
+   "table_id": 1,
+   "data": {
+    "action": "score_b_up"
+   }
+  },
+  {
+   "name": "button_score_b_down",
+   "note": "",
+   "frame_hex": "aa 01 01 02 08 04 bf ff",
+   "addr": 1,
+   "cmd": 1,
+   "frame_counter": 8,
+   "event": "button_press",
+   "table_id": 1,
+   "data": {
+    "action": "score_b_down"
+   }
+  },
+  {
+   "name": "button_reset_score",
+   "note": "",
+   "frame_hex": "aa 01 01 02 09 05 7f af",
+   "addr": 1,
+   "cmd": 1,
+   "frame_counter": 9,
+   "event": "button_press",
+   "table_id": 1,
+   "data": {
+    "action": "reset_score"
+   }
+  },
+  {
+   "name": "score_5_4",
+   "note": "",
+   "frame_hex": "aa 01 02 05 0a 00 05 00 04 2b 91",
+   "addr": 1,
+   "cmd": 2,
+   "frame_counter": 10,
+   "event": "score_change",
+   "table_id": 1,
+   "data": {
+    "score_a": 5,
+    "score_b": 4
+   }
+  },
+  {
+   "name": "button_new_game",
+   "note": "ESP32 adds local_game_id (finished) and data.new_local_game_id",
+   "frame_hex": "aa 01 01 02 0b 06 3e ce",
+   "addr": 1,
+   "cmd": 1,
+   "frame_counter": 11,
+   "event": "button_press",
+   "table_id": 1,
+   "data": {
+    "action": "new_game"
+   }
+  },
+  {
+   "name": "score_reset",
+   "note": "",
+   "frame_hex": "aa 01 0c 01 0c c0 4e",
+   "addr": 1,
+   "cmd": 12,
+   "frame_counter": 12,
+   "event": "score_reset",
+   "table_id": 1,
+   "data": {}
+  },
+  {
+   "name": "time_extend_30",
+   "note": "",
+   "frame_hex": "aa 01 08 03 0d 00 1e f1 84",
+   "addr": 1,
+   "cmd": 8,
+   "frame_counter": 13,
+   "event": "time_extend",
+   "table_id": 1,
+   "data": {
+    "minutes": 30
+   }
+  },
+  {
+   "name": "device_error_e0042",
+   "note": "",
+   "frame_hex": "aa 01 0a 03 0e 00 2a 79 93",
+   "addr": 1,
+   "cmd": 10,
+   "frame_counter": 14,
+   "event": "device_error",
+   "table_id": 1,
+   "data": {
+    "code": "E0042"
+   }
+  },
+  {
+   "name": "new_game_with_final_score",
+   "note": "",
+   "frame_hex": "aa 01 07 05 0f 00 07 00 03 52 93",
+   "addr": 1,
+   "cmd": 7,
+   "frame_counter": 15,
+   "event": "new_game",
+   "table_id": 1,
+   "data": {
+    "score_a": 7,
+    "score_b": 3
+   }
+  },
+  {
+   "name": "button_end_game",
+   "note": "",
+   "frame_hex": "aa 01 01 02 10 07 f5 fe",
+   "addr": 1,
+   "cmd": 1,
+   "frame_counter": 16,
+   "event": "button_press",
+   "table_id": 1,
+   "data": {
+    "action": "end_game"
+   }
+  },
+  {
+   "name": "game_start_again",
+   "note": "",
+   "frame_hex": "aa 01 05 01 11 d0 45",
+   "addr": 1,
+   "cmd": 5,
+   "frame_counter": 17,
+   "event": "game_start",
+   "table_id": 1,
+   "data": {}
+  },
+  {
+   "name": "game_end_with_score",
+   "note": "",
+   "frame_hex": "aa 01 06 05 12 00 02 00 01 3f 91",
+   "addr": 1,
+   "cmd": 6,
+   "frame_counter": 18,
+   "event": "game_end",
+   "table_id": 1,
+   "data": {
+    "score_a": 2,
+    "score_b": 1
+   }
+  },
+  {
+   "name": "session_stop",
+   "note": "no score: the server keeps its own",
+   "frame_hex": "aa 01 04 01 13 00 44",
+   "addr": 1,
+   "cmd": 4,
+   "frame_counter": 19,
+   "event": "session_stop",
+   "table_id": 1,
+   "data": {}
+  },
+  {
+   "name": "table_status_reserved",
+   "note": "ESP32 adds data.expected_version from GET /controller/state",
+   "frame_hex": "aa 01 09 02 14 01 75 5c",
+   "addr": 1,
+   "cmd": 9,
+   "frame_counter": 20,
+   "event": "table_status",
+   "table_id": 1,
+   "data": {
+    "status": "reserved"
+   }
+  },
+  {
+   "name": "table_status_maintenance",
+   "note": "",
+   "frame_hex": "aa 01 09 02 15 02 34 cd",
+   "addr": 1,
+   "cmd": 9,
+   "frame_counter": 21,
+   "event": "table_status",
+   "table_id": 1,
+   "data": {
+    "status": "maintenance"
+   }
+  },
+  {
+   "name": "table_status_available",
+   "note": "",
+   "frame_hex": "aa 01 09 02 16 03 f5 fd",
+   "addr": 1,
+   "cmd": 9,
+   "frame_counter": 22,
+   "event": "table_status",
+   "table_id": 1,
+   "data": {
+    "status": "available"
+   }
+  }
+ ],
+ "invalid_frames": [
+  {
+   "name": "bad_crc",
+   "frame_hex": "aa 01 02 05 63 00 01 00 01 f6 a5",
+   "reason": "crc mismatch"
+  },
+  {
+   "name": "truncated",
+   "frame_hex": "aa 01 02 05 63 00 01 00",
+   "reason": "length does not match"
+  },
+  {
+   "name": "wrong_start_byte",
+   "frame_hex": "55 01 02 05 63 00 01 00 01 f6 5a",
+   "reason": "not a frame"
+  },
+  {
+   "name": "unknown_command",
+   "frame_hex": "aa 01 3f 01 64 31 af",
+   "reason": "unknown command"
+  },
+  {
+   "name": "unknown_button_code",
+   "frame_hex": "aa 01 01 02 65 63 d2 85",
+   "reason": "unknown button code"
+  },
+  {
+   "name": "unknown_table_address",
+   "frame_hex": "aa 09 0c 01 66 42 01",
+   "reason": "address not in the address-to-table map"
+  }
+ ]
+}
