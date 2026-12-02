@@ -408,7 +408,9 @@ Today one rule is chosen at Start (`billing_service` header comment). A 20:00 to
 
 ---
 
-### K. RS485 firmware (spec and test harness only in this repo)
+### K. RS485 firmware (spec and test harness only in this repo) ✅ built
+
+Built as planned (K0-K4), with one placement difference: the documents live in `app/billiard/docs/` (next to the README and the other billiard design notes) instead of a root `docs/`. The frame format, addresses, baud rate and polling loop are a **draft v0.1 proposal** for the firmware team to confirm (open decisions are listed at the end of both documents). Added files: `docs/hardware_spec.md`, `docs/controller_protocol.md`, `app/tests/device_simulator.py`, `app/tests/rs485_reference.py` (CRC and layout, reference only), `app/tests/fixtures/controller_events.json` (35 contract scenarios), `app/tests/fixtures/rs485_frames.json` (22 frames and 6 invalid ones), `app/tests/test_controller_contract.py`. No backend code changed.
 
 Firmware and hardware deployment are **out of scope** (section 5, #9). The architecture is STM32 → RS485 → ESP32-WROOM → Wi-Fi → FastAPI, so there are **two protocols**: the RS485/UART link between the STM32 and the ESP32 (documented here, implemented by the firmware team later), and the existing HTTP event contract between the ESP32 and FastAPI (already built). What the backend repo can own:
 

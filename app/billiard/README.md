@@ -477,6 +477,8 @@ X-Device-Key: <api key shown once at registration>
 
 Only a SHA-256 hash of the key is stored. A manager registers the controller with `POST /billiard/controller/register` (the raw key is returned **once**). The controller counts as `offline` after 90 seconds without a request.
 
+**Firmware team:** the hardware spec and the STM32-to-ESP32 RS485 frame protocol (draft) are in [docs/hardware_spec.md](docs/hardware_spec.md) and [docs/controller_protocol.md](docs/controller_protocol.md); the reusable contract fixtures are `app/tests/fixtures/controller_events.json` and `rs485_frames.json`, and `app/tests/device_simulator.py` models the ESP32 (queue, `device_seq`, local ids, resend after a reboot).
+
 ### Event rules
 
 - **Idempotency:** every event has a unique `event_id`. Replaying a processed event answers `duplicates`, never applies it twice. A rejected or conflicting event is **not** acknowledged as a duplicate, so the device keeps it.

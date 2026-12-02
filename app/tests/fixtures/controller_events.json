@@ -1,0 +1,1232 @@
+{
+ "_about": "Backend contract for the ESP32 controller. Each scenario: `setup` (server state before the device syncs), `steps` (one POST /billiard/controller/sync each) and the expected result. table_id 1 is the club's table. `timestamp_offset_seconds` means now + N seconds (the test fills the timestamp). Reusable by the firmware team.",
+ "setups": {
+  "none": "table available, no session",
+  "session": "table with an active, untimed session",
+  "game": "session + running game 1 (score 0:0)",
+  "timed": "active session with a 60-minute countdown",
+  "reserved_by_pos": "the POS reserved the table (status_version 1); the device last saw version 0",
+  "maintenance": "table in maintenance"
+ },
+ "scenarios": [
+  {
+   "name": "heartbeat_accepted",
+   "setup": "none",
+   "note": "",
+   "steps": [
+    {
+     "events": [
+      {
+       "event_id": "fx-1",
+       "event": "heartbeat",
+       "device_seq": 1,
+       "table_id": 1,
+       "data": {
+        "firmware_version": "1.2.3"
+       }
+      }
+     ],
+     "expect": {
+      "accepted": [
+       "fx-1"
+      ],
+      "duplicates": [],
+      "rejected": {},
+      "conflicts": [],
+      "server_state_version": 1
+     }
+    }
+   ]
+  },
+  {
+   "name": "session_start_accepted",
+   "setup": "none",
+   "note": "",
+   "steps": [
+    {
+     "events": [
+      {
+       "event_id": "fx-1",
+       "event": "session_start",
+       "device_seq": 1,
+       "table_id": 1,
+       "data": {},
+       "local_session_id": "LOCAL-S-1"
+      }
+     ],
+     "expect": {
+      "accepted": [
+       "fx-1"
+      ],
+      "duplicates": [],
+      "rejected": {},
+      "conflicts": [],
+      "server_state_version": 1
+     }
+    }
+   ],
+   "check": "session_active"
+  },
+  {
+   "name": "session_stop_accepted",
+   "setup": "session",
+   "note": "",
+   "steps": [
+    {
+     "events": [
+      {
+       "event_id": "fx-1",
+       "event": "session_stop",
+       "device_seq": 1,
+       "table_id": 1,
+       "data": {}
+      }
+     ],
+     "expect": {
+      "accepted": [
+       "fx-1"
+      ],
+      "duplicates": [],
+      "rejected": {},
+      "conflicts": [],
+      "server_state_version": 1
+     }
+    }
+   ],
+   "check": "session_completed"
+  },
+  {
+   "name": "game_start_accepted",
+   "setup": "session",
+   "note": "",
+   "steps": [
+    {
+     "events": [
+      {
+       "event_id": "fx-1",
+       "event": "game_start",
+       "device_seq": 1,
+       "table_id": 1,
+       "data": {},
+       "local_game_id": "LOCAL-G-1"
+      }
+     ],
+     "expect": {
+      "accepted": [
+       "fx-1"
+      ],
+      "duplicates": [],
+      "rejected": {},
+      "conflicts": [],
+      "server_state_version": 1
+     }
+    }
+   ]
+  },
+  {
+   "name": "score_change_accepted",
+   "setup": "game",
+   "note": "",
+   "steps": [
+    {
+     "events": [
+      {
+       "event_id": "fx-1",
+       "event": "score_change",
+       "device_seq": 1,
+       "table_id": 1,
+       "data": {
+        "score_a": 3,
+        "score_b": 2
+       }
+      }
+     ],
+     "expect": {
+      "accepted": [
+       "fx-1"
+      ],
+      "duplicates": [],
+      "rejected": {},
+      "conflicts": [],
+      "server_state_version": 1
+     }
+    }
+   ],
+   "check": "score_3_2"
+  },
+  {
+   "name": "score_reset_accepted",
+   "setup": "game",
+   "note": "",
+   "steps": [
+    {
+     "events": [
+      {
+       "event_id": "fx-1",
+       "event": "score_change",
+       "device_seq": 1,
+       "table_id": 1,
+       "data": {
+        "score_a": 3,
+        "score_b": 2
+       }
+      },
+      {
+       "event_id": "fx-2",
+       "event": "score_reset",
+       "device_seq": 2,
+       "table_id": 1,
+       "data": {}
+      }
+     ],
+     "expect": {
+      "accepted": [
+       "fx-1",
+       "fx-2"
+      ],
+      "duplicates": [],
+      "rejected": {},
+      "conflicts": [],
+      "server_state_version": 2
+     }
+    }
+   ],
+   "check": "score_0_0"
+  },
+  {
+   "name": "game_end_accepted",
+   "setup": "game",
+   "note": "",
+   "steps": [
+    {
+     "events": [
+      {
+       "event_id": "fx-1",
+       "event": "game_end",
+       "device_seq": 1,
+       "table_id": 1,
+       "data": {
+        "score_a": 9,
+        "score_b": 4
+       }
+      }
+     ],
+     "expect": {
+      "accepted": [
+       "fx-1"
+      ],
+      "duplicates": [],
+      "rejected": {},
+      "conflicts": [],
+      "server_state_version": 1
+     }
+    }
+   ],
+   "check": "game_completed_9_4"
+  },
+  {
+   "name": "new_game_accepted",
+   "setup": "game",
+   "note": "",
+   "steps": [
+    {
+     "events": [
+      {
+       "event_id": "fx-1",
+       "event": "new_game",
+       "device_seq": 1,
+       "table_id": 1,
+       "data": {
+        "score_a": 5,
+        "score_b": 1,
+        "new_local_game_id": "LOCAL-G-2"
+       }
+      }
+     ],
+     "expect": {
+      "accepted": [
+       "fx-1"
+      ],
+      "duplicates": [],
+      "rejected": {},
+      "conflicts": [],
+      "server_state_version": 1
+     }
+    }
+   ],
+   "check": "two_games"
+  },
+  {
+   "name": "time_extend_accepted",
+   "setup": "timed",
+   "note": "",
+   "steps": [
+    {
+     "events": [
+      {
+       "event_id": "fx-1",
+       "event": "time_extend",
+       "device_seq": 1,
+       "table_id": 1,
+       "data": {
+        "minutes": 30
+       }
+      }
+     ],
+     "expect": {
+      "accepted": [
+       "fx-1"
+      ],
+      "duplicates": [],
+      "rejected": {},
+      "conflicts": [],
+      "server_state_version": 1
+     }
+    }
+   ],
+   "check": "ends_at_moved"
+  },
+  {
+   "name": "table_status_accepted",
+   "setup": "none",
+   "note": "",
+   "steps": [
+    {
+     "events": [
+      {
+       "event_id": "fx-1",
+       "event": "table_status",
+       "device_seq": 1,
+       "table_id": 1,
+       "data": {
+        "status": "reserved",
+        "expected_version": 0
+       }
+      }
+     ],
+     "expect": {
+      "accepted": [
+       "fx-1"
+      ],
+      "duplicates": [],
+      "rejected": {},
+      "conflicts": [],
+      "server_state_version": 1
+     }
+    }
+   ],
+   "check": "table_reserved"
+  },
+  {
+   "name": "button_press_accepted",
+   "setup": "game",
+   "note": "",
+   "steps": [
+    {
+     "events": [
+      {
+       "event_id": "fx-1",
+       "event": "button_press",
+       "device_seq": 1,
+       "table_id": 1,
+       "data": {
+        "action": "score_a_up"
+       }
+      }
+     ],
+     "expect": {
+      "accepted": [
+       "fx-1"
+      ],
+      "duplicates": [],
+      "rejected": {},
+      "conflicts": [],
+      "server_state_version": 1
+     }
+    }
+   ],
+   "check": "score_1_0"
+  },
+  {
+   "name": "device_error_accepted",
+   "setup": "none",
+   "note": "",
+   "steps": [
+    {
+     "events": [
+      {
+       "event_id": "fx-1",
+       "event": "device_error",
+       "device_seq": 1,
+       "table_id": 1,
+       "data": {
+        "code": "E0042",
+        "message": "bus timeout"
+       }
+      }
+     ],
+     "expect": {
+      "accepted": [
+       "fx-1"
+      ],
+      "duplicates": [],
+      "rejected": {},
+      "conflicts": [],
+      "server_state_version": 1
+     }
+    }
+   ],
+   "check": "device_error_stored"
+  },
+  {
+   "name": "device_error_without_code_is_still_stored",
+   "setup": "none",
+   "note": "A fault report is never rejected: it would hide the fault",
+   "steps": [
+    {
+     "events": [
+      {
+       "event_id": "fx-1",
+       "event": "device_error",
+       "device_seq": 1,
+       "table_id": 1,
+       "data": {}
+      }
+     ],
+     "expect": {
+      "accepted": [
+       "fx-1"
+      ],
+      "duplicates": [],
+      "rejected": {},
+      "conflicts": [],
+      "server_state_version": 1
+     }
+    }
+   ]
+  },
+  {
+   "name": "session_start_with_unknown_package_is_accepted_and_flagged",
+   "setup": "none",
+   "note": "The table is already in use: the session opens and goes to billing review",
+   "steps": [
+    {
+     "events": [
+      {
+       "event_id": "fx-1",
+       "event": "session_start",
+       "device_seq": 1,
+       "table_id": 1,
+       "data": {
+        "package_id": 999999
+       },
+       "local_session_id": "LOCAL-S-1"
+      }
+     ],
+     "expect": {
+      "accepted": [
+       "fx-1"
+      ],
+      "duplicates": [],
+      "rejected": {},
+      "conflicts": [],
+      "server_state_version": 1
+     }
+    }
+   ],
+   "check": "session_flagged"
+  },
+  {
+   "name": "score_change_negative_is_rejected",
+   "setup": "game",
+   "note": "",
+   "steps": [
+    {
+     "events": [
+      {
+       "event_id": "fx-1",
+       "event": "score_change",
+       "device_seq": 1,
+       "table_id": 1,
+       "data": {
+        "score_a": -1,
+        "score_b": 0
+       }
+      }
+     ],
+     "expect": {
+      "accepted": [],
+      "duplicates": [],
+      "rejected": {
+       "fx-1": "negative"
+      },
+      "conflicts": [],
+      "server_state_version": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "score_change_missing_score_is_rejected",
+   "setup": "game",
+   "note": "",
+   "steps": [
+    {
+     "events": [
+      {
+       "event_id": "fx-1",
+       "event": "score_change",
+       "device_seq": 1,
+       "table_id": 1,
+       "data": {
+        "score_a": 1
+       }
+      }
+     ],
+     "expect": {
+      "accepted": [],
+      "duplicates": [],
+      "rejected": {
+       "fx-1": "required"
+      },
+      "conflicts": [],
+      "server_state_version": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "unknown_button_action_is_rejected",
+   "setup": "game",
+   "note": "",
+   "steps": [
+    {
+     "events": [
+      {
+       "event_id": "fx-1",
+       "event": "button_press",
+       "device_seq": 1,
+       "table_id": 1,
+       "data": {
+        "action": "launch_rocket"
+       }
+      }
+     ],
+     "expect": {
+      "accepted": [],
+      "duplicates": [],
+      "rejected": {
+       "fx-1": "Unknown button action"
+      },
+      "conflicts": [],
+      "server_state_version": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "table_status_playing_is_rejected",
+   "setup": "none",
+   "note": "",
+   "steps": [
+    {
+     "events": [
+      {
+       "event_id": "fx-1",
+       "event": "table_status",
+       "device_seq": 1,
+       "table_id": 1,
+       "data": {
+        "status": "playing",
+        "expected_version": 0
+       }
+      }
+     ],
+     "expect": {
+      "accepted": [],
+      "duplicates": [],
+      "rejected": {
+       "fx-1": "session_start"
+      },
+      "conflicts": [],
+      "server_state_version": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "table_status_unknown_value_is_rejected",
+   "setup": "none",
+   "note": "",
+   "steps": [
+    {
+     "events": [
+      {
+       "event_id": "fx-1",
+       "event": "table_status",
+       "device_seq": 1,
+       "table_id": 1,
+       "data": {
+        "status": "broken",
+        "expected_version": 0
+       }
+      }
+     ],
+     "expect": {
+      "accepted": [],
+      "duplicates": [],
+      "rejected": {
+       "fx-1": "must be one of"
+      },
+      "conflicts": [],
+      "server_state_version": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "time_extend_zero_minutes_is_rejected",
+   "setup": "timed",
+   "note": "",
+   "steps": [
+    {
+     "events": [
+      {
+       "event_id": "fx-1",
+       "event": "time_extend",
+       "device_seq": 1,
+       "table_id": 1,
+       "data": {
+        "minutes": 0
+       }
+      }
+     ],
+     "expect": {
+      "accepted": [],
+      "duplicates": [],
+      "rejected": {
+       "fx-1": "minutes"
+      },
+      "conflicts": [],
+      "server_state_version": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "time_extend_over_480_is_rejected",
+   "setup": "timed",
+   "note": "",
+   "steps": [
+    {
+     "events": [
+      {
+       "event_id": "fx-1",
+       "event": "time_extend",
+       "device_seq": 1,
+       "table_id": 1,
+       "data": {
+        "minutes": 481
+       }
+      }
+     ],
+     "expect": {
+      "accepted": [],
+      "duplicates": [],
+      "rejected": {
+       "fx-1": "minutes"
+      },
+      "conflicts": [],
+      "server_state_version": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "time_extend_without_session_is_rejected",
+   "setup": "none",
+   "note": "",
+   "steps": [
+    {
+     "events": [
+      {
+       "event_id": "fx-1",
+       "event": "time_extend",
+       "device_seq": 1,
+       "table_id": 1,
+       "data": {
+        "minutes": 30
+       }
+      }
+     ],
+     "expect": {
+      "accepted": [],
+      "duplicates": [],
+      "rejected": {
+       "fx-1": ""
+      },
+      "conflicts": [],
+      "server_state_version": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "score_change_without_game_is_rejected",
+   "setup": "none",
+   "note": "",
+   "steps": [
+    {
+     "events": [
+      {
+       "event_id": "fx-1",
+       "event": "score_change",
+       "device_seq": 1,
+       "table_id": 1,
+       "data": {
+        "score_a": 1,
+        "score_b": 0
+       }
+      }
+     ],
+     "expect": {
+      "accepted": [],
+      "duplicates": [],
+      "rejected": {
+       "fx-1": ""
+      },
+      "conflicts": [],
+      "server_state_version": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "clock_far_in_the_future_is_rejected",
+   "setup": "game",
+   "note": "Checked by handlers that use the device time (buttons, session/game start/stop, time_extend, table_status). An unsynced clock (clock_synced false) is ignored instead; see the next scenario",
+   "steps": [
+    {
+     "events": [
+      {
+       "event_id": "fx-1",
+       "event": "button_press",
+       "device_seq": 1,
+       "table_id": 1,
+       "data": {
+        "action": "score_a_up"
+       },
+       "timestamp_offset_seconds": 3600,
+       "clock_synced": true
+      }
+     ],
+     "expect": {
+      "accepted": [],
+      "duplicates": [],
+      "rejected": {
+       "fx-1": "ahead"
+      },
+      "conflicts": [],
+      "server_state_version": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "unsynced_clock_is_ignored_not_rejected",
+   "setup": "game",
+   "note": "",
+   "steps": [
+    {
+     "events": [
+      {
+       "event_id": "fx-1",
+       "event": "button_press",
+       "device_seq": 1,
+       "table_id": 1,
+       "data": {
+        "action": "score_a_up"
+       },
+       "timestamp_offset_seconds": 3600,
+       "clock_synced": false
+      }
+     ],
+     "expect": {
+      "accepted": [
+       "fx-1"
+      ],
+      "duplicates": [],
+      "rejected": {},
+      "conflicts": [],
+      "server_state_version": 1
+     }
+    }
+   ]
+  },
+  {
+   "name": "timestamp_older_than_48h_is_rejected",
+   "setup": "game",
+   "note": "",
+   "steps": [
+    {
+     "events": [
+      {
+       "event_id": "fx-1",
+       "event": "button_press",
+       "device_seq": 1,
+       "table_id": 1,
+       "data": {
+        "action": "score_a_up"
+       },
+       "timestamp_offset_seconds": -176400,
+       "clock_synced": true
+      }
+     ],
+     "expect": {
+      "accepted": [],
+      "duplicates": [],
+      "rejected": {
+       "fx-1": "older"
+      },
+      "conflicts": [],
+      "server_state_version": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "resent_event_is_a_duplicate_not_applied_twice",
+   "setup": "game",
+   "note": "A +1 button resent after a lost response must not count twice",
+   "steps": [
+    {
+     "events": [
+      {
+       "event_id": "fx-1",
+       "event": "button_press",
+       "device_seq": 1,
+       "table_id": 1,
+       "data": {
+        "action": "score_a_up"
+       }
+      }
+     ],
+     "expect": {
+      "accepted": [
+       "fx-1"
+      ],
+      "duplicates": [],
+      "rejected": {},
+      "conflicts": [],
+      "server_state_version": 1
+     }
+    },
+    {
+     "events": [
+      {
+       "event_id": "fx-1",
+       "event": "button_press",
+       "device_seq": 1,
+       "table_id": 1,
+       "data": {
+        "action": "score_a_up"
+       }
+      }
+     ],
+     "expect": {
+      "accepted": [],
+      "duplicates": [
+       "fx-1"
+      ],
+      "rejected": {},
+      "conflicts": [],
+      "server_state_version": 1
+     }
+    }
+   ],
+   "check": "score_1_0"
+  },
+  {
+   "name": "events_are_applied_in_device_seq_order_not_arrival_order",
+   "setup": "session",
+   "note": "Batch order is irrelevant; the seq decides",
+   "steps": [
+    {
+     "events": [
+      {
+       "event_id": "fx-2",
+       "event": "score_change",
+       "device_seq": 2,
+       "table_id": 1,
+       "data": {
+        "score_a": 4,
+        "score_b": 4
+       },
+       "local_game_id": "LOCAL-G-1"
+      },
+      {
+       "event_id": "fx-1",
+       "event": "game_start",
+       "device_seq": 1,
+       "table_id": 1,
+       "data": {},
+       "local_game_id": "LOCAL-G-1"
+      }
+     ],
+     "expect": {
+      "accepted": [
+       "fx-1",
+       "fx-2"
+      ],
+      "duplicates": [],
+      "rejected": {},
+      "conflicts": [],
+      "server_state_version": 2
+     }
+    }
+   ],
+   "check": "score_4_4"
+  },
+  {
+   "name": "a_missing_seq_holds_the_cursor",
+   "setup": "game",
+   "note": "The device may only discard up to server_state_version; seq 2 is still missing after step 1",
+   "steps": [
+    {
+     "events": [
+      {
+       "event_id": "fx-1",
+       "event": "score_change",
+       "device_seq": 1,
+       "table_id": 1,
+       "data": {
+        "score_a": 1,
+        "score_b": 0
+       }
+      },
+      {
+       "event_id": "fx-3",
+       "event": "score_change",
+       "device_seq": 3,
+       "table_id": 1,
+       "data": {
+        "score_a": 3,
+        "score_b": 0
+       }
+      }
+     ],
+     "expect": {
+      "accepted": [
+       "fx-1",
+       "fx-3"
+      ],
+      "duplicates": [],
+      "rejected": {},
+      "conflicts": [],
+      "server_state_version": 1
+     }
+    },
+    {
+     "events": [
+      {
+       "event_id": "fx-2",
+       "event": "score_change",
+       "device_seq": 2,
+       "table_id": 1,
+       "data": {
+        "score_a": 2,
+        "score_b": 0
+       }
+      }
+     ],
+     "expect": {
+      "accepted": [
+       "fx-2"
+      ],
+      "duplicates": [],
+      "rejected": {},
+      "conflicts": [],
+      "server_state_version": 3
+     }
+    }
+   ]
+  },
+  {
+   "name": "a_rejected_event_holds_the_cursor_and_stays_rejected_on_retry",
+   "setup": "game",
+   "note": "Never a duplicate: the server did not apply it, so the device must not discard it",
+   "steps": [
+    {
+     "events": [
+      {
+       "event_id": "fx-1",
+       "event": "score_change",
+       "device_seq": 1,
+       "table_id": 1,
+       "data": {
+        "score_a": -1,
+        "score_b": 0
+       }
+      },
+      {
+       "event_id": "fx-2",
+       "event": "score_change",
+       "device_seq": 2,
+       "table_id": 1,
+       "data": {
+        "score_a": 2,
+        "score_b": 0
+       }
+      }
+     ],
+     "expect": {
+      "accepted": [
+       "fx-2"
+      ],
+      "duplicates": [],
+      "rejected": {
+       "fx-1": "negative"
+      },
+      "conflicts": [],
+      "server_state_version": 0
+     }
+    },
+    {
+     "events": [
+      {
+       "event_id": "fx-1",
+       "event": "score_change",
+       "device_seq": 1,
+       "table_id": 1,
+       "data": {
+        "score_a": -1,
+        "score_b": 0
+       }
+      }
+     ],
+     "expect": {
+      "accepted": [],
+      "duplicates": [],
+      "rejected": {
+       "fx-1": "negative"
+      },
+      "conflicts": [],
+      "server_state_version": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "device_seq_cannot_be_reused_by_another_event",
+   "setup": "game",
+   "note": "",
+   "steps": [
+    {
+     "events": [
+      {
+       "event_id": "fx-1",
+       "event": "score_change",
+       "device_seq": 1,
+       "table_id": 1,
+       "data": {
+        "score_a": 1,
+        "score_b": 0
+       }
+      }
+     ],
+     "expect": {
+      "accepted": [
+       "fx-1"
+      ],
+      "duplicates": [],
+      "rejected": {},
+      "conflicts": [],
+      "server_state_version": 1
+     }
+    },
+    {
+     "events": [
+      {
+       "event_id": "fx-other",
+       "event": "score_change",
+       "device_seq": 1,
+       "table_id": 1,
+       "data": {
+        "score_a": 9,
+        "score_b": 9
+       }
+      }
+     ],
+     "expect": {
+      "accepted": [],
+      "duplicates": [],
+      "rejected": {
+       "fx-other": "device_seq already used"
+      },
+      "conflicts": [],
+      "server_state_version": 1
+     }
+    }
+   ],
+   "check": "score_1_0"
+  },
+  {
+   "name": "stale_table_status_is_a_conflict_and_not_applied",
+   "setup": "reserved_by_pos",
+   "note": "The POS changed the table after the device last read it",
+   "steps": [
+    {
+     "events": [
+      {
+       "event_id": "fx-1",
+       "event": "table_status",
+       "device_seq": 1,
+       "table_id": 1,
+       "data": {
+        "status": "maintenance",
+        "expected_version": 0
+       }
+      }
+     ],
+     "expect": {
+      "accepted": [],
+      "duplicates": [],
+      "rejected": {},
+      "conflicts": [
+       "fx-1"
+      ],
+      "server_state_version": 0
+     }
+    }
+   ],
+   "check": "table_still_reserved"
+  },
+  {
+   "name": "table_status_already_applied_is_a_harmless_no_op",
+   "setup": "reserved_by_pos",
+   "note": "",
+   "steps": [
+    {
+     "events": [
+      {
+       "event_id": "fx-1",
+       "event": "table_status",
+       "device_seq": 1,
+       "table_id": 1,
+       "data": {
+        "status": "reserved",
+        "expected_version": 0
+       }
+      }
+     ],
+     "expect": {
+      "accepted": [
+       "fx-1"
+      ],
+      "duplicates": [],
+      "rejected": {},
+      "conflicts": [],
+      "server_state_version": 1
+     }
+    }
+   ]
+  },
+  {
+   "name": "session_start_on_maintenance_table_is_a_conflict",
+   "setup": "maintenance",
+   "note": "",
+   "steps": [
+    {
+     "events": [
+      {
+       "event_id": "fx-1",
+       "event": "session_start",
+       "device_seq": 1,
+       "table_id": 1,
+       "data": {},
+       "local_session_id": "LOCAL-S-1"
+      }
+     ],
+     "expect": {
+      "accepted": [],
+      "duplicates": [],
+      "rejected": {},
+      "conflicts": [
+       "fx-1"
+      ],
+      "server_state_version": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "table_status_with_a_running_session_is_a_conflict",
+   "setup": "session",
+   "note": "",
+   "steps": [
+    {
+     "events": [
+      {
+       "event_id": "fx-1",
+       "event": "table_status",
+       "device_seq": 1,
+       "table_id": 1,
+       "data": {
+        "status": "maintenance",
+        "expected_version": 0
+       }
+      }
+     ],
+     "expect": {
+      "accepted": [],
+      "duplicates": [],
+      "rejected": {},
+      "conflicts": [
+       "fx-1"
+      ],
+      "server_state_version": 0
+     }
+    }
+   ]
+  }
+ ],
+ "schema_invalid": [
+  {
+   "name": "device_seq_zero",
+   "event": {
+    "event_id": "fx-0",
+    "event": "heartbeat",
+    "device_seq": 0,
+    "table_id": 1,
+    "data": {}
+   }
+  },
+  {
+   "name": "empty_event_id",
+   "event": {
+    "event_id": "",
+    "event": "heartbeat",
+    "device_seq": 1,
+    "table_id": 1,
+    "data": {}
+   }
+  },
+  {
+   "name": "unknown_event_type",
+   "event": {
+    "event_id": "fx-1",
+    "event": "self_destruct",
+    "device_seq": 1,
+    "table_id": 1,
+    "data": {}
+   }
+  },
+  {
+   "name": "missing_device_seq",
+   "event": {
+    "event_id": "x",
+    "event": "heartbeat"
+   }
+  }
+ ]
+}
