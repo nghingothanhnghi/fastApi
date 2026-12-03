@@ -191,3 +191,39 @@ class PayResponse(BillResponse):
     # Gateway payload (e.g. Stripe client_secret) when the payment is not instant.
     gateway: Optional[dict[str, Any]] = None
 
+
+
+# ---- bulk stop (one stop time for several running tables) ---------------------------------------------------
+MAX_BULK_STOP = 20
+
+
+class BulkStopRequest(BaseModel):
+    """POST /sessions/bulk-stop. The stop time is the server's clock, read once for the whole request."""
+    session_ids: list[int] = Field(..., min_length=1, max_length=MAX_BULK_STOP)
+
+    @field_validator("session_ids")
+    @classmethod
+    def _ids(cls, v: list[int]) -> list[int]:
+        if any(i < 1 for i in v):
+            raise ValueError("session ids must be positive")
+        if len(v) != len(set(v)):
+            raise ValueError("Each session can appear only once")
+        return v
+
+
+class BulkStopItem(BaseModel):
+    session_id: int
+    # stopped: stopped by this call. already_stopped: was already completed (a repeated call is safe), bill returned
+    # unchanged. failed: not stopped (see error / error_status), nothing about this session was changed.
+    status: Literal["stopped", "already_stopped", "failed"]
+    error: Optional[str] = None
+    error_status: Optional[int] = None          # the HTTP status the single stop would have returned (404, 409)
+    bill: Optional[BillResponse] = None
+
+
+class BulkStopResponse(BaseModel):
+    stopped_at: Optional[datetime] = None       # the one stop time shared by every session stopped by this call
+    stopped_count: int
+    already_stopped_count: int
+    failed_count: int
+    results: list[BulkStopItem]                 # same order as the request

@@ -123,6 +123,35 @@ class SessionService:
         return session
 
     @staticmethod
+    def bulk_stop(db: Session, session_ids: list[int], user: User) -> tuple[datetime, list[dict]]:
+        """Stop several running sessions with ONE shared stop time (the server clock, read once).
+
+        Each session is handled exactly as a single stop (same checks, same fee function, same row locks), so a
+        partial result is possible: a session that is missing, from another club or cancelled is reported as
+        `failed` and nothing about it changes, and one that is already completed is `already_stopped` (a repeated
+        call is safe). The caller commits once. Sessions are locked in id order so two bulk calls cannot deadlock.
+        Only the expected business errors (HTTPException) become a `failed` item: anything unexpected propagates and
+        the request rolls back as a whole, never leaving a half-written session."""
+        stopped_at = datetime.now(timezone.utc)
+        by_id: dict[int, dict] = {}
+        for sid in sorted(session_ids):
+            try:
+                session = SessionService.get_locked_session(db, sid, user)
+                if session.status == SessionStatus.CANCELLED:
+                    raise HTTPException(409, "Session was cancelled")
+                if session.status != SessionStatus.ACTIVE:
+                    by_id[sid] = {"session": session, "status": "already_stopped"}
+                    continue
+                table = db.execute(
+                    select(BilliardTable).where(BilliardTable.id == session.table_id).with_for_update()
+                ).scalar_one()
+                session_lifecycle.finalize_stop(db, session, table, user.id, at=stopped_at, source="server")
+                by_id[sid] = {"session": session, "status": "stopped"}
+            except HTTPException as e:                      # raised by the checks, before anything was changed
+                by_id[sid] = {"status": "failed", "error": str(e.detail), "error_status": e.status_code}
+        return stopped_at, [{"session_id": sid, **by_id[sid]} for sid in session_ids]
+
+    @staticmethod
     def extend_session(db: Session, session_id: int, minutes: int, user: User) -> TableSession:
         """Add time to the countdown of a timed (or open) ACTIVE session. Any staff may do it.
         Only moves ends_at: the bill still comes from the real start and stop."""

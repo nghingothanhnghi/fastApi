@@ -8,8 +8,8 @@ from app.user.models.user import User
 from app.user.utils.role_requirements import require_roles
 from app.user.utils.token import get_current_user
 from app.billiard.schemas.session import (
-    AddItemResponse, AddSessionItemRequest, BillingReviewItem, BillingReviewRequest, BillResponse, CancelSessionRequest,
-    DiscountRequest, ExtendSessionRequest, PayResponse, SessionItemResponse,
+    AddItemResponse, AddSessionItemRequest, BillingReviewItem, BillingReviewRequest, BillResponse, BulkStopItem,
+    BulkStopRequest, BulkStopResponse, CancelSessionRequest, DiscountRequest, ExtendSessionRequest, PayResponse, SessionItemResponse,
 )
 from app.billiard.services.payment_service import billiard_payment_service
 from app.billiard.utils.permissions import BILLING_REVIEW_RESOLVE, BILLING_REVIEW_VIEW, require_billiard_permission
@@ -72,6 +72,33 @@ def resolve_billing_review(
     db.commit()
     db.refresh(session)
     return session_service.build_bill(session)
+
+
+@router.post("/bulk-stop", response_model=BulkStopResponse)
+def bulk_stop_sessions(
+    request: BulkStopRequest, db: Session = Depends(get_db), current_user: User = Depends(get_current_user),
+):
+    """Stop several running tables at once (up to 20) with ONE shared stop time: the server clock, read once.
+    Each session is stopped exactly like `POST /sessions/{id}/stop`. Partial success is normal: see each item's
+    `status` (`stopped`, `already_stopped`, `failed`). Repeating the call is safe. Payment stays per session."""
+    stopped_at, outcomes = session_service.bulk_stop(db, request.session_ids, current_user)
+    db.commit()
+    items = []
+    for o in outcomes:
+        bill = None
+        if o.get("session") is not None:
+            db.refresh(o["session"])
+            bill = session_service.build_bill(o["session"])
+        items.append(BulkStopItem(
+            session_id=o["session_id"], status=o["status"], error=o.get("error"),
+            error_status=o.get("error_status"), bill=bill,
+        ))
+    stopped = sum(i.status == "stopped" for i in items)
+    return BulkStopResponse(
+        stopped_at=stopped_at if stopped else None, stopped_count=stopped,
+        already_stopped_count=sum(i.status == "already_stopped" for i in items),
+        failed_count=sum(i.status == "failed" for i in items), results=items,
+    )
 
 
 @router.post("/{session_id}/stop", response_model=BillResponse)
