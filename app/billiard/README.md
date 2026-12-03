@@ -30,6 +30,7 @@ flowchart LR
 | Add item | `POST /sessions/{id}/items` | Adds a product (price is frozen at this moment). Units a package includes are added free |
 | Play | `POST /sessions/{id}/games`, `/games/{id}/score` | Optional scoreboard. Billing keeps running |
 | Stop | `POST /sessions/{id}/stop` | Calculates the fee, closes the running game, frees the table, returns the bill |
+| Stop several at once | `POST /sessions/bulk-stop` | Stops up to 20 running tables with ONE shared stop time; each is billed like a single stop. Payment stays per session |
 | Pay | `POST /sessions/{id}/pay` | Creates a payment through the Payments module |
 | Confirm | `POST /sessions/{id}/pay/confirm` | Settles a gateway (Stripe) payment |
 | Report | `GET /reports/tables/usage` | Revenue and usage per table |
@@ -275,6 +276,16 @@ Games work the same way: `uq_one_active_game_per_session` plus the session row l
 ### 5.3 The table is freed at Stop, not at Pay
 
 The bill is generated at Stop, so the table becomes `available` immediately. Payment can happen later; it settles an already-completed session. Stopping a session also closes its running game.
+
+### Bulk stop (several tables at once)
+
+`POST /sessions/bulk-stop` with `{"session_ids": [41, 42, 43]}` (1 to 20 distinct ids) is for a group that leaves together.
+
+- **One shared stop time.** The server reads its clock once and every session stopped by the call ends at that same instant (`end_time_source` is `server`), so no table is billed a minute more than another only because it was processed later. Each session is then billed exactly like `POST /sessions/{id}/stop`: the same fee function (`billing_service.session_fee`, which also handles packages, discounts and split rate windows), the same closing of the running game and the same freeing of the table.
+- **Partial success is normal.** The call never hides a failure and never fails everything because one id is bad. Each item has a `status`: `stopped` (done by this call), `already_stopped` (it was already completed; the bill is returned unchanged, so repeating the whole call after a lost response is safe) or `failed` with `error` and `error_status` (`404` for an unknown session or another club's session, the same text for both, and `409` for a cancelled session; nothing about it changed). `stopped_at` is `null` when this call stopped nothing.
+- **Safety.** Sessions are locked in id order, so two bulk calls cannot deadlock. The call commits once. Only the expected business errors become a `failed` item: an unexpected error rolls the whole request back, so a session is never left half written.
+- **Who, and realtime.** Any staff member, like a single stop. The usual `session.changed` and `table.changed` messages are sent once per stopped session after the commit, and none for a failed one.
+- **What it does not do.** Payment stays per session: a customer who played on three tables has three bills and pays each one (a shared payment is a separate, later item). There is no bulk start and no way to choose the stop time (no back-dating).
 
 ### 5.4 Tenant isolation
 
@@ -570,6 +581,7 @@ All endpoints require a logged-in user (JWT) except the controller firmware endp
 | `GET` | `/sessions/{id}` | Get the bill/receipt (also works after payment) |
 | `POST` | `/sessions/{id}/items` | Add an item. `409` if the session is not active. Units included by the session's package are added as a separate free line (`from_package: true`). The response's own fields are the paid line when there is one, and `lines` lists every line the call created (free first) |
 | `POST` | `/sessions/{id}/stop` | Stop and return the bill. `409` if already completed or cancelled |
+| `POST` | `/sessions/bulk-stop` | any user | Body `{"session_ids": [41, 42, 43]}` (1 to 20 distinct ids). Stops them all with ONE shared stop time (the server clock, read once). Returns `stopped_at`, `stopped_count`, `already_stopped_count`, `failed_count` and `results` in request order: each item has `session_id`, `status` (`stopped`, `already_stopped`, `failed`), `error` / `error_status` for a failure and the `bill` when there is one. See "Bulk stop" below. `422` for an empty list, a duplicate, an id below 1 or more than 20 ids |
 | `POST` | `/sessions/{id}/extend` | any user | Body `{"minutes": 30}` (1 to 480). Moves `ends_at` forward: the base is the current `ends_at`, or now if it is empty or already passed, so the customer always gets the full `minutes` from now. Returns the bill. `409` if the session is not active, `422` for a bad value. Billing is unchanged |
 | `POST` | `/sessions/{id}/discount` | **ADMIN, MANAGER.** Body `{"amount": 5000, "reason": "..."}` or `{"percent": 10, "reason": "..."}`, exactly one of the two. `{"amount": 0}` removes it. Returns the bill with `discount`, `discount_percent`, `discount_reason`, `discounted_by` and the new `grand_total`. `409` after a payment was started or for a cancelled session, `422` for a bad value (negative, percent over 100, both or neither, missing reason), `404` for another club |
 | `GET` | `/sessions/billing-review` | `billiard.billing_review.view` (manager, admin) | Sessions waiting for a billing decision (club only): `session_id`, `table_name`, `status`, `requested_package_id`, `reason`, `grand_total` |
@@ -717,6 +729,7 @@ Run from the project root, for example `python -m pytest app/tests/test_game_ser
 | `test_package_sessions.py` | Start with a package (snapshot, `ends_at`, `400` / `404`), fee inside and beyond the duration for every rule type, zero minutes, snapshot survives package edits, discount, live total = stop total, included products (free, split, across calls, per session), bill fields, controller `session_start` with `package_id`, quote = real bill, HTTP |
 | `test_packages.py` | Create with items, duplicate name per club, validation (minutes, price, quantity, duplicate product), unknown/inactive product, update replaces items, deactivate/reactivate, tenant isolation, manager-only writes (HTTP) |
 | `test_timed_play.py` | `planned_minutes` at start, validation, `extend` (future, expired and open-play bases), active-only, board `ends_at` / `remaining_seconds` / `is_overtime`, billing ignores `ends_at`, tenant isolation, HTTP |
+| `test_bulk_stop.py` | Bulk stop: one shared server stop time, billed exactly like a single stop (plain, discount, package), tables freed and games closed, partial results (unknown, another club's, cancelled, already completed), repeat is safe, request order kept, an unexpected error rolls everything back, one realtime `session.changed` per stopped session and none for failures, HTTP counts and bills, any staff role, `422` for empty, duplicate, id below 1 or over 20 |
 | `test_session_discount.py` | Fixed and percent discounts, clamping, survives Stop, percent follows the final fee and added items, locked once a payment starts, live total, payment quote, report `discount_total`, manager-only |
 | `test_session_cancel.py` | Cancel rules: table freed, game cancelled, totals zero, who/why/when, not payable, not in reports, controller stop is a conflict, manager-only |
 | `test_billiard_realtime.py` | Socket auth (missing, bad, unknown, inactive, other club, super admin), messages after start/stop/items/extend/controller events/device status, nothing before commit or after rollback, one message per change, tenant isolation, several clients, ids only, dead and slow sockets, replaceable manager, polling unchanged |

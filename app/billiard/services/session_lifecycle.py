@@ -274,11 +274,14 @@ def resolve_billing_review(
 
 def finalize_stop(
     db: Session, session: TableSession, table: BilliardTable,
-    stopped_by_id: Optional[int], at: Optional[datetime] = None,
+    stopped_by_id: Optional[int], at: Optional[datetime] = None, source: Optional[str] = None,
 ) -> TableSession:
     """Complete an ACTIVE session: official duration + fee, close its running
-    game, free the table. Caller must have checked status == ACTIVE."""
-    end, source = resolve_time(at, floor=session.start_time)
+    game, free the table. Caller must have checked status == ACTIVE.
+    `source` overrides the recorded time source: bulk stop passes the server's own clock reading once for
+    all sessions (`at`) and keeps "server" instead of "device"."""
+    end, resolved_source = resolve_time(at, floor=session.start_time)
+    source = source or resolved_source
     result = billing_service.session_fee(session, end)   # from the session's own snapshot (same as the live total)
     minutes, fee = result.minutes, result.fee
     if result.segments is not None:                      # freeze the breakdown: an old bill never recomputes

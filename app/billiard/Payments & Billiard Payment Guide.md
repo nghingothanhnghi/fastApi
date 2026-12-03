@@ -282,6 +282,7 @@ Billiard screens use the `/sessions/{id}/pay...` URLs; every other business, and
 | --- | --- | --- | --- |
 | `GET` | `/sessions/{id}` | any user of the club | The bill, also after payment |
 | `POST` | `/sessions/{id}/stop` | any user | Stop and return the bill |
+| `POST` | `/sessions/bulk-stop` | any user | Stop up to 20 running tables with one shared stop time; one result and bill per session. Payment stays per session |
 | `POST` | `/sessions/{id}/pay` | any user | Pay in one go or split |
 | `POST` | `/sessions/{id}/pay/confirm` | any user | Settle a Stripe payment |
 | `POST` | `/sessions/{id}/pay/lines/{line_id}/confirm` | any user (manager only if `PAYMENT_MANUAL_CONFIRM_REQUIRES_MANAGER`) | Cashier confirms a transfer arrived. Optional `{"note": "..."}`, required if `PAYMENT_MANUAL_CONFIRM_REQUIRES_NOTE` |

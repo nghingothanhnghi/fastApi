@@ -484,6 +484,10 @@ STM32 MCU --(UART)--> RS485 transceiver ==(RS485 differential pair)==> RS485-to-
 
 **Current project scope for K:** hardware specifications, communication protocol documentation, and the simulator only. The backend contract does not change: the ESP32 keeps the device headers, `device_seq`, `event_id` and offline queue described in README section 8.
 
+### L. Bulk stop (several tables at once) ✅ built
+
+`POST /sessions/bulk-stop` (up to 20 sessions, one shared server stop time, partial results per session, repeat-safe). Decisions: partial success is allowed because each stop is independent; the stop time cannot be chosen by the client; an unexpected error rolls the whole request back; payment stays per session. `finalize_stop` got an optional `source` argument so the shared clock reading is recorded as `server`. **Not built (separate items):** a shared payment for several sessions (the Payments module settles one session at a time), and bulk start. See the README section "Bulk stop" and `test_bulk_stop.py`.
+
 ### Follow-up (not scheduled): full reservations
 
 Decision 1 keeps item A as a status change. The wanted reservation feature (customer name, phone, date/time, hold period, which table) is a **separate, later item** with its own table, endpoints and tests. When it is planned it will reuse item A's lifecycle functions (`mark_reserved`, `release`) and must handle: overlapping reservations on one table, a no-show timeout that releases the table, and starting a session from a reservation. It is listed here so item A's design does not block it: item A stores no reservation data and adds no column, so nothing has to be undone.

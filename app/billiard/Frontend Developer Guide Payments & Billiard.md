@@ -105,7 +105,7 @@ Two rules hold in every step. The server works out the amount from the session, 
 | 3 | See the tables | `GET /tables`, `GET /tables/active` | Cashier | Pick a free table |
 | 4 | Start a session | `POST /tables/{id}/start` | Cashier | Session screen |
 | 5 | Add drinks and food | `GET /products`, `POST /sessions/{id}/items` | Cashier | Repeat while the table is playing |
-| 6 | Stop the session | `POST /sessions/{id}/stop` | Cashier | Pay screen (bill is `unpaid`) |
+| 6 | Stop the session | `POST /sessions/{id}/stop` (or `POST /sessions/bulk-stop` for several tables) | Cashier | Pay screen (bill is `unpaid`) |
 | 7 | Take payment | `POST /sessions/{id}/pay` | Cashier | Receipt, or the transfer-waiting screen |
 | 8 | Finish a transfer | `POST /sessions/{id}/pay/lines/{line_id}/confirm`, or the bank feed does it | Cashier or the bank | Receipt |
 | 9 | Close the shift | `POST /payments/shifts/{id}/close` | Cashier | Variance screen |
@@ -189,6 +189,18 @@ Errors: `404 Product not found`, `400 Product is not available`, `400 Variant do
 ### Step 6. Stop the session
 
 `POST /sessions/{id}/stop` ends the clock, closes the running game (if any), frees the table and returns the bill. A second stop returns `409 Session is already completed`, so on that error just load the bill with `GET /sessions/{id}`.
+
+**Stopping several tables at once.** Let the cashier tick the running tables, then call `POST /sessions/bulk-stop` with `{"session_ids": [41, 42, 43]}` (1 to 20 distinct ids). Do not send one stop per table from the browser: the tables would end at slightly different seconds. The server uses one stop time for all of them. The answer lists every session in the order you sent it:
+
+```json
+{"stopped_at": "2026-12-03T06:30:00Z", "stopped_count": 2, "already_stopped_count": 0, "failed_count": 1,
+ "results": [
+   {"session_id": 41, "status": "stopped", "bill": { ...the same Bill as a single stop... }},
+   {"session_id": 42, "status": "stopped", "bill": { ... }},
+   {"session_id": 43, "status": "failed", "error": "Session was cancelled", "error_status": 409, "bill": null}]}
+```
+
+Show a result per table. `stopped` and `already_stopped` both carry the bill (open its pay screen); `already_stopped` just means another cashier or an earlier call got there first, so a retry after a lost response is safe. `failed` means that table was not changed: show `error` and keep it on the board (a `404` is an unknown session or one of another club). `stopped_at` is `null` when nothing was stopped. Payment stays per table: open each bill and pay it as usual. `session.changed` and `table.changed` realtime messages arrive once per stopped table, so other screens refresh without extra code.
 
 `POST /sessions/{id}/discount` (managers only) gives a discount on the table fee plus products. Send **either** `{"amount": 5000, "reason": "Regular customer"}` **or** `{"percent": 10, "reason": "Birthday"}` (never both; the reason is required, 3 to 255 characters) and show the returned `Bill`: `discount`, `grand_total` and, for a percent, `discount_percent`. `{"amount": 0}` removes it. It works while the session is playing (the board's `current_total` already includes it) and after Stop, but only until a payment is started: then it returns `409 A payment was already started...`, so hide the button once the bill has payment lines or is `pending` or `paid`. A percent follows the total as items are added and at Stop; a fixed amount never makes the total negative. Always show `discount` as its own line above `grand_total`, and charge `grand_total` (the server already subtracts the discount).
 
