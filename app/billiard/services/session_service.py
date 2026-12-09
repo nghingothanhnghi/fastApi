@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from decimal import Decimal
 
 from fastapi import HTTPException
-from sqlalchemy import select
+from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 
 from app.billiard import config
@@ -164,6 +164,27 @@ class SessionService:
             raise HTTPException(422, str(e))
         db.flush()
         return session
+
+    @staticmethod
+    def list_sessions(
+        db: Session, user: User, *, payment_state: PaymentState | None = None,
+        status: SessionStatus | None = SessionStatus.COMPLETED,
+        table_id: int | None = None, start_date: datetime | None = None,
+        end_date: datetime | None = None, limit: int = 50, offset: int = 0,
+    ) -> tuple[list[TableSession], int]:
+        stmt = select(TableSession).join(BilliardTable, TableSession.table_id == BilliardTable.id)
+        if not user.is_super_admin():
+            stmt = stmt.where(BilliardTable.client_id == user.client_id)   # tenant scope
+        if status:        stmt = stmt.where(TableSession.status == status)
+        if payment_state: stmt = stmt.where(TableSession.payment_state == payment_state)
+        if table_id:      stmt = stmt.where(TableSession.table_id == table_id)
+        if start_date:    stmt = stmt.where(TableSession.end_time >= start_date)
+        if end_date:      stmt = stmt.where(TableSession.end_time < end_date)
+        total = db.scalar(select(func.count()).select_from(stmt.subquery()))
+        rows = db.execute(
+            stmt.order_by(TableSession.end_time.desc()).limit(limit).offset(offset)
+        ).scalars().all()
+        return list(rows), total    
 
     @staticmethod
     def list_billing_reviews(db: Session, user: User) -> list[BillingReviewItem]:

@@ -51,6 +51,20 @@ class CancelSessionRequest(BaseModel):
             raise ValueError("reason must be at least 3 characters")
         return v
 
+class SessionListItem(BaseModel):
+    session_id: int
+    table_id: int
+    table_name: str
+    status: str                      # completed | cancelled | active
+    payment_state: str               # unpaid | pending | paid
+    payment_method: Optional[str] = None
+    end_time: Optional[datetime] = None
+    grand_total: Decimal
+    needs_billing_review: bool = False
+
+class PaginatedSessions(BaseModel):
+    results: list[SessionListItem]
+    total: int
 
 class DiscountRequest(BaseModel):
     """Exactly one of amount (fixed, currency units) or percent. amount = 0 removes the discount.

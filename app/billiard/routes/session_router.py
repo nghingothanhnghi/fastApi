@@ -1,5 +1,8 @@
 # app/billiard/routes/session_router.py
-from fastapi import APIRouter, Depends
+from datetime import datetime
+
+
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -7,7 +10,10 @@ from app.user.enums.role_enum import RoleEnum
 from app.user.models.user import User
 from app.user.utils.role_requirements import require_roles
 from app.user.utils.token import get_current_user
+
+from app.billiard.models.session import PaymentState, SessionStatus
 from app.billiard.schemas.session import (
+    PaginatedSessions,
     AddItemResponse, AddSessionItemRequest, BillingReviewItem, BillingReviewRequest, BillResponse, BulkStopItem,
     BulkStopRequest, BulkStopResponse, CancelSessionRequest, DiscountRequest, ExtendSessionRequest, PayResponse, SessionItemResponse,
 )
@@ -18,9 +24,27 @@ from app.payments.schemas.order import (
     CancelPaymentLineRequest, ConfirmTransferRequest, PayOrderRequest, PaymentEventResponse,
     VoidPaymentLineRequest,
 )
+from app.billiard.utils.session import session_list_item
 
 router = APIRouter(prefix="/sessions", tags=["Billiard Sessions"])
 
+
+@router.get("", response_model=PaginatedSessions)
+def list_sessions(
+    payment_state: PaymentState | None = Query(None),
+    status: SessionStatus | None = Query(SessionStatus.COMPLETED),
+    table_id: int | None = Query(None),
+    start_date: datetime | None = Query(None),
+    end_date: datetime | None = Query(None),
+    limit: int = Query(50, ge=1, le=200), offset: int = Query(0, ge=0),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(RoleEnum.ADMIN, RoleEnum.MANAGER)),
+):
+    """Manager: find sessions by payment state, e.g. ?payment_state=unpaid."""
+    rows, total = session_service.list_sessions(
+        db, current_user, payment_state=payment_state, status=status, table_id=table_id,
+        start_date=start_date, end_date=end_date, limit=limit, offset=offset)
+    return PaginatedSessions(total=total, results=[session_list_item(s) for s in rows],)
 
 @router.get("/billing-review", response_model=list[BillingReviewItem])
 def list_billing_reviews(
