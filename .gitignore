@@ -5,6 +5,9 @@
 __pycache__/
 *.pyc
 
+# pytest logs
+logs/
+
 # environment variables
 .env
 *.env
