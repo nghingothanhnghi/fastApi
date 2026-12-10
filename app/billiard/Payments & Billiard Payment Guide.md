@@ -219,6 +219,10 @@ If the line is settled by someone else between the match and the lock, the trans
 
 Managers and admins can reverse money, resolve bank transactions the system would not guess, and close any shift. Cashiers get `403` on the first two.
 
+### Find unpaid and pending sessions
+
+A session that was stopped but never paid stays `unpaid`; a bill with a transfer still waiting, a card payment not yet confirmed, or part of the money received is `pending`. To review them, call `GET /sessions?payment_state=unpaid` (and `?payment_state=pending`). Each row shows the table, the end time, the total and the payment method, and a flag when a billing review still blocks payment. Open the row's bill (`GET /sessions/{id}`) to take payment, cancel a waiting line or void a payment. By default only completed sessions are listed; running tables are on the table board, and cancelled sessions need `?status=cancelled`. Cashiers cannot use this list (`403`).
+
 ### Void a payment
 
 A void reverses a completed line, for example cash handed back or a transfer returned. Send `POST /sessions/{id}/pay/lines/{line_id}/void` with `{"reason": "wrong table charged"}`. The reason is required and must be at least 3 characters.
@@ -280,6 +284,7 @@ Billiard screens use the `/sessions/{id}/pay...` URLs; every other business, and
 
 | Method | Path | Role | Description |
 | --- | --- | --- | --- |
+| `GET` | `/sessions` | manager, admin | List sessions of the club, newest first. Filters: `payment_state` (`unpaid`, `pending`, `paid`), `status` (default `completed`), `table_id`, `start_date`, `end_date`, `limit`, `offset`. Returns `{results, total}`; each row is a summary (`session_id`, `table_name`, `status`, `payment_state`, `payment_method`, `end_time`, `grand_total`, `needs_billing_review`) |
 | `GET` | `/sessions/{id}` | any user of the club | The bill, also after payment |
 | `POST` | `/sessions/{id}/stop` | any user | Stop and return the bill |
 | `POST` | `/sessions/bulk-stop` | any user | Stop up to 20 running tables with one shared stop time; one result and bill per session. Payment stays per session |

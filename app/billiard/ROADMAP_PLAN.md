@@ -488,6 +488,14 @@ STM32 MCU --(UART)--> RS485 transceiver ==(RS485 differential pair)==> RS485-to-
 
 `POST /sessions/bulk-stop` (up to 20 sessions, one shared server stop time, partial results per session, repeat-safe). Decisions: partial success is allowed because each stop is independent; the stop time cannot be chosen by the client; an unexpected error rolls the whole request back; payment stays per session. `finalize_stop` got an optional `source` argument so the shared clock reading is recorded as `server`. **Not built (separate items):** a shared payment for several sessions (the Payments module settles one session at a time), and bulk start. See the README section "Bulk stop" and `test_bulk_stop.py`.
 
+### M. Manager sessions list ✅ built
+
+`GET /sessions` (admin and manager): paged list of the club's sessions filtered by `payment_state`, `status` (default `completed`), `table_id` and an `end_time` range, newest end first, `{results, total}`. It answers "which sessions are unpaid or pending" and reads the `payment_state` mirror, so it needs no join with the Payments tables. Code: `routes/session_router.py` (declared before `/{session_id}`), `SessionService.list_sessions`, `utils/session.py::session_list_item`, schemas `SessionListItem` and `PaginatedSessions`. Docs: README section 9, Frontend Guide screen 14.
+
+Done after the first review: `test_session_list.py`; the table is loaded with the page (`contains_eager`, no query per row); ties on `end_time` break by `id` so paging is stable; index `ix_table_sessions_status_payment_end` (model plus `migrate_billiard_session_list_index.py`).
+
+Open follow-up (small): decide if rows should carry `amount_paid` / `balance_due` and a "waiting since" time.
+
 ### Follow-up (not scheduled): full reservations
 
 Decision 1 keeps item A as a status change. The wanted reservation feature (customer name, phone, date/time, hold period, which table) is a **separate, later item** with its own table, endpoints and tests. When it is planned it will reuse item A's lifecycle functions (`mark_reserved`, `release`) and must handle: overlapping reservations on one table, a no-show timeout that releases the table, and starting a session from a reservation. It is listed here so item A's design does not block it: item A stores no reservation data and adds no column, so nothing has to be undone.
@@ -508,5 +516,6 @@ Decision 1 keeps item A as a status change. The wanted reservation feature (cust
 10. `billiard/realtime` (I)
 11. `billiard/rate-window-split` (J, after the decision)
 12. `billiard/controller-contract` (K)
+13. `billiard/sessions-list` (M, built; follow-ups above)
 
 One PR per item keeps each review small and each migration separately deployable.

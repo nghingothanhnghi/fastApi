@@ -5,7 +5,7 @@ from decimal import Decimal
 
 from fastapi import HTTPException
 from sqlalchemy import select, func
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, contains_eager
 
 from app.billiard import config
 from app.billiard.config import BillingPolicy
@@ -172,7 +172,11 @@ class SessionService:
         table_id: int | None = None, start_date: datetime | None = None,
         end_date: datetime | None = None, limit: int = 50, offset: int = 0,
     ) -> tuple[list[TableSession], int]:
-        stmt = select(TableSession).join(BilliardTable, TableSession.table_id == BilliardTable.id)
+        # contains_eager reuses the join below, so table_name costs no extra query per row.
+        stmt = (
+            select(TableSession).join(BilliardTable, TableSession.table_id == BilliardTable.id)
+            .options(contains_eager(TableSession.table))
+        )
         if not user.is_super_admin():
             stmt = stmt.where(BilliardTable.client_id == user.client_id)   # tenant scope
         if status:        stmt = stmt.where(TableSession.status == status)
@@ -180,11 +184,12 @@ class SessionService:
         if table_id:      stmt = stmt.where(TableSession.table_id == table_id)
         if start_date:    stmt = stmt.where(TableSession.end_time >= start_date)
         if end_date:      stmt = stmt.where(TableSession.end_time < end_date)
-        total = db.scalar(select(func.count()).select_from(stmt.subquery()))
+        total = db.scalar(select(func.count()).select_from(stmt.order_by(None).subquery()))
         rows = db.execute(
-            stmt.order_by(TableSession.end_time.desc()).limit(limit).offset(offset)
-        ).scalars().all()
-        return list(rows), total    
+            # id breaks ties so paging is stable when several sessions share an end_time
+            stmt.order_by(TableSession.end_time.desc(), TableSession.id.desc()).limit(limit).offset(offset)
+        ).unique().scalars().all()
+        return list(rows), total
 
     @staticmethod
     def list_billing_reviews(db: Session, user: User) -> list[BillingReviewItem]:

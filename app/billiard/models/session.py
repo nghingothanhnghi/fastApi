@@ -140,4 +140,6 @@ class TableSession(Base):
             sqlite_where=text("status = 'active'"),
             postgresql_where=text("status = 'active'"),
         ),
+        # GET /sessions (manager list): filter by status and payment_state, newest end_time first.
+        Index("ix_table_sessions_status_payment_end", "status", "payment_state", "end_time"),
     )
