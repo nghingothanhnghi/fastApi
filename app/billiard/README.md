@@ -80,7 +80,7 @@ app/billiard/
 │   └── report.py
 ├── services/          # Business rules (the "brain")
 │   ├── table_service.py        # create/update/deactivate/list tables, start session, active tables
-│   ├── session_service.py      # add item, stop, get bill
+│   ├── session_service.py      # add item, stop, get bill, list sessions (manager)
 │   ├── game_service.py         # game rules and score changes (POS path)
 │   ├── billing_service.py      # picks the pricing rule, computes the table fee from the session snapshot
 │   ├── pricing_rule_service.py # CRUD for price rules (tenant scoped)
@@ -107,7 +107,8 @@ app/billiard/
 │   ├── controller_router.py
 │   └── report_router.py
 ├── utils/
-│   └── billing.py     # Pure functions: billable_minutes, calculate_fee
+│   ├── billing.py     # Pure functions: billable_minutes, calculate_fee
+│   └── session.py     # session_list_item(): TableSession -> SessionListItem (row of GET /sessions)
 └── README.md
 ```
 
@@ -578,6 +579,7 @@ All endpoints require a logged-in user (JWT) except the controller firmware endp
 
 | Method | Path | Description |
 |--------|------|-------------|
+| `GET` | `/sessions` | **ADMIN, MANAGER** (super admin sees every club). Paged list of sessions for managers, e.g. `?payment_state=unpaid` or `pending`. Query: `payment_state` (`unpaid`, `pending`, `paid`), `status` (`completed` by default, or `active`, `cancelled`), `table_id`, `start_date` (included) and `end_date` (not included), both compared with `end_time`, `limit` (1 to 200, default 50) and `offset`. Returns `{"results": [...], "total": n}` newest `end_time` first. Each row is a summary: `session_id`, `table_id`, `table_name`, `status`, `payment_state`, `payment_method`, `end_time`, `grand_total`, `needs_billing_review`. `total` counts all matching rows. Club only (another club's sessions are never listed). `403` for other roles, `422` for a bad value. It reads the `payment_state` mirror on the session, so it needs no join with the Payments tables. Ties on `end_time` are broken by `id`, so paging is stable. Declared before `/{id}`. **Deploying:** run `python migrate_billiard_session_list_index.py` once on existing databases (creates `ix_table_sessions_status_payment_end` on `status, payment_state, end_time`; no data change; backs up SQLite first, safe to run twice) |
 | `GET` | `/sessions/{id}` | Get the bill/receipt (also works after payment) |
 | `POST` | `/sessions/{id}/items` | Add an item. `409` if the session is not active. Units included by the session's package are added as a separate free line (`from_package: true`). The response's own fields are the paid line when there is one, and `lines` lists every line the call created (free first) |
 | `POST` | `/sessions/{id}/stop` | Stop and return the bill. `409` if already completed or cancelled |
@@ -641,7 +643,8 @@ Report notes:
 - Dates are read in the club's time zone. A date-only `end_date` (00:00:00) includes that whole day; the upper bound is exclusive internally so nothing is missed.
 - Tables with zero sessions still appear (the filter is in the JOIN).
 - `table_revenue`, `product_revenue`, `total_revenue` count **paid** sessions only.
-- `unpaid_total` = completed sessions that are not yet paid (already net of the discount).
+- `unpaid_total` = completed sessions that are not yet paid (already net of the discount). To see **which** sessions make up that number, a manager calls `GET /sessions?payment_state=unpaid` (and `pending` for transfers still waiting); see section 9.
+- `GET /sessions` does **not** read dates the way the report does: `start_date` / `end_date` are used as sent (compared with `end_time`, `end_date` not included), with no club-time-zone conversion and no "whole day" rule for a date-only value. Clients should send full ISO date-times with an offset (for example `2026-12-10T00:00:00+07:00`).
 - `discount_total` = discounts on **paid** sessions. `table_revenue + product_revenue - discount_total = total_revenue`.
 
 ### Request examples
@@ -725,6 +728,7 @@ Run from the project root, for example `python -m pytest app/tests/test_game_ser
 
 | File | What it covers |
 |------|----------------|
+| `test_session_list.py` | `GET /sessions`: each `payment_state` filter, default `completed` and opt-in `active` / `cancelled`, `table_id`, date range (start included, end not), newest first with stable paging and `total`, same `end_time` pages without repeats, club scope and super admin, no per-row table query, response shape (money as string, billing-review flag), `422` for bad values, `403` for staff, `/billing-review` and `/{id}` not shadowed |
 | `test_billing_review.py` | Device package that is unknown, another club's, inactive or not a number: event accepted, real session opened, review flagged, requested id and reason kept, billed as played, payment blocked, cashier lists, assign a package (after Stop, with discount, free items, ends_at) or confirm normal pricing (audited), once only, tenant and state errors, device events never overwrite package terms, `lines` in the items response, migration columns |
 | `test_package_sessions.py` | Start with a package (snapshot, `ends_at`, `400` / `404`), fee inside and beyond the duration for every rule type, zero minutes, snapshot survives package edits, discount, live total = stop total, included products (free, split, across calls, per session), bill fields, controller `session_start` with `package_id`, quote = real bill, HTTP |
 | `test_packages.py` | Create with items, duplicate name per club, validation (minutes, price, quantity, duplicate product), unknown/inactive product, update replaces items, deactivate/reactivate, tenant isolation, manager-only writes (HTTP) |

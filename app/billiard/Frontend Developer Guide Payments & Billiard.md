@@ -1,12 +1,20 @@
 # Frontend Developer Guide: Payments & Billiard
 
-Updated Nov 19, 2026 · @Someone
+Updated Dec 10, 2026 · @Someone
 
 ## Start here
 
 The frontend needs about 30 endpoints to run a billiard table from start to payment: open a table, add drinks, stop the session, take payment, run the cash drawer and review bank transfers. Generate types from the backend's OpenAPI file, and use this guide for the screens and rules the schema cannot tell you.
 
 New to the project? Read "The whole process, start to finish" first. It follows one session from the first tap to the receipt, then the screen-by-screen sections explain each part in detail.
+
+### What changed since Dec 9
+
+| Change | What to do in the frontend |
+| --- | --- |
+| New `GET /sessions` (manager or admin only): a paged list of sessions, filtered by `payment_state`, `status`, `table_id` and a date range. It is the way to find stopped sessions that were never paid (`?payment_state=unpaid`) or are waiting for money (`?payment_state=pending`). Before this, only the table board and a bill you already had the id of were available | Build the "Sessions" screen for managers (screen 14): an "Unpaid" and a "Pending" tab, a counter from `total`, "Load more" with `offset`, and a row tap that opens the bill (`GET /sessions/{id}`) on the normal pay screen. Hide the menu entry from cashiers (a `403` means hide it, do not retry) |
+| Each row is a short summary (`SessionListItem`), not a bill: it has no items, no payment lines and no `balance_due` | Never pay or total from a row. Open the bill with `GET /sessions/{id}` and decide the pay screen from the bill, as always |
+| By default the list returns **completed** sessions only (`status=completed`). Running tables and cancelled sessions are not in it unless you ask with `status=active` or `status=cancelled` | The "Unpaid" and "Pending" tabs need no `status`. For a "Running now" view keep using `GET /tables/active` |
 
 ### What changed since Nov 26
 
@@ -75,6 +83,7 @@ New to the project? Read "The whole process, start to finish" first. It follows 
 | Table board | `/tables`, `/tables/active`, `/tables/{id}/start` | `Table[]`, `ActiveTable[]`, `StartSessionResponse` |
 | Menu and items | `/products`, `/sessions/{id}/items` | `Product[]`, `SessionItem` |
 | Billiard bill and payment | `/sessions/{id}`, `/sessions/{id}/stop`, `/sessions/{id}/pay...` | `Bill` (includes the payment lines) |
+| Manager sessions list (unpaid, pending, history) | `GET /sessions` | `PaginatedSessions` (rows are `SessionListItem`) |
 | Cash drawer | `/payments/shifts...` | `Shift` or `ShiftSummary` |
 | Manager bank inbox | `/payments/bank-feed/transactions...`, `/payments/bank-feed/pending-lines` | `BankTransaction`, `PendingTransferLine` |
 | Another business later | `/payments/orders/{source_type}/{source_id}/...` | `Order` (same lines as the bill) |
@@ -333,6 +342,8 @@ At the end of the day, count the drawer and call `POST /payments/shifts/{id}/clo
 
 ### Step 10. Manager tools
 
+To find sessions that were stopped but never fully paid, a manager opens the Sessions list (screen 14: `GET /sessions?payment_state=unpaid`, and `pending` for bills waiting on a transfer or part paid), then opens a row to get the bill and takes payment on the normal pay screen.
+
 A manager can void a completed line that was a mistake (`POST /sessions/{id}/pay/lines/{line_id}/void` with `{"reason": "gave too much change"}`). The bill goes back to `pending` or `unpaid` and can be paid again. Money that arrived in the bank but could not be matched is handled in the bank inbox (screen 6). `GET /sessions/{id}/pay/events` returns the audit trail of every payment action on a bill, which is useful for a "history" panel.
 
 ## Screens to build
@@ -493,6 +504,30 @@ Resolve offers two choices, both through `POST /sessions/{id}/billing-review`:
 
 Only users with `billiard.billing_review.resolve` (managers, admins, and cashiers whose role was given it) can resolve; others get `403 Permission 'billiard.billing_review.resolve' required`, so show Resolve only to them and tell other cashiers to call a manager. The change is all-or-nothing: if the server fails (`500`), nothing was saved and the review is still pending, so it is safe to retry. After it is resolved show who decided and when (`billing_reviewed_by`, `billing_reviewed_at`, `billing_review_resolution`, `billing_review_note`; `billing_review_audit` has the bill before and after) and keep `requested_package_id` visible as history. Errors: `403` no permission, `409` already resolved, payment already started, or the session was cancelled; `400` the package is inactive; `404` the package or session is not found; `422` a missing package id or note.
 
+### 14. Sessions list (manager)
+
+A list for managers and admins to find sessions by payment state: the bills a cashier forgot to collect, and the transfers still waiting. Call `GET /sessions` with query parameters (all optional):
+
+| Parameter | Values | Default | Notes |
+| --- | --- | --- | --- |
+| `payment_state` | `unpaid`, `pending`, `paid` | none (all states) | `pending` covers a waiting bank transfer, a card payment not yet confirmed, and a part-paid bill |
+| `status` | `completed`, `active`, `cancelled` | `completed` | You cannot ask for "all statuses": leaving it out means `completed`. A running session has no `end_time` yet |
+| `table_id` | table id | none | For a "this table" filter |
+| `start_date`, `end_date` | ISO date-time | none | Filter on the **end time** of the session. `start_date` is included, `end_date` is **not** (use midnight of the next day). Send an offset, for example `2026-12-10T00:00:00+07:00`, because the club day is in Vietnam time while the server stores UTC |
+| `limit`, `offset` | `limit` 1 to 200, `offset` 0 or more | `50`, `0` | Same paging as the bank inbox |
+
+The response is `{ "results": SessionListItem[], "total": number }`. Newest end time first. `total` is the number of rows that match the filters (not the page size), so use it for the counter on a tab ("Unpaid (7)") and for "Load more": raise `offset` by `limit` until `offset + results.length >= total`.
+
+Each row has `session_id`, `table_id`, `table_name`, `status`, `payment_state`, `payment_method` (null until a payment starts), `end_time`, `grand_total` (a string) and `needs_billing_review`.
+
+- **Tabs.** "Unpaid" is `?payment_state=unpaid`, "Pending" is `?payment_state=pending`, "Paid today" is `?payment_state=paid` with `start_date` set to the start of the day. Keep the filters in the tab, not in your own copy of the data.
+- **Row actions.** Tap a row to open `GET /sessions/{session_id}` and show the pay screen for the bill's own `payment_state` (see "Which screen for which bill"). A row with `needs_billing_review: true` shows the warning badge and its bill has Pay hidden until it is resolved (screen 13).
+- **Do not trust the row after a change.** `payment_state` and `payment_method` are the values at the time of the call. After any pay, void or cancel, refetch the list.
+- **Refreshing.** Refetch the visible tab when a `session.changed` arrives (group bursts for about 200 ms) and every 30 seconds as the fallback while the screen is open. There is no message for "a session left this list": always refetch, never patch the rows.
+- **Permission.** Only the `admin` and `manager` roles (and `super_admin`) may call it. Everyone else gets `403`: hide the screen from cashiers. A cashier who needs to find an unpaid bill uses the table board or asks a manager.
+- **Club.** The list only has sessions of the logged-in user's club. A super admin sees every club's sessions: show `table_name` with the club if you build a super admin view.
+- **Errors.** `403` not a manager, `422` a bad value (`payment_state` or `status` not in the list, `limit` over 200, a date that is not a date). Show the message next to the filters.
+
 ## State to UI rules
 
 Decide what to render from the bill alone: `payment_state`, `payment_method`, `amount_paid`, `balance_due` and `payments[]`. Do not keep your own copy of the payment state; redraw from each response.
@@ -541,6 +576,7 @@ Cash lines are `completed` as soon as they are created, so a pending cash line o
 | List or read packages | Any logged-in user of the club |
 | Create, change or deactivate a package | Manager or admin |
 | Void a line | Manager or admin |
+| Sessions list (`GET /sessions`: unpaid, pending, history) | Manager or admin |
 | List, assign or ignore bank transactions, list pending transfer lines | Manager or admin |
 | Save, correct or turn off the club's bank account, read its history, upload a QR image | Manager or admin |
 | Read the current bank account | Any logged-in user of the club |
@@ -874,6 +910,32 @@ type BillingReviewRequest =          // POST /sessions/{id}/billing-review
   | { action: "assign_package"; package_id: number }
   | { action: "confirm_normal_pricing"; note: string };   // note: 3 to 255 characters
 
+type SessionStatus = "active" | "completed" | "cancelled";
+interface SessionListItem {          // GET /sessions (manager). A summary, not a bill
+  session_id: number;
+  table_id: number;
+  table_name: string;
+  status: SessionStatus;
+  payment_state: PaymentState;
+  payment_method: string | null;     // null until a payment starts; "split" for a split bill
+  end_time: ISODate | null;          // null while the session is running
+  grand_total: Money;
+  needs_billing_review: boolean;
+}
+interface PaginatedSessions {
+  results: SessionListItem[];
+  total: number;                     // all rows that match the filters, not the page size
+}
+interface SessionListQuery {         // every field optional
+  payment_state?: PaymentState;
+  status?: SessionStatus;            // server default: "completed"
+  table_id?: number;
+  start_date?: ISODate;              // included; compares with end_time. Send an offset
+  end_date?: ISODate;                // NOT included
+  limit?: number;                    // 1 to 200, default 50
+  offset?: number;
+}
+
 interface Bill {                     // GET /sessions/{id}, /stop, and every /pay... response
   session_id: number;
   table_id: number;
@@ -1180,6 +1242,12 @@ export const api = {
   extendSession: (id: number, minutes: number) => request<Bill>("POST", `/sessions/${id}/extend`, { minutes }),
   products:     () => request<Product[]>("GET", "/products"),
   addItem:      (id: number, b: AddItemRequest) => request<AddItemResponse>("POST", `/sessions/${id}/items`, b),
+  sessions: (q: SessionListQuery = {}) => {                 // manager only; 403 for everyone else
+    const p = new URLSearchParams();
+    Object.entries(q).forEach(([k, v]) => v !== undefined && p.set(k, String(v)));
+    const qs = p.toString();
+    return request<PaginatedSessions>("GET", `/sessions${qs ? `?${qs}` : ""}`);
+  },
   billingReviews: () => request<BillingReviewItem[]>("GET", "/sessions/billing-review"),
   resolveBillingReview: (id: number, b: BillingReviewRequest) => request<Bill>("POST", `/sessions/${id}/billing-review`, b),
 
@@ -1360,7 +1428,7 @@ export function connectLive(onChange: (m: RealtimeMessage) => void, onState: (li
 }
 ```
 
-- **Refetch, do not patch.** One message can stand for several changes, and the same change may be announced twice. On `table.changed` or `session.changed` call `GET /tables/active`; on `session.changed` also reload the open bill; on `game.changed` reload the scoreboard; on `device.status` reload `GET /billiard/controller/status`. Group bursts: wait about 200 ms and refetch once.
+- **Refetch, do not patch.** One message can stand for several changes, and the same change may be announced twice. On `table.changed` or `session.changed` call `GET /tables/active`; on `session.changed` also reload the open bill and, if the manager Sessions list is open, its current tab (`GET /sessions`); on `game.changed` reload the scoreboard; on `device.status` reload `GET /billiard/controller/status`. Group bursts: wait about 200 ms and refetch once.
 - **Reconnect and catch up.** After every `ready` (first connect or reconnect) refetch the board once, because messages sent while the socket was down are not replayed.
 - **Keep the fallback.** While the socket is down, poll `GET /tables/active` about every 10 seconds; while it is up, a slow poll (30 seconds) is enough as a safety net. A socket can die without telling the browser, which is what the server's `ping` is for: if no message (not even a ping) arrives for about 70 seconds, close and reconnect.
 - **Close code 1008** means the token is missing, invalid or the user cannot listen to that club: go back to login, do not retry in a loop.
@@ -1400,7 +1468,7 @@ The server's `detail` text is readable, but it is English and not a stable code.
 | --- | --- | --- |
 | `401` | Token missing or expired | Send the user to login |
 | `400` | Adding an item that cannot be sold (`Product is not available`, `Variant does not belong to this product`) | Show the message and refresh the menu |
-| `403` | Not a manager (void, bank inbox, pending lines, create/edit/deactivate table, pricing rules, usage report, controller devices), or closing someone else's shift, or confirming a transfer by hand when the club limits that to managers (`Only a manager can confirm a transfer manually`) | "Only a manager can do this" |
+| `403` | Not a manager (void, sessions list, bank inbox, pending lines, create/edit/deactivate table, pricing rules, usage report, controller devices), or closing someone else's shift, or confirming a transfer by hand when the club limits that to managers (`Only a manager can confirm a transfer manually`) | "Only a manager can do this" |
 | `404` | Unknown id, or it belongs to another club | "Not found". Go back to the list |
 | `409` | Wrong state. Table: `Table is playing` / `Table is reserved` / `Table is maintenance` / `Table is inactive` / `Table already has an active session` (start); `Table '<name>' already exists` (create or rename); `Cannot deactivate a table with an active session` / `Billiard table is already inactive` (deactivate). Session: "Items can only be added to an active session", "Session is already completed", "Stop the session before paying". Payment: "Already paid", "A payment is already in progress", "This order already has cash/transfer payments; pay the balance with those methods" (card after part payment). Shift: "Open a shift before taking payments", "A shift is already open", a pay-out larger than the drawer. Scoreboard: "Session is not active", "Game is not active", "Games can only be started in an active session", "Session already has an active game", "Score cannot go below 0". Controller: `Device '<id>' is already registered`. Bank account: `This bank account is already in use` | Reload the bill, the board or the shift and redraw. The screen was out of date |
 | `422` | Split lines do not add up, cash tendered is below the amount, a void or movement reason is too short, the amount differs on assign, or a manual confirmation needs a note (`A note is required to confirm a transfer manually`), or a bank account field is invalid or the picture is not an account QR | Show the message next to the form. Validate the same rules in the browser first |
@@ -1485,6 +1553,15 @@ Run these on a development backend before release. Use a stopped session with a 
 | 47 | Log in as a cashier and open the bank account screen | Save, history and upload are hidden or answer `403`; `current` still works |
 | 48 | Change the account while a transfer QR is waiting, then pay that line | The old QR still settles the bill; a new transfer line shows the new account |
 | 49 | Send a webhook to an account that no club has saved | The transaction is `ignored` |
+| 50 | Stop a session and do not pay, then open the manager Sessions list on the "Unpaid" tab | The session is in the list with `payment_state: "unpaid"`, and the tab counter is `total` |
+| 51 | Start a bank transfer on that session and reload the list | The row moves to the "Pending" tab and leaves "Unpaid" |
+| 52 | Pay it in full | It leaves "Pending" and shows under `?payment_state=paid` |
+| 53 | Open the Sessions list as a cashier | `403`: the menu entry is hidden, and a direct call shows "Only a manager can do this" |
+| 54 | Have more than 50 unpaid sessions and press "Load more" | The next page is fetched with `offset=50`, no row repeats, and the button hides when `offset + results.length >= total` |
+| 55 | Ask for `?status=active` | Running sessions are listed with `end_time: null` |
+| 56 | Filter by `end_date=2026-12-10T00:00:00+07:00` | A session that ended exactly at that moment is **not** in the list; one that ended earlier is |
+| 57 | Send `payment_state=foo` or `limit=500` | `422` message is shown next to the filters |
+| 58 | Log in to a second club as a manager | The list shows only that club's sessions; the first club's session ids return `404` on `GET /sessions/{id}` |
 
 ### Simulating the bank webhook in development
 
@@ -1503,6 +1580,8 @@ It answers `{"success": true}` even when the transfer is not matched, so check t
 
 ### Backend gaps to track
 
+- `GET /sessions` rows carry no `amount_paid`, `balance_due`, `stop` time, cashier or "waiting since" value, so a "part paid" or "pending for a long time" badge needs one `GET /sessions/{id}` per row. There is also no `status=all` and no sort option: it is always newest end time first.
+- `GET /sessions` only filters on `end_time`, so running sessions (no end time yet) cannot be found by a date range.
 - `GET /products` needs no login and is not limited to the user's club. Scoping it to the club would stop a cashier seeing another club's menu.
 - No endpoint says whether Stripe is configured, so the Card button has to be switched on in the frontend.
 - No endpoint says whether the club's bank account is set before a transfer is started: a missing account shows up as a transfer line with no QR. Call `GET /payments/bank-accounts/current` on the pay screen if you want to warn the cashier first.
