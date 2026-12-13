@@ -18,7 +18,7 @@ from .hydro_system.models.irrigation import (
 )
 
 from .user.models.user import User
-from .user.models.password_reset import PasswordResetCode
+from .user.models.password_reset import PasswordResetCode, PasswordResetToken
 from .user.models.role import Role
 from .user.models.user_role import UserRole
 from .user.models.system_init import SystemInitLock

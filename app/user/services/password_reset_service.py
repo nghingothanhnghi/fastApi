@@ -30,6 +30,13 @@ RESEND_COOLDOWN = timedelta(seconds=int(os.getenv("PASSWORD_RESET_RESEND_SECONDS
 MAX_REQUESTS_PER_HOUR = int(os.getenv("PASSWORD_RESET_MAX_PER_HOUR", "5"))             # codes per e-mail per hour
 
 
+def _run(db: Session, stmt):
+    """Run a bulk UPDATE/DELETE in the database only. The WHERE (consumed_at IS NULL, attempts < max, expiry)
+    is what enforces single use and limits, and it must not be re-evaluated in Python against session objects
+    (their datetimes may be naive or aware depending on the database, which raises TypeError)."""
+    return db.execute(stmt, execution_options={"synchronize_session": False})
+
+
 class PasswordResetError(Exception):
     """A code or token is wrong, expired, used or locked. One type on purpose: the caller must not learn which."""
 
@@ -83,7 +90,7 @@ class PasswordResetService:
             return None
 
         # Only the newest code is valid: kill every earlier one.
-        db.execute(
+        _run(db, 
             update(PasswordResetCode)
             .where(PasswordResetCode.email == email, PasswordResetCode.consumed_at.is_(None))
             .values(consumed_at=now)
@@ -112,7 +119,7 @@ class PasswordResetService:
             raise PasswordResetError()
 
         # Count the attempt BEFORE comparing, atomically, so parallel guesses cannot exceed the limit.
-        counted = db.execute(
+        counted = _run(db, 
             update(PasswordResetCode)
             .where(PasswordResetCode.id == row.id, PasswordResetCode.attempts < MAX_ATTEMPTS,
                    PasswordResetCode.consumed_at.is_(None))
@@ -130,7 +137,7 @@ class PasswordResetService:
             raise PasswordResetError()
 
         # Invalidate the code (single use). If a parallel request already consumed it, this one loses.
-        consumed = db.execute(
+        consumed = _run(db, 
             update(PasswordResetCode)
             .where(PasswordResetCode.id == row.id, PasswordResetCode.consumed_at.is_(None))
             .values(consumed_at=now)
@@ -140,7 +147,7 @@ class PasswordResetService:
             raise PasswordResetError()
 
         # One live token per user: a new verification replaces any earlier token.
-        db.execute(
+        _run(db, 
             update(PasswordResetToken)
             .where(PasswordResetToken.user_id == user.id, PasswordResetToken.consumed_at.is_(None))
             .values(consumed_at=now)
@@ -162,7 +169,7 @@ class PasswordResetService:
             raise PasswordResetError()
 
         try:
-            claimed = db.execute(                                # single use, safe against parallel requests
+            claimed = _run(db,                                 # single use, safe against parallel requests
                 update(PasswordResetToken)
                 .where(PasswordResetToken.id == row.id, PasswordResetToken.consumed_at.is_(None),
                        PasswordResetToken.expires_at > now)
@@ -177,12 +184,12 @@ class PasswordResetService:
             user.hashed_password = hash_password(new_password)
 
             # Everything else that could still reset this account dies with this reset.
-            db.execute(
+            _run(db, 
                 update(PasswordResetToken)
                 .where(PasswordResetToken.user_id == user.id, PasswordResetToken.consumed_at.is_(None))
                 .values(consumed_at=now)
             )
-            db.execute(
+            _run(db, 
                 update(PasswordResetCode)
                 .where(PasswordResetCode.email == row.email, PasswordResetCode.consumed_at.is_(None))
                 .values(consumed_at=now)
@@ -197,8 +204,8 @@ class PasswordResetService:
     def purge_expired(db: Session, older_than: timedelta = timedelta(days=1)) -> int:
         """Delete dead rows (for a scheduler job). Keeps the last day so the hourly cap still sees recent codes."""
         cutoff = _now() - older_than
-        n = db.execute(PasswordResetCode.__table__.delete().where(PasswordResetCode.expires_at < cutoff)).rowcount
-        n += db.execute(PasswordResetToken.__table__.delete().where(PasswordResetToken.expires_at < cutoff)).rowcount
+        n = _run(db, PasswordResetCode.__table__.delete().where(PasswordResetCode.expires_at < cutoff)).rowcount
+        n += _run(db, PasswordResetToken.__table__.delete().where(PasswordResetToken.expires_at < cutoff)).rowcount
         db.commit()
         return n
 

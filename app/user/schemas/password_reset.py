@@ -1,16 +1,35 @@
 # app/user/schemas/password_reset.py
-# This module defines the schemas for password reset operations.
-from pydantic import BaseModel, EmailStr, constr
-from typing import Annotated
+# Schemas for the 3-step password reset (request code -> verify code -> confirm new password).
+from pydantic import BaseModel, EmailStr, Field, field_validator
 
-CodeStr = Annotated[str, constr(min_length=6, max_length=6)]
+
 class PasswordResetRequest(BaseModel):
     email: EmailStr
 
+
 class PasswordResetVerify(BaseModel):
     email: EmailStr
-    code: CodeStr
+    code: str = Field(..., pattern=r"^\d{6}$", description="6-digit code from the email")
+
+
+class PasswordResetVerifyResponse(BaseModel):
+    reset_token: str
+    token_type: str = "reset"
+    expires_in: int = Field(..., description="Seconds the token stays valid")
+
 
 class PasswordResetConfirm(BaseModel):
-    email: EmailStr
-    new_password: str
+    reset_token: str = Field(..., min_length=20, max_length=200)
+    new_password: str = Field(..., min_length=8, max_length=128)
+
+    @field_validator("new_password")
+    @classmethod
+    def _bcrypt_limit(cls, v: str) -> str:
+        # bcrypt only uses the first 72 bytes; refuse longer input instead of silently truncating it.
+        if len(v.encode("utf-8")) > 72:
+            raise ValueError("Password is too long (max 72 bytes)")
+        return v
+
+
+class PasswordResetMessage(BaseModel):
+    msg: str

@@ -3,16 +3,14 @@
 # and handling password reset codes. It interacts with the database using SQLAlchemy ORM.
 from sqlalchemy.orm import Session, joinedload
 from app.user.models.user import User
-from app.user.models.password_reset import PasswordResetCode
 from app.user.enums.role_enum import RoleEnum
 from app.user.services.role_service import RoleService 
 from app.user.models.role import Role
 from app.user.models.user_role import UserRole
 from app.user.schemas.user import UserCreate, UserUpdate
 from app.user.utils.security import hash_password
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import List
-import secrets
 import string
 from uuid import uuid4
 from sqlalchemy.exc import IntegrityError
@@ -170,21 +168,23 @@ def delete_user(db: Session, user_id: int):
 
 
 
-def save_reset_code(db: Session, email: str, code: str):
-    # Delete any existing codes for this email first
-    delete_reset_codes(db, email)
+# def save_reset_code(db: Session, email: str, code: str):
+#     # Delete any existing codes for this email first
+#     delete_reset_codes(db, email)
     
-    # Create new reset code
-    db_code = PasswordResetCode(email=email, code=code)
-    db.add(db_code)
-    db.commit()
-    db.refresh(db_code)
-    return db_code
+#     # Create new reset code
+#     db_code = PasswordResetCode(email=email, code=code)
+#     db.add(db_code)
+#     db.commit()
+#     db.refresh(db_code)
+#     return db_code
+
+# MAX_RESET_ATTEMPTS = 5
 
 # def verify_reset_code(db: Session, email: str, code: str, expiry_minutes: int = 10):
 #     record = (
 #         db.query(PasswordResetCode)
-#         .filter(PasswordResetCode.email == email, PasswordResetCode.code == code)
+#         .filter(PasswordResetCode.email == email)
 #         .order_by(PasswordResetCode.created_at.desc())
 #         .first()
 #     )
@@ -195,46 +195,28 @@ def save_reset_code(db: Session, email: str, code: str):
 #     if datetime.utcnow() > expiry_time:
 #         return False
 
+#     if record.attempts >= MAX_RESET_ATTEMPTS:
+#         return False
+
+#     if record.code != code:
+#         record.attempts += 1
+#         db.commit()
+#         return False
+
 #     return True
 
-MAX_RESET_ATTEMPTS = 5
-
-def verify_reset_code(db: Session, email: str, code: str, expiry_minutes: int = 10):
-    record = (
-        db.query(PasswordResetCode)
-        .filter(PasswordResetCode.email == email)
-        .order_by(PasswordResetCode.created_at.desc())
-        .first()
-    )
-    if not record:
-        return False
-
-    expiry_time = record.created_at + timedelta(minutes=expiry_minutes)
-    if datetime.utcnow() > expiry_time:
-        return False
-
-    if record.attempts >= MAX_RESET_ATTEMPTS:
-        return False
-
-    if record.code != code:
-        record.attempts += 1
-        db.commit()
-        return False
-
-    return True
-
-def delete_reset_codes(db: Session, email: str):
-    db.query(PasswordResetCode).filter(PasswordResetCode.email == email).delete()
-    db.commit()
+# def delete_reset_codes(db: Session, email: str):
+#     db.query(PasswordResetCode).filter(PasswordResetCode.email == email).delete()
+#     db.commit()
 
 
-def generate_reset_code() -> str:
-    """Generate a secure 6-digit reset code"""
-    return ''.join(secrets.choice(string.digits) for _ in range(6))
+# def generate_reset_code() -> str:
+#     """Generate a secure 6-digit reset code"""
+#     return ''.join(secrets.choice(string.digits) for _ in range(6))
 
 
-def cleanup_expired_codes(db: Session, expiry_minutes: int = 10):
-    """Clean up expired reset codes"""
-    expiry_time = datetime.utcnow() - timedelta(minutes=expiry_minutes)
-    db.query(PasswordResetCode).filter(PasswordResetCode.created_at < expiry_time).delete()
-    db.commit()
+# def cleanup_expired_codes(db: Session, expiry_minutes: int = 10):
+#     """Clean up expired reset codes"""
+#     expiry_time = datetime.utcnow() - timedelta(minutes=expiry_minutes)
+#     db.query(PasswordResetCode).filter(PasswordResetCode.created_at < expiry_time).delete()
+#     db.commit()
