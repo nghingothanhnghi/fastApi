@@ -8,7 +8,7 @@ from app.core.i18n.middleware import I18nMiddleware
 
 from app.android_system.routes import ( devices_router, tap_router, screen_router, health_router, scheduler_health_router)
 
-from app.user.routes import (user_router, roles_router, auth_router, password_reset_router)
+from app.user.routes import (user_router, roles_router, auth_router, password_reset_router, tenants_router, invite_router, members_router)
 
 from app.auth_provider.routes import oauth_router
 
@@ -122,6 +122,9 @@ async def unhandled_exception_handler(request: Request, exc: Exception):
 app.include_router(auth_router.router)
 app.include_router(oauth_router.router)
 app.include_router(user_router.router)
+app.include_router(tenants_router.router)
+app.include_router(invite_router.router)
+app.include_router(members_router.router)
 app.include_router(roles_router.router)
 app.include_router(password_reset_router.router)
 

@@ -1,174 +1,856 @@
-2026-12-14 09:30:15 [DEBUG] loaded lazy attr 'SafeConfigParser': <class 'configparser.ConfigParser'>
-2026-12-14 09:30:15 [DEBUG] loaded lazy attr 'NativeStringIO': <class '_io.StringIO'>
-2026-12-14 09:30:15 [DEBUG] loaded lazy attr 'BytesIO': <class '_io.BytesIO'>
-2026-12-14 09:30:15 [DEBUG] registered 'bcrypt' handler: <class 'passlib.handlers.bcrypt.bcrypt'>
-2026-12-14 09:30:16 [DEBUG] detected 'bcrypt' backend, version '3.2.2'
-2026-12-14 09:30:16 [DEBUG] 'bcrypt' backend lacks $2$ support, enabling workaround
-2026-12-14 09:30:16 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:16 [INFO] HTTP Request: POST http://testserver/password/reset/request "HTTP/1.1 200 OK"
-2026-12-14 09:30:16 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:16 [INFO] HTTP Request: POST http://testserver/password/reset/verify "HTTP/1.1 200 OK"
-2026-12-14 09:30:16 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:17 [INFO] HTTP Request: POST http://testserver/password/reset/confirm "HTTP/1.1 200 OK"
-2026-12-14 09:30:18 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:18 [INFO] HTTP Request: POST http://testserver/password/reset/request "HTTP/1.1 200 OK"
-2026-12-14 09:30:18 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:18 [INFO] HTTP Request: POST http://testserver/password/reset/verify "HTTP/1.1 200 OK"
-2026-12-14 09:30:18 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:18 [INFO] HTTP Request: POST http://testserver/password/reset/request "HTTP/1.1 200 OK"
-2026-12-14 09:30:18 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:18 [INFO] HTTP Request: POST http://testserver/password/reset/verify "HTTP/1.1 200 OK"
-2026-12-14 09:30:18 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:18 [INFO] HTTP Request: POST http://testserver/password/reset/request "HTTP/1.1 200 OK"
-2026-12-14 09:30:18 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:18 [INFO] HTTP Request: POST http://testserver/password/reset/request "HTTP/1.1 200 OK"
-2026-12-14 09:30:19 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:19 [INFO] HTTP Request: POST http://testserver/password/reset/request "HTTP/1.1 200 OK"
-2026-12-14 09:30:19 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:19 [INFO] HTTP Request: POST http://testserver/password/reset/request "HTTP/1.1 200 OK"
-2026-12-14 09:30:19 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:19 [INFO] HTTP Request: POST http://testserver/password/reset/verify "HTTP/1.1 400 Bad Request"
-2026-12-14 09:30:19 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:19 [INFO] HTTP Request: POST http://testserver/password/reset/verify "HTTP/1.1 400 Bad Request"
-2026-12-14 09:30:19 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:19 [INFO] HTTP Request: POST http://testserver/password/reset/request "HTTP/1.1 200 OK"
-2026-12-14 09:30:20 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:20 [INFO] HTTP Request: POST http://testserver/password/reset/request "HTTP/1.1 200 OK"
-2026-12-14 09:30:20 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:20 [INFO] HTTP Request: POST http://testserver/password/reset/request "HTTP/1.1 200 OK"
-2026-12-14 09:30:20 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:20 [INFO] HTTP Request: POST http://testserver/password/reset/verify "HTTP/1.1 400 Bad Request"
-2026-12-14 09:30:20 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:20 [INFO] HTTP Request: POST http://testserver/password/reset/verify "HTTP/1.1 400 Bad Request"
-2026-12-14 09:30:20 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:20 [INFO] HTTP Request: POST http://testserver/password/reset/verify "HTTP/1.1 400 Bad Request"
-2026-12-14 09:30:20 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:20 [INFO] HTTP Request: POST http://testserver/password/reset/verify "HTTP/1.1 400 Bad Request"
-2026-12-14 09:30:20 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:20 [INFO] HTTP Request: POST http://testserver/password/reset/verify "HTTP/1.1 400 Bad Request"
-2026-12-14 09:30:20 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:20 [INFO] HTTP Request: POST http://testserver/password/reset/verify "HTTP/1.1 400 Bad Request"
-2026-12-14 09:30:20 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:20 [INFO] HTTP Request: POST http://testserver/password/reset/request "HTTP/1.1 200 OK"
-2026-12-14 09:30:20 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:20 [INFO] HTTP Request: POST http://testserver/password/reset/verify "HTTP/1.1 400 Bad Request"
-2026-12-14 09:30:21 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:21 [INFO] HTTP Request: POST http://testserver/password/reset/request "HTTP/1.1 200 OK"
-2026-12-14 09:30:21 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:21 [INFO] HTTP Request: POST http://testserver/password/reset/verify "HTTP/1.1 400 Bad Request"
-2026-12-14 09:30:21 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:21 [INFO] HTTP Request: POST http://testserver/password/reset/request "HTTP/1.1 200 OK"
-2026-12-14 09:30:21 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:21 [INFO] HTTP Request: POST http://testserver/password/reset/verify "HTTP/1.1 200 OK"
-2026-12-14 09:30:21 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:21 [INFO] HTTP Request: POST http://testserver/password/reset/verify "HTTP/1.1 400 Bad Request"
-2026-12-14 09:30:21 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:21 [INFO] HTTP Request: POST http://testserver/password/reset/request "HTTP/1.1 200 OK"
-2026-12-14 09:30:21 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:21 [INFO] HTTP Request: POST http://testserver/password/reset/request "HTTP/1.1 200 OK"
-2026-12-14 09:30:21 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:21 [INFO] HTTP Request: POST http://testserver/password/reset/verify "HTTP/1.1 400 Bad Request"
-2026-12-14 09:30:21 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:21 [INFO] HTTP Request: POST http://testserver/password/reset/verify "HTTP/1.1 200 OK"
-2026-12-14 09:30:22 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:22 [INFO] HTTP Request: POST http://testserver/password/reset/verify "HTTP/1.1 422 Unprocessable Entity"
-2026-12-14 09:30:22 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:22 [INFO] HTTP Request: POST http://testserver/password/reset/verify "HTTP/1.1 422 Unprocessable Entity"
-2026-12-14 09:30:22 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:22 [INFO] HTTP Request: POST http://testserver/password/reset/verify "HTTP/1.1 422 Unprocessable Entity"
-2026-12-14 09:30:22 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:22 [INFO] HTTP Request: POST http://testserver/password/reset/verify "HTTP/1.1 422 Unprocessable Entity"
-2026-12-14 09:30:22 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:22 [INFO] HTTP Request: POST http://testserver/password/reset/request "HTTP/1.1 200 OK"
-2026-12-14 09:30:22 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:22 [INFO] HTTP Request: POST http://testserver/password/reset/request "HTTP/1.1 200 OK"
-2026-12-14 09:30:22 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:22 [INFO] HTTP Request: POST http://testserver/password/reset/request "HTTP/1.1 200 OK"
-2026-12-14 09:30:22 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:22 [INFO] HTTP Request: POST http://testserver/password/reset/request "HTTP/1.1 200 OK"
-2026-12-14 09:30:23 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:23 [INFO] HTTP Request: POST http://testserver/password/reset/request "HTTP/1.1 200 OK"
-2026-12-14 09:30:23 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:23 [INFO] HTTP Request: POST http://testserver/password/reset/request "HTTP/1.1 200 OK"
-2026-12-14 09:30:23 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:23 [INFO] HTTP Request: POST http://testserver/password/reset/request "HTTP/1.1 200 OK"
-2026-12-14 09:30:23 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:23 [INFO] HTTP Request: POST http://testserver/password/reset/request "HTTP/1.1 200 OK"
-2026-12-14 09:30:23 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:23 [INFO] HTTP Request: POST http://testserver/password/reset/request "HTTP/1.1 200 OK"
-2026-12-14 09:30:23 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:23 [INFO] HTTP Request: POST http://testserver/password/reset/request "HTTP/1.1 200 OK"
-2026-12-14 09:30:23 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:23 [INFO] HTTP Request: POST http://testserver/password/reset/request "HTTP/1.1 200 OK"
-2026-12-14 09:30:23 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:23 [INFO] HTTP Request: POST http://testserver/password/reset/verify "HTTP/1.1 200 OK"
-2026-12-14 09:30:23 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:23 [INFO] HTTP Request: POST http://testserver/password/reset/request "HTTP/1.1 200 OK"
-2026-12-14 09:30:23 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:23 [INFO] HTTP Request: POST http://testserver/password/reset/verify "HTTP/1.1 200 OK"
-2026-12-14 09:30:23 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:24 [INFO] HTTP Request: POST http://testserver/password/reset/confirm "HTTP/1.1 200 OK"
-2026-12-14 09:30:24 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:24 [INFO] HTTP Request: POST http://testserver/password/reset/confirm "HTTP/1.1 400 Bad Request"
-2026-12-14 09:30:24 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:24 [INFO] HTTP Request: POST http://testserver/password/reset/request "HTTP/1.1 200 OK"
-2026-12-14 09:30:24 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:24 [INFO] HTTP Request: POST http://testserver/password/reset/verify "HTTP/1.1 200 OK"
-2026-12-14 09:30:24 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:24 [INFO] HTTP Request: POST http://testserver/password/reset/confirm "HTTP/1.1 400 Bad Request"
-2026-12-14 09:30:24 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:24 [INFO] HTTP Request: POST http://testserver/password/reset/confirm "HTTP/1.1 400 Bad Request"
-2026-12-14 09:30:25 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:25 [INFO] HTTP Request: POST http://testserver/password/reset/request "HTTP/1.1 200 OK"
-2026-12-14 09:30:25 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:25 [INFO] HTTP Request: POST http://testserver/password/reset/verify "HTTP/1.1 200 OK"
-2026-12-14 09:30:25 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:25 [INFO] HTTP Request: POST http://testserver/password/reset/request "HTTP/1.1 200 OK"
-2026-12-14 09:30:25 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:25 [INFO] HTTP Request: POST http://testserver/password/reset/verify "HTTP/1.1 200 OK"
-2026-12-14 09:30:25 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:25 [INFO] HTTP Request: POST http://testserver/password/reset/confirm "HTTP/1.1 400 Bad Request"
-2026-12-14 09:30:25 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:25 [INFO] HTTP Request: POST http://testserver/password/reset/confirm "HTTP/1.1 200 OK"
-2026-12-14 09:30:25 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:25 [INFO] HTTP Request: POST http://testserver/password/reset/request "HTTP/1.1 200 OK"
-2026-12-14 09:30:25 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:25 [INFO] HTTP Request: POST http://testserver/password/reset/verify "HTTP/1.1 200 OK"
-2026-12-14 09:30:25 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:25 [INFO] HTTP Request: POST http://testserver/password/reset/request "HTTP/1.1 200 OK"
-2026-12-14 09:30:25 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:25 [INFO] HTTP Request: POST http://testserver/password/reset/confirm "HTTP/1.1 200 OK"
-2026-12-14 09:30:26 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:26 [INFO] HTTP Request: POST http://testserver/password/reset/request "HTTP/1.1 200 OK"
-2026-12-14 09:30:26 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:26 [INFO] HTTP Request: POST http://testserver/password/reset/verify "HTTP/1.1 200 OK"
-2026-12-14 09:30:26 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:26 [INFO] HTTP Request: POST http://testserver/password/reset/confirm "HTTP/1.1 422 Unprocessable Entity"
-2026-12-14 09:30:26 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:26 [INFO] HTTP Request: POST http://testserver/password/reset/confirm "HTTP/1.1 200 OK"
-2026-12-14 09:30:26 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:26 [INFO] HTTP Request: POST http://testserver/password/reset/request "HTTP/1.1 200 OK"
-2026-12-14 09:30:26 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:26 [INFO] HTTP Request: POST http://testserver/password/reset/verify "HTTP/1.1 200 OK"
-2026-12-14 09:30:26 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:26 [INFO] HTTP Request: POST http://testserver/password/reset/confirm "HTTP/1.1 422 Unprocessable Entity"
-2026-12-14 09:30:26 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:27 [INFO] HTTP Request: POST http://testserver/password/reset/confirm "HTTP/1.1 200 OK"
-2026-12-14 09:30:27 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:27 [INFO] HTTP Request: POST http://testserver/password/reset/request "HTTP/1.1 200 OK"
-2026-12-14 09:30:27 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:27 [INFO] HTTP Request: POST http://testserver/password/reset/verify "HTTP/1.1 200 OK"
-2026-12-14 09:30:27 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:27 [INFO] HTTP Request: POST http://testserver/password/reset/confirm "HTTP/1.1 422 Unprocessable Entity"
-2026-12-14 09:30:27 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:27 [INFO] HTTP Request: POST http://testserver/password/reset/confirm "HTTP/1.1 200 OK"
-2026-12-14 09:30:27 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:27 [INFO] HTTP Request: POST http://testserver/password/reset/confirm "HTTP/1.1 422 Unprocessable Entity"
-2026-12-14 09:30:27 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:27 [INFO] HTTP Request: POST http://testserver/password/reset "HTTP/1.1 422 Unprocessable Entity"
-2026-12-14 09:30:28 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:28 [INFO] HTTP Request: POST http://testserver/password/reset/request "HTTP/1.1 200 OK"
-2026-12-14 09:30:28 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:28 [INFO] HTTP Request: POST http://testserver/password/reset/verify "HTTP/1.1 200 OK"
-2026-12-14 09:30:28 [DEBUG] Using proactor: IocpProactor
-2026-12-14 09:30:28 [INFO] HTTP Request: POST http://testserver/password/reset/confirm "HTTP/1.1 200 OK"
+2026-12-14 15:02:39 [DEBUG] loaded lazy attr 'SafeConfigParser': <class 'configparser.ConfigParser'>
+2026-12-14 15:02:39 [DEBUG] loaded lazy attr 'NativeStringIO': <class '_io.StringIO'>
+2026-12-14 15:02:39 [DEBUG] loaded lazy attr 'BytesIO': <class '_io.BytesIO'>
+2026-12-14 15:02:39 [DEBUG] registered 'bcrypt' handler: <class 'passlib.handlers.bcrypt.bcrypt'>
+2026-12-14 15:02:40 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:40 [DEBUG] detected 'bcrypt' backend, version '3.2.2'
+2026-12-14 15:02:40 [DEBUG] 'bcrypt' backend lacks $2$ support, enabling workaround
+2026-12-14 15:02:41 [INFO] User created: 1 (client_id=0a120720-d739-45d1-9b20-b0ea11461ca2)
+2026-12-14 15:02:41 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:41 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:41 [INFO] User created: 2 (client_id=4bb11a79-4f9c-48e3-a86a-f4e8c41da892)
+2026-12-14 15:02:41 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:41 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:41 [INFO] User created: 3 (client_id=2dbf72f7-51a1-4e81-9f5d-2491af58e576)
+2026-12-14 15:02:41 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:41 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:41 [INFO] User created: 1 (client_id=9dc6c6fa-fec5-42b3-9a0d-0f5291af9367)
+2026-12-14 15:02:41 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:41 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:42 [INFO] User created: 2 (client_id=3b834e1d-890d-4f58-966c-a8e421b150fe)
+2026-12-14 15:02:42 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:42 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:42 [INFO] User created: 3 (client_id=2ccfa55c-6794-4440-ad6c-46c17fcd2ffe)
+2026-12-14 15:02:42 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:42 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:42 [INFO] User created: 1 (client_id=4780ec3b-b127-4cb1-b240-c903ab97f287)
+2026-12-14 15:02:42 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:42 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:42 [INFO] User created: 2 (client_id=5a59aa7b-86b7-4f98-8f05-c3f41d4849ff)
+2026-12-14 15:02:42 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:42 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:43 [INFO] User created: 3 (client_id=f9104d82-39c2-4d0c-80f6-196cc2ef5ffa)
+2026-12-14 15:02:43 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:43 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:43 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 400 Bad Request"
+2026-12-14 15:02:43 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:43 [INFO] User created: 1 (client_id=69fea5bc-8616-4d45-8f57-2ba284bfae97)
+2026-12-14 15:02:43 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:43 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:43 [INFO] User created: 2 (client_id=3d841fab-52c9-4c20-b2d6-0a9fff8d7e40)
+2026-12-14 15:02:43 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:43 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:44 [INFO] User created: 1 (client_id=3b463072-c1bc-437b-8b8f-5b6d372e1d1c)
+2026-12-14 15:02:44 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:44 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:44 [INFO] User created: 2 (client_id=e7ba6370-d3cd-440d-a0b5-6be3a8e6c4d0)
+2026-12-14 15:02:44 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:44 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:44 [INFO] User created: 3 (client_id=720677b3-cc10-49ee-97a4-cc64a86f65d0)
+2026-12-14 15:02:44 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:44 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:44 [INFO] User retrieved: 3
+2026-12-14 15:02:44 [INFO] HTTP Request: GET http://testserver/users/3 "HTTP/1.1 403 Forbidden"
+2026-12-14 15:02:44 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:45 [INFO] User created: 1 (client_id=aab46309-d5b4-4899-94f2-30fae3c12605)
+2026-12-14 15:02:45 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:45 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:45 [INFO] User created: 2 (client_id=ec1ebb64-ae7a-4683-8db0-085f7a4d77e6)
+2026-12-14 15:02:45 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:45 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:45 [INFO] User created: 3 (client_id=d91e0fd7-dbec-4468-9820-3c7b2f49c563)
+2026-12-14 15:02:45 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:45 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:45 [INFO] HTTP Request: GET http://testserver/users "HTTP/1.1 200 OK"
+2026-12-14 15:02:45 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:45 [INFO] User created: 1 (client_id=b99f6c09-3fca-4d5e-b801-1b72f67b7354)
+2026-12-14 15:02:45 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:45 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:46 [INFO] User created: 2 (client_id=78f6adf6-cc49-431f-acd6-31f0fb82d515)
+2026-12-14 15:02:46 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:46 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:46 [INFO] User created: 3 (client_id=d91b6cb3-2908-4723-813a-347e6745c0fd)
+2026-12-14 15:02:46 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:46 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:46 [INFO] HTTP Request: DELETE http://testserver/users/3 "HTTP/1.1 403 Forbidden"
+2026-12-14 15:02:46 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:46 [INFO] User created: 1 (client_id=ba1c06f6-10bc-4625-aee2-ffb0610f92df)
+2026-12-14 15:02:46 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:46 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:47 [INFO] User created: 2 (client_id=971ce2db-a295-445e-96ab-d12e8e459025)
+2026-12-14 15:02:47 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:47 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:47 [INFO] User created: 3 (client_id=c0c6a8ce-0635-4b60-bfd0-23bdd0a4ad24)
+2026-12-14 15:02:47 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:47 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:47 [INFO] 1 users retrieved for client_id=c0c6a8ce-0635-4b60-bfd0-23bdd0a4ad24 (skip=0, limit=100)
+2026-12-14 15:02:47 [INFO] HTTP Request: GET http://testserver/users/by-client/c0c6a8ce-0635-4b60-bfd0-23bdd0a4ad24 "HTTP/1.1 403 Forbidden"
+2026-12-14 15:02:47 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:47 [INFO] User created: 1 (client_id=2390e9af-f10b-4db6-95fa-b70ee1468ba4)
+2026-12-14 15:02:47 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:47 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:48 [INFO] User created: 2 (client_id=d70118b2-fdc0-47de-b808-4c2e7f3f589a)
+2026-12-14 15:02:48 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:48 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:48 [INFO] User created: 3 (client_id=31921976-c95c-46d5-8595-142be5faaefc)
+2026-12-14 15:02:48 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:48 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:48 [INFO] HTTP Request: GET http://testserver/users "HTTP/1.1 200 OK"
+2026-12-14 15:02:48 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:48 [INFO] User created: 1 (client_id=29933c71-a839-4d1c-9bed-bdd3cace7476)
+2026-12-14 15:02:48 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:48 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:48 [INFO] User created: 2 (client_id=d9b1fd9c-4baf-48bc-ae30-6abbaad30a42)
+2026-12-14 15:02:48 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:48 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:49 [INFO] User created: 3 (client_id=150c4d3c-12f0-43f3-a7d8-3d8f7052adae)
+2026-12-14 15:02:49 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:49 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:49 [INFO] User created: 4 (client_id=d9b1fd9c-4baf-48bc-ae30-6abbaad30a42)
+2026-12-14 15:02:49 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:49 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:49 [INFO] User created: 1 (client_id=158dd052-4218-4317-a439-af4b3b192a10)
+2026-12-14 15:02:49 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:49 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:50 [INFO] User created: 2 (client_id=2605d74e-3757-4e4b-8e2f-daf5d0ed2eb3)
+2026-12-14 15:02:50 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:50 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:50 [INFO] User created: 3 (client_id=9217d556-cc1e-45da-bb25-46f46093f3dd)
+2026-12-14 15:02:50 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:50 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:50 [INFO] User created: 4 (client_id=2605d74e-3757-4e4b-8e2f-daf5d0ed2eb3)
+2026-12-14 15:02:50 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:50 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:50 [INFO] User created: 1 (client_id=e8b6202d-1ec1-483d-a2ce-0f2d2b24ca14)
+2026-12-14 15:02:50 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:50 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:51 [INFO] User created: 2 (client_id=eb0e6a80-ef68-4e71-9b18-9adf5c2c30d2)
+2026-12-14 15:02:51 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:51 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:51 [INFO] User created: 3 (client_id=791b6f2b-c607-4bda-bd63-f73211a69910)
+2026-12-14 15:02:51 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:51 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:51 [INFO] HTTP Request: POST http://testserver/invites "HTTP/1.1 200 OK"
+2026-12-14 15:02:51 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:51 [INFO] HTTP Request: POST http://testserver/invites/accept "HTTP/1.1 200 OK"
+2026-12-14 15:02:52 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:52 [INFO] User created: 1 (client_id=a71c0f36-68be-4d8e-8f3c-0e9f384f294c)
+2026-12-14 15:02:52 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:52 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:52 [INFO] User created: 2 (client_id=af5e8462-243c-4409-9848-705cc6d01295)
+2026-12-14 15:02:52 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:52 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:52 [INFO] User created: 3 (client_id=68e77514-2df8-4081-889d-9f3787e3930c)
+2026-12-14 15:02:52 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:52 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:52 [INFO] HTTP Request: POST http://testserver/invites "HTTP/1.1 200 OK"
+2026-12-14 15:02:52 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:53 [INFO] User created: 1 (client_id=551965d9-0e3a-4ed8-b1b1-cbe099a7384a)
+2026-12-14 15:02:53 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:53 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:53 [INFO] User created: 2 (client_id=ddc3c225-0060-4208-8673-6ee1219725d7)
+2026-12-14 15:02:53 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:53 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:53 [INFO] User created: 3 (client_id=46dcfb53-0192-44c4-a47f-d34d0d05b187)
+2026-12-14 15:02:53 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:53 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:53 [INFO] HTTP Request: POST http://testserver/invites "HTTP/1.1 200 OK"
+2026-12-14 15:02:53 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:53 [INFO] HTTP Request: POST http://testserver/invites/lookup "HTTP/1.1 200 OK"
+2026-12-14 15:02:53 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:54 [INFO] User created: 1 (client_id=aa35510e-8684-4a21-a654-1ef483c90ab4)
+2026-12-14 15:02:54 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:54 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:54 [INFO] User created: 2 (client_id=3cf43847-b6ac-45f6-8302-748fd4d26251)
+2026-12-14 15:02:54 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:54 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:54 [INFO] User created: 3 (client_id=970f9d41-88ba-49b5-83bb-445fee8273a8)
+2026-12-14 15:02:54 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:54 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:54 [INFO] HTTP Request: POST http://testserver/invites "HTTP/1.1 200 OK"
+2026-12-14 15:02:54 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:55 [INFO] HTTP Request: POST http://testserver/invites/accept "HTTP/1.1 200 OK"
+2026-12-14 15:02:55 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:55 [INFO] HTTP Request: POST http://testserver/invites/accept "HTTP/1.1 400 Bad Request"
+2026-12-14 15:02:55 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:55 [INFO] User created: 1 (client_id=7c84dcb8-4295-49fb-a396-1c1bf878d105)
+2026-12-14 15:02:55 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:55 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:55 [INFO] User created: 2 (client_id=00d3c484-7825-42ff-9501-b9f125efe38a)
+2026-12-14 15:02:55 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:55 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:55 [INFO] User created: 3 (client_id=a261326e-5a11-4a0f-9ecb-bb106b178785)
+2026-12-14 15:02:55 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:55 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:55 [INFO] HTTP Request: POST http://testserver/invites "HTTP/1.1 200 OK"
+2026-12-14 15:02:55 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:55 [INFO] HTTP Request: POST http://testserver/invites/accept "HTTP/1.1 400 Bad Request"
+2026-12-14 15:02:56 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:56 [INFO] User created: 1 (client_id=45519402-efff-4299-8b14-bbd48666c3c7)
+2026-12-14 15:02:56 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:56 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:56 [INFO] User created: 2 (client_id=4414d558-80a1-4073-b298-1c7c8fc008eb)
+2026-12-14 15:02:56 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:56 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:56 [INFO] User created: 3 (client_id=c1981658-cf46-46a6-8675-ec106fb53bc4)
+2026-12-14 15:02:56 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:56 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:56 [INFO] HTTP Request: POST http://testserver/invites "HTTP/1.1 200 OK"
+2026-12-14 15:02:56 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:56 [INFO] HTTP Request: DELETE http://testserver/invites/1 "HTTP/1.1 200 OK"
+2026-12-14 15:02:56 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:56 [INFO] HTTP Request: POST http://testserver/invites/accept "HTTP/1.1 400 Bad Request"
+2026-12-14 15:02:57 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:57 [INFO] User created: 1 (client_id=5f14b083-ac59-478d-9c4e-3c13443045c2)
+2026-12-14 15:02:57 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:57 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:57 [INFO] User created: 2 (client_id=8dcd338a-7022-4f2c-a04f-a44cb96b0052)
+2026-12-14 15:02:57 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:57 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:57 [INFO] User created: 3 (client_id=bc4241fb-2991-4b16-8e9d-2464941d9e5c)
+2026-12-14 15:02:57 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:57 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:57 [INFO] HTTP Request: POST http://testserver/invites "HTTP/1.1 200 OK"
+2026-12-14 15:02:57 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:57 [INFO] HTTP Request: POST http://testserver/invites "HTTP/1.1 200 OK"
+2026-12-14 15:02:57 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:57 [INFO] HTTP Request: POST http://testserver/invites/accept "HTTP/1.1 400 Bad Request"
+2026-12-14 15:02:57 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:58 [INFO] HTTP Request: POST http://testserver/invites/accept "HTTP/1.1 200 OK"
+2026-12-14 15:02:58 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:58 [INFO] User created: 1 (client_id=ef1b5e52-19df-4ae1-a8de-85eaae4312a4)
+2026-12-14 15:02:58 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:58 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:58 [INFO] User created: 2 (client_id=633024e6-3a6d-4f21-a234-4cf35416e655)
+2026-12-14 15:02:58 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:58 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:59 [INFO] User created: 3 (client_id=ac2fd72a-9490-4892-a01b-bd489c9b570d)
+2026-12-14 15:02:59 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:59 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:59 [INFO] HTTP Request: POST http://testserver/invites/accept "HTTP/1.1 400 Bad Request"
+2026-12-14 15:02:59 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:59 [INFO] HTTP Request: POST http://testserver/invites/lookup "HTTP/1.1 400 Bad Request"
+2026-12-14 15:02:59 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:59 [INFO] User created: 1 (client_id=faa606c2-eb36-4e1f-8986-127072a3e897)
+2026-12-14 15:02:59 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:59 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:59 [INFO] User created: 2 (client_id=9be046dd-c8fc-46e8-b36c-7c1743d6b44c)
+2026-12-14 15:02:59 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:59 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:59 [INFO] User created: 3 (client_id=73a75d1a-2fde-4cc9-82a9-05d8c976a521)
+2026-12-14 15:02:59 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:02:59 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:59 [INFO] HTTP Request: POST http://testserver/invites "HTTP/1.1 200 OK"
+2026-12-14 15:02:59 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:02:59 [INFO] HTTP Request: POST http://testserver/invites/accept "HTTP/1.1 422 Unprocessable Entity"
+2026-12-14 15:03:00 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:00 [INFO] User created: 1 (client_id=169f5c7b-a8c5-432e-a92c-c80c2879cbce)
+2026-12-14 15:03:00 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:00 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:00 [INFO] User created: 2 (client_id=ba0e3c9c-1969-470e-b264-a2265af5824c)
+2026-12-14 15:03:00 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:00 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:00 [INFO] User created: 3 (client_id=122e84ff-4ba2-47d8-8985-bbb20ae50058)
+2026-12-14 15:03:00 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:00 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:00 [INFO] HTTP Request: POST http://testserver/invites "HTTP/1.1 200 OK"
+2026-12-14 15:03:00 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:00 [INFO] HTTP Request: POST http://testserver/invites/accept "HTTP/1.1 409 Conflict"
+2026-12-14 15:03:00 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:01 [INFO] HTTP Request: POST http://testserver/invites/accept "HTTP/1.1 200 OK"
+2026-12-14 15:03:01 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:01 [INFO] User created: 1 (client_id=5660703e-27f0-4aca-a649-3afe35ca2ec4)
+2026-12-14 15:03:01 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:01 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:01 [INFO] User created: 2 (client_id=d4274ba9-a1cc-4fcb-a890-d30b0d250bf6)
+2026-12-14 15:03:01 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:01 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:02 [INFO] User created: 3 (client_id=d0a29594-e2c9-4e85-b551-13435a8a8f4d)
+2026-12-14 15:03:02 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:02 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:02 [INFO] HTTP Request: POST http://testserver/invites "HTTP/1.1 400 Bad Request"
+2026-12-14 15:03:02 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:02 [INFO] User created: 1 (client_id=7d11076b-620c-4283-aac5-0f4dc9597811)
+2026-12-14 15:03:02 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:02 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:02 [INFO] User created: 2 (client_id=e85a3b4f-13cf-467b-a04c-4fb477f628df)
+2026-12-14 15:03:02 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:02 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:02 [INFO] User created: 3 (client_id=de064307-0e7d-4dfe-b913-b7a66394ef57)
+2026-12-14 15:03:02 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:02 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:02 [INFO] HTTP Request: POST http://testserver/invites "HTTP/1.1 400 Bad Request"
+2026-12-14 15:03:03 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:03 [INFO] User created: 1 (client_id=08a20908-4c2b-4e3c-915b-41fcf563da21)
+2026-12-14 15:03:03 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:03 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:03 [INFO] User created: 2 (client_id=44cf0963-5be5-47b3-aff6-717d33d88dc4)
+2026-12-14 15:03:03 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:03 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:03 [INFO] User created: 3 (client_id=0111c530-2282-4c56-a6df-1a4c2d1fef81)
+2026-12-14 15:03:03 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:03 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:03 [INFO] HTTP Request: POST http://testserver/invites "HTTP/1.1 409 Conflict"
+2026-12-14 15:03:03 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:04 [INFO] User created: 1 (client_id=35a8fcb0-913a-4fb2-b145-256a4429e6e5)
+2026-12-14 15:03:04 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:04 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:04 [INFO] User created: 2 (client_id=5e21a6c6-164c-4491-9dd1-79dd2a01472f)
+2026-12-14 15:03:04 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:04 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:04 [INFO] User created: 3 (client_id=a95be7e3-f9ee-4b7d-b8cb-fd840d5d5ea3)
+2026-12-14 15:03:04 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:04 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:04 [INFO] HTTP Request: POST http://testserver/invites "HTTP/1.1 200 OK"
+2026-12-14 15:03:04 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:04 [INFO] HTTP Request: POST http://testserver/invites "HTTP/1.1 200 OK"
+2026-12-14 15:03:04 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:05 [INFO] User created: 1 (client_id=05ae6186-358b-423e-8220-fad569eac8eb)
+2026-12-14 15:03:05 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:05 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:05 [INFO] User created: 2 (client_id=7c1d953b-42ab-4670-b459-119ce8d5c069)
+2026-12-14 15:03:05 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:05 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:05 [INFO] User created: 3 (client_id=67698f10-f1ee-43fa-9b8a-266d3d99f423)
+2026-12-14 15:03:05 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:05 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:05 [INFO] HTTP Request: POST http://testserver/invites "HTTP/1.1 200 OK"
+2026-12-14 15:03:05 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:06 [INFO] HTTP Request: POST http://testserver/invites/accept "HTTP/1.1 200 OK"
+2026-12-14 15:03:06 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:06 [INFO] HTTP Request: POST http://testserver/invites "HTTP/1.1 403 Forbidden"
+2026-12-14 15:03:06 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:07 [INFO] User created: 1 (client_id=b8028396-f43a-46f0-9fe5-a982b34314f3)
+2026-12-14 15:03:07 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:07 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:07 [INFO] User created: 2 (client_id=2b806655-518e-4f65-bc1c-e67497f3e435)
+2026-12-14 15:03:07 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:07 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:08 [INFO] User created: 3 (client_id=f15dcec6-6ee0-49e7-843b-3192194af629)
+2026-12-14 15:03:08 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:08 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:08 [INFO] HTTP Request: POST http://testserver/invites "HTTP/1.1 404 Not Found"
+2026-12-14 15:03:08 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:09 [INFO] User created: 1 (client_id=7352ffd2-fee2-4a41-85d8-c8419f894284)
+2026-12-14 15:03:09 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:09 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:09 [INFO] User created: 2 (client_id=589f1573-a18f-4fcf-a684-c030ce14c8a4)
+2026-12-14 15:03:09 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:09 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:10 [INFO] User created: 3 (client_id=ebbbe39c-b3ab-4c87-8828-c9249862082d)
+2026-12-14 15:03:10 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:10 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:10 [INFO] HTTP Request: POST http://testserver/invites "HTTP/1.1 200 OK"
+2026-12-14 15:03:10 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:10 [INFO] HTTP Request: POST http://testserver/invites "HTTP/1.1 200 OK"
+2026-12-14 15:03:10 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:10 [INFO] HTTP Request: GET http://testserver/invites "HTTP/1.1 200 OK"
+2026-12-14 15:03:10 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:10 [INFO] HTTP Request: DELETE http://testserver/invites/1 "HTTP/1.1 404 Not Found"
+2026-12-14 15:03:10 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:10 [INFO] User created: 1 (client_id=3ba8282e-d8d3-4c4d-ae76-be3996c71a9d)
+2026-12-14 15:03:10 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:10 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:11 [INFO] User created: 2 (client_id=77ed35fd-6f3d-45c8-95d4-ef3a5c9dc3e5)
+2026-12-14 15:03:11 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:11 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:11 [INFO] User created: 3 (client_id=c84b166e-ad83-4e7c-95de-a58056d439c2)
+2026-12-14 15:03:11 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:11 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:11 [INFO] HTTP Request: POST http://testserver/invites "HTTP/1.1 200 OK"
+2026-12-14 15:03:11 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:11 [INFO] HTTP Request: POST http://testserver/invites "HTTP/1.1 200 OK"
+2026-12-14 15:03:11 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:11 [INFO] HTTP Request: POST http://testserver/invites "HTTP/1.1 400 Bad Request"
+2026-12-14 15:03:11 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:11 [INFO] User created: 1 (client_id=4fafad75-5130-481e-bb48-18f95420de8f)
+2026-12-14 15:03:11 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:11 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:12 [INFO] User created: 2 (client_id=f654dd00-4d63-43a0-b4cb-8d12825a15a5)
+2026-12-14 15:03:12 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:12 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:12 [INFO] User created: 3 (client_id=7dd8c913-8fd2-492f-aa5f-20830f1189e7)
+2026-12-14 15:03:12 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:12 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:12 [INFO] HTTP Request: POST http://testserver/invites "HTTP/1.1 200 OK"
+2026-12-14 15:03:12 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:12 [INFO] HTTP Request: POST http://testserver/invites/accept "HTTP/1.1 200 OK"
+2026-12-14 15:03:12 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:13 [INFO] HTTP Request: POST http://testserver/members/4/roles "HTTP/1.1 200 OK"
+2026-12-14 15:03:13 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:13 [INFO] HTTP Request: DELETE http://testserver/members/4/roles/moderator "HTTP/1.1 200 OK"
+2026-12-14 15:03:13 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:13 [INFO] User created: 1 (client_id=55a70e39-e291-40ab-be8a-146b0652f3c5)
+2026-12-14 15:03:13 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:13 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:13 [INFO] User created: 2 (client_id=bf4b19d8-8436-47f4-a489-3500092c6db5)
+2026-12-14 15:03:13 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:13 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:14 [INFO] User created: 3 (client_id=fc0934f8-9703-47e5-9411-34f8c7aabc62)
+2026-12-14 15:03:14 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:14 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:14 [INFO] HTTP Request: POST http://testserver/members/3/roles "HTTP/1.1 404 Not Found"
+2026-12-14 15:03:14 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:14 [INFO] HTTP Request: PATCH http://testserver/members/3/status "HTTP/1.1 404 Not Found"
+2026-12-14 15:03:14 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:14 [INFO] HTTP Request: DELETE http://testserver/members/3/roles/admin "HTTP/1.1 404 Not Found"
+2026-12-14 15:03:14 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:14 [INFO] User created: 1 (client_id=dbca2c0d-b87b-4e14-a11f-eb9295afabe9)
+2026-12-14 15:03:14 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:14 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:14 [INFO] User created: 2 (client_id=2ceecb7f-8006-4884-8b69-4a37397c799e)
+2026-12-14 15:03:14 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:14 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:15 [INFO] User created: 3 (client_id=0b4ee0ba-1d1e-45fa-937f-e1f0cf97f618)
+2026-12-14 15:03:15 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:15 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:15 [INFO] HTTP Request: POST http://testserver/invites "HTTP/1.1 200 OK"
+2026-12-14 15:03:15 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:15 [INFO] HTTP Request: POST http://testserver/invites/accept "HTTP/1.1 200 OK"
+2026-12-14 15:03:15 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:15 [INFO] HTTP Request: POST http://testserver/members/4/roles "HTTP/1.1 403 Forbidden"
+2026-12-14 15:03:15 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:16 [INFO] User created: 1 (client_id=d417489b-8414-4878-8aec-a8de316197e4)
+2026-12-14 15:03:16 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:16 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:16 [INFO] User created: 2 (client_id=f9836805-2575-4757-8333-2eb26517ed1a)
+2026-12-14 15:03:16 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:16 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:16 [INFO] User created: 3 (client_id=4afd6dab-b800-4964-b016-f85b12c23eef)
+2026-12-14 15:03:16 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:16 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:16 [INFO] HTTP Request: PATCH http://testserver/members/1/status "HTTP/1.1 404 Not Found"
+2026-12-14 15:03:17 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:17 [INFO] User created: 1 (client_id=250e0eb3-a16c-4cb1-a900-7f65878b5f89)
+2026-12-14 15:03:17 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:17 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:17 [INFO] User created: 2 (client_id=dc379f50-4718-4d4f-b984-80c15f9991e1)
+2026-12-14 15:03:17 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:17 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:18 [INFO] User created: 3 (client_id=d74130f5-e21e-4131-8556-5b2a58e94559)
+2026-12-14 15:03:18 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:18 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:18 [INFO] HTTP Request: POST http://testserver/invites "HTTP/1.1 200 OK"
+2026-12-14 15:03:18 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:18 [INFO] HTTP Request: POST http://testserver/invites/accept "HTTP/1.1 200 OK"
+2026-12-14 15:03:18 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:18 [INFO] HTTP Request: PATCH http://testserver/members/4/status "HTTP/1.1 200 OK"
+2026-12-14 15:03:19 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:19 [INFO] User created: 1 (client_id=f07c569a-0e16-44c1-aee3-a7f867942637)
+2026-12-14 15:03:19 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:19 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:20 [INFO] User created: 2 (client_id=a61e725d-5ed8-4134-b4e5-b86793ff2210)
+2026-12-14 15:03:20 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:20 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:20 [INFO] User created: 3 (client_id=9ad2cdac-fda6-4cb5-a437-7e5851d1eb96)
+2026-12-14 15:03:20 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:20 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:20 [INFO] HTTP Request: DELETE http://testserver/members/2/roles/admin "HTTP/1.1 400 Bad Request"
+2026-12-14 15:03:20 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:21 [INFO] User created: 1 (client_id=c2f54dff-3698-4870-ad0a-1ff2e904aa8a)
+2026-12-14 15:03:21 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:21 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:21 [INFO] User created: 2 (client_id=b6c7f8cd-5579-417b-9d5a-f0a5a32bcec4)
+2026-12-14 15:03:21 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:21 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:21 [INFO] User created: 3 (client_id=07a17d86-53c7-47ef-890a-d570d6175ba3)
+2026-12-14 15:03:21 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:21 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:21 [INFO] HTTP Request: PATCH http://testserver/members/2/status "HTTP/1.1 400 Bad Request"
+2026-12-14 15:03:22 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:22 [INFO] User created: 1 (client_id=830ed103-3419-4885-8a42-c37cc8c189d2)
+2026-12-14 15:03:22 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:22 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:22 [INFO] User created: 2 (client_id=782569df-268f-4fce-8025-32c30be61a30)
+2026-12-14 15:03:22 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:22 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:23 [INFO] User created: 3 (client_id=4271277d-a199-4f1d-86fb-5a02d1cdc6e6)
+2026-12-14 15:03:23 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:23 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:23 [INFO] HTTP Request: POST http://testserver/invites "HTTP/1.1 200 OK"
+2026-12-14 15:03:23 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:23 [INFO] HTTP Request: POST http://testserver/invites/accept "HTTP/1.1 200 OK"
+2026-12-14 15:03:23 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:23 [INFO] HTTP Request: PATCH http://testserver/members/4/status "HTTP/1.1 200 OK"
+2026-12-14 15:03:23 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:23 [INFO] HTTP Request: PATCH http://testserver/members/4/status "HTTP/1.1 200 OK"
+2026-12-14 15:03:23 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:24 [INFO] User created: 1 (client_id=8537fc9b-fe49-409b-a039-56c57c3f7ff9)
+2026-12-14 15:03:24 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:24 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:24 [INFO] User created: 2 (client_id=271ba9ee-7a0c-4ad9-91e3-b559206af75e)
+2026-12-14 15:03:24 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:24 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:25 [INFO] User created: 3 (client_id=13930fb5-f4e6-4957-af8a-8ddea8b509c9)
+2026-12-14 15:03:25 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:25 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:25 [INFO] HTTP Request: POST http://testserver/invites "HTTP/1.1 200 OK"
+2026-12-14 15:03:25 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:25 [INFO] HTTP Request: POST http://testserver/invites/accept "HTTP/1.1 200 OK"
+2026-12-14 15:03:25 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:25 [INFO] HTTP Request: POST http://testserver/members/4/roles "HTTP/1.1 200 OK"
+2026-12-14 15:03:25 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:25 [INFO] HTTP Request: PATCH http://testserver/members/2/status "HTTP/1.1 200 OK"
+2026-12-14 15:03:25 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:25 [INFO] HTTP Request: PATCH http://testserver/members/4/status "HTTP/1.1 400 Bad Request"
+2026-12-14 15:03:25 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:26 [INFO] User created: 1 (client_id=db2025b1-517e-474d-a35c-dd06c4d1683b)
+2026-12-14 15:03:26 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:26 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:26 [INFO] User created: 2 (client_id=992a7093-fb4a-4822-8f78-070de40814fc)
+2026-12-14 15:03:26 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:26 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:26 [INFO] User created: 3 (client_id=11aa0152-c812-47a6-8408-8051b8ad70d1)
+2026-12-14 15:03:26 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:26 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:26 [ERROR] User deletion failed for user_id=2
+Traceback (most recent call last):
+  File "C:\Nghi\Python\automation\fastApi\app\user\routes\user_router.py", line 196, in delete_user
+    crud_user.delete_user(db, user_id)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Nghi\Python\automation\fastApi\app\user\user.py", line 249, in delete_user
+    raise ValueError("Cannot delete the last admin of this tenant.")
+ValueError: Cannot delete the last admin of this tenant.
+2026-12-14 15:03:26 [INFO] HTTP Request: DELETE http://testserver/users/2 "HTTP/1.1 400 Bad Request"
+2026-12-14 15:03:27 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:27 [INFO] User created: 1 (client_id=993eb62c-3e08-48ab-a51d-23bb893c6d05)
+2026-12-14 15:03:27 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:27 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:28 [INFO] User created: 2 (client_id=fbbf9909-73de-4c18-b19c-3a6ab6c940ac)
+2026-12-14 15:03:28 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:28 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:28 [INFO] User created: 3 (client_id=f40ae585-280f-470c-af7d-7f5b172fd85c)
+2026-12-14 15:03:28 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:28 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:28 [INFO] HTTP Request: GET http://testserver/tenants/me "HTTP/1.1 200 OK"
+2026-12-14 15:03:28 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:29 [INFO] User created: 1 (client_id=16b92b05-2e6b-45e4-b4df-57737c0224aa)
+2026-12-14 15:03:29 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:29 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:29 [INFO] User created: 2 (client_id=171823f7-c058-47f0-bf81-92e9705c3bd0)
+2026-12-14 15:03:29 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:29 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:29 [INFO] User created: 3 (client_id=684e67a2-e2da-4c31-bb52-7a51f72d73c6)
+2026-12-14 15:03:29 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:29 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:29 [INFO] HTTP Request: PUT http://testserver/tenants/me "HTTP/1.1 200 OK"
+2026-12-14 15:03:30 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:30 [INFO] User created: 1 (client_id=848651d1-9383-46a3-9e71-3041cef65353)
+2026-12-14 15:03:30 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:30 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:31 [INFO] User created: 2 (client_id=160d7f9d-94f0-4744-a6c8-d712cc0557b7)
+2026-12-14 15:03:31 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:31 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:31 [INFO] User created: 3 (client_id=45a36c6f-97d7-4295-ab4b-17f17496867d)
+2026-12-14 15:03:31 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:31 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:31 [INFO] HTTP Request: POST http://testserver/invites "HTTP/1.1 200 OK"
+2026-12-14 15:03:31 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:32 [INFO] HTTP Request: POST http://testserver/invites/accept "HTTP/1.1 200 OK"
+2026-12-14 15:03:32 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:32 [INFO] HTTP Request: PUT http://testserver/tenants/me "HTTP/1.1 403 Forbidden"
+2026-12-14 15:03:32 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:32 [INFO] User created: 1 (client_id=154fa2ce-cc6d-479d-9cae-d0b5bdf0c4fb)
+2026-12-14 15:03:32 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:32 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:32 [INFO] User created: 2 (client_id=12ede4c1-9078-43a0-a1bb-a85fd6187dad)
+2026-12-14 15:03:32 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:32 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:33 [INFO] User created: 3 (client_id=abae8c29-aa5c-48f7-8cc5-b4ad1575d4f9)
+2026-12-14 15:03:33 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:33 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:33 [INFO] HTTP Request: GET http://testserver/tenants "HTTP/1.1 403 Forbidden"
+2026-12-14 15:03:33 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:33 [INFO] HTTP Request: GET http://testserver/tenants/abae8c29-aa5c-48f7-8cc5-b4ad1575d4f9 "HTTP/1.1 403 Forbidden"
+2026-12-14 15:03:33 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:33 [INFO] HTTP Request: PATCH http://testserver/tenants/abae8c29-aa5c-48f7-8cc5-b4ad1575d4f9 "HTTP/1.1 403 Forbidden"
+2026-12-14 15:03:33 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:33 [INFO] HTTP Request: GET http://testserver/tenants "HTTP/1.1 200 OK"
+2026-12-14 15:03:33 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:33 [INFO] User created: 1 (client_id=0218ad9b-e705-40b3-bf53-6a83794fcde5)
+2026-12-14 15:03:33 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:33 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:34 [INFO] User created: 2 (client_id=011cceaa-ecd6-495c-bb69-2fda00c83f42)
+2026-12-14 15:03:34 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:34 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:34 [INFO] User created: 3 (client_id=2f923385-12f9-4717-aa9b-7f4b7863efe9)
+2026-12-14 15:03:34 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:34 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:34 [INFO] HTTP Request: POST http://testserver/tenants "HTTP/1.1 200 OK"
+2026-12-14 15:03:34 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:34 [INFO] HTTP Request: POST http://testserver/invites/accept "HTTP/1.1 200 OK"
+2026-12-14 15:03:35 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:35 [INFO] User created: 1 (client_id=2b350cae-1705-4200-8927-34955e6c00a4)
+2026-12-14 15:03:35 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:35 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:35 [INFO] User created: 2 (client_id=1fce39a5-0879-402f-a797-0aba1f5feb8c)
+2026-12-14 15:03:35 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:35 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:36 [INFO] User created: 3 (client_id=74abbb42-2495-4e4b-9a98-0e5d7bee9509)
+2026-12-14 15:03:36 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:36 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:36 [INFO] HTTP Request: GET http://testserver/tenants/me "HTTP/1.1 200 OK"
+2026-12-14 15:03:36 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:36 [INFO] HTTP Request: GET http://testserver/tenants/me "HTTP/1.1 403 Forbidden"
+2026-12-14 15:03:36 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:36 [INFO] HTTP Request: GET http://testserver/tenants/me "HTTP/1.1 200 OK"
+2026-12-14 15:03:36 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:36 [INFO] HTTP Request: GET http://testserver/tenants "HTTP/1.1 200 OK"
+2026-12-14 15:03:36 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:36 [INFO] HTTP Request: GET http://testserver/tenants/me "HTTP/1.1 200 OK"
+2026-12-14 15:03:36 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:36 [INFO] User created: 1 (client_id=f014ff2d-2b13-49f2-969e-e100d8a0fdd7)
+2026-12-14 15:03:36 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:36 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:37 [INFO] User created: 2 (client_id=ef2cf4af-94cd-4d1d-9d7f-ddf4322cd226)
+2026-12-14 15:03:37 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:37 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:37 [INFO] User created: 3 (client_id=d2a034b8-25b0-4234-a7bd-f19df9dc3047)
+2026-12-14 15:03:37 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:37 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:37 [INFO] HTTP Request: PATCH http://testserver/tenants/ef2cf4af-94cd-4d1d-9d7f-ddf4322cd226 "HTTP/1.1 200 OK"
+2026-12-14 15:03:37 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:37 [INFO] User created: 1 (client_id=2c85d3d6-842c-4cac-a305-319bd463c587)
+2026-12-14 15:03:37 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:37 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:38 [INFO] User created: 2 (client_id=fda401cc-a151-441a-9ceb-67d13fc9c87f)
+2026-12-14 15:03:38 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:38 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:38 [INFO] User created: 3 (client_id=94514adb-53c6-4160-904d-ba1fda25b506)
+2026-12-14 15:03:38 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:38 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:38 [INFO] HTTP Request: POST http://testserver/roles/ "HTTP/1.1 403 Forbidden"
+2026-12-14 15:03:38 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:38 [INFO] HTTP Request: PUT http://testserver/roles/3 "HTTP/1.1 403 Forbidden"
+2026-12-14 15:03:38 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:38 [INFO] HTTP Request: DELETE http://testserver/roles/3 "HTTP/1.1 403 Forbidden"
+2026-12-14 15:03:38 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:38 [INFO] HTTP Request: PATCH http://testserver/roles/toggle/3 "HTTP/1.1 403 Forbidden"
+2026-12-14 15:03:38 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:38 [INFO] HTTP Request: POST http://testserver/roles/initialize-defaults "HTTP/1.1 403 Forbidden"
+2026-12-14 15:03:38 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:39 [INFO] User created: 1 (client_id=767b1959-a1f6-420a-a999-a6eb01c2c359)
+2026-12-14 15:03:39 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:39 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:39 [INFO] User created: 2 (client_id=2ee47c0f-3120-4a88-8840-503843b60e3c)
+2026-12-14 15:03:39 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:39 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:40 [INFO] User created: 3 (client_id=55bcc496-cc87-4cb0-a68e-5c16b79e16e1)
+2026-12-14 15:03:40 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:40 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:40 [INFO] HTTP Request: POST http://testserver/roles/ "HTTP/1.1 422 Unprocessable Entity"
+2026-12-14 15:03:40 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:40 [INFO] User created: 1 (client_id=600a6746-5cea-49c5-accb-d4003a9303c9)
+2026-12-14 15:03:40 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:40 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:41 [INFO] User created: 2 (client_id=98fc149b-0fbf-4426-9797-0602fdad3ccb)
+2026-12-14 15:03:41 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:41 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:41 [INFO] User created: 3 (client_id=e2163a76-8ce6-49f5-9eca-790435d8078a)
+2026-12-14 15:03:41 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:41 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:41 [INFO] Retrieved 3 roles for user 2
+2026-12-14 15:03:41 [INFO] HTTP Request: GET http://testserver/roles "HTTP/1.1 200 OK"
+2026-12-14 15:03:41 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:41 [INFO] HTTP Request: GET http://testserver/roles/1 "HTTP/1.1 404 Not Found"
+2026-12-14 15:03:41 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:41 [INFO] Retrieved 4 roles for user 1
+2026-12-14 15:03:41 [INFO] HTTP Request: GET http://testserver/roles "HTTP/1.1 200 OK"
+2026-12-14 15:03:41 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:41 [INFO] User created: 1 (client_id=fc43c612-f71b-4ee8-ac52-876653796ed2)
+2026-12-14 15:03:41 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:41 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:42 [INFO] User created: 2 (client_id=19fc7914-1593-4996-bc45-3020cabbb4f3)
+2026-12-14 15:03:42 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:42 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:42 [INFO] User created: 3 (client_id=bebc828a-8cdb-4e0f-a2af-449ae8ab1c59)
+2026-12-14 15:03:42 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:42 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:42 [INFO] HTTP Request: POST http://testserver/roles/assign "HTTP/1.1 404 Not Found"
+2026-12-14 15:03:42 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:43 [INFO] User created: 1 (client_id=df9b234b-2b8c-4f02-9948-9b5898d4cff7)
+2026-12-14 15:03:43 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:43 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:43 [INFO] User created: 2 (client_id=b11209b9-cacd-449f-a1ee-afacd062b9a3)
+2026-12-14 15:03:43 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:43 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:44 [INFO] User created: 3 (client_id=beda060e-08af-4ade-b1ff-814ec6f1cfb0)
+2026-12-14 15:03:44 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:44 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:44 [INFO] HTTP Request: POST http://testserver/invites "HTTP/1.1 200 OK"
+2026-12-14 15:03:44 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:44 [INFO] HTTP Request: POST http://testserver/invites/accept "HTTP/1.1 200 OK"
+2026-12-14 15:03:44 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:44 [INFO] Role 4 assigned to user 4 by 2
+2026-12-14 15:03:44 [INFO] HTTP Request: POST http://testserver/roles/assign "HTTP/1.1 200 OK"
+2026-12-14 15:03:44 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:44 [INFO] HTTP Request: POST http://testserver/roles/assign "HTTP/1.1 403 Forbidden"
+2026-12-14 15:03:45 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:45 [INFO] User created: 1 (client_id=e7d34741-a2a1-4aae-82fb-6329f79621de)
+2026-12-14 15:03:45 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:45 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:46 [INFO] User created: 2 (client_id=f697f521-6f9e-4b09-b1ad-f8af81000f4b)
+2026-12-14 15:03:46 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:46 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:46 [INFO] User created: 3 (client_id=07921925-89e3-448f-9ac6-811f73bb3919)
+2026-12-14 15:03:46 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:46 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:46 [INFO] HTTP Request: DELETE http://testserver/roles/assign/3/2 "HTTP/1.1 404 Not Found"
+2026-12-14 15:03:47 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:47 [INFO] User created: 1 (client_id=44b407b1-9aa7-4312-a2b0-12bd86dd9928)
+2026-12-14 15:03:47 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:47 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:47 [INFO] User created: 2 (client_id=b785e7b6-ef75-4bdd-abb4-673127cb5007)
+2026-12-14 15:03:47 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:47 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:48 [INFO] User created: 3 (client_id=28da624d-b4c4-4063-9956-76c29c9a06ce)
+2026-12-14 15:03:48 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:48 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:52 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:52 [INFO] User created: 1 (client_id=f28f6b10-d4ec-459e-89a0-e4dd34170b36)
+2026-12-14 15:03:52 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:52 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:53 [INFO] User created: 2 (client_id=03d567bc-55e1-45c8-bd71-e30fed514fba)
+2026-12-14 15:03:53 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:53 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:53 [INFO] User created: 3 (client_id=2819fd69-eff5-4d5e-a675-9a089cb4f703)
+2026-12-14 15:03:53 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:53 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:53 [INFO] HTTP Request: GET http://testserver/roles/user/3 "HTTP/1.1 404 Not Found"
+2026-12-14 15:03:53 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:53 [INFO] HTTP Request: GET http://testserver/roles/user/2 "HTTP/1.1 200 OK"
+2026-12-14 15:03:53 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:53 [INFO] HTTP Request: GET http://testserver/roles/user/3 "HTTP/1.1 200 OK"
+2026-12-14 15:03:53 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:54 [INFO] User created: 1 (client_id=d59e6767-d80d-4dc5-bf7c-f565327ca0b0)
+2026-12-14 15:03:54 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:54 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:54 [INFO] User created: 2 (client_id=c25a1b9e-0eae-4601-895a-3b263344f203)
+2026-12-14 15:03:54 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:54 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:55 [INFO] User created: 3 (client_id=1097aa04-34a6-49ce-9cb2-db57873f57ec)
+2026-12-14 15:03:55 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:55 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:55 [INFO] HTTP Request: POST http://testserver/invites "HTTP/1.1 200 OK"
+2026-12-14 15:03:55 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:55 [INFO] HTTP Request: POST http://testserver/invites/accept "HTTP/1.1 200 OK"
+2026-12-14 15:03:55 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:55 [INFO] Bulk role assignment completed by user 2: 2 processed
+2026-12-14 15:03:55 [INFO] HTTP Request: POST http://testserver/roles/bulk-assign "HTTP/1.1 200 OK"
+2026-12-14 15:03:56 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:56 [INFO] User created: 1 (client_id=023ffe6a-8518-45a1-b284-b4676e0e1ac2)
+2026-12-14 15:03:56 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:56 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:57 [INFO] User created: 2 (client_id=1b253fb0-b9af-4f07-b3c3-85e146b23055)
+2026-12-14 15:03:57 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:57 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:57 [INFO] User created: 3 (client_id=82651b24-de61-4d78-ba82-88e66ceafd28)
+2026-12-14 15:03:57 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:57 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:57 [INFO] Bulk role removal completed by user 2: 1 processed
+2026-12-14 15:03:57 [INFO] HTTP Request: POST http://testserver/roles/bulk-remove "HTTP/1.1 200 OK"
+2026-12-14 15:03:57 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:58 [INFO] User created: 1 (client_id=1163195b-1057-48ae-96d5-03fe201959e4)
+2026-12-14 15:03:58 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:58 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:58 [INFO] User created: 2 (client_id=d917c72b-e35f-459f-9ce4-4ad4bcf548bd)
+2026-12-14 15:03:58 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:58 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:58 [INFO] User created: 3 (client_id=c867b35a-8e7e-40d7-8716-9d2ee5fb49cd)
+2026-12-14 15:03:58 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:03:58 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:58 [INFO] HTTP Request: GET http://testserver/roles/super-admins "HTTP/1.1 403 Forbidden"
+2026-12-14 15:03:58 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:03:59 [INFO] HTTP Request: POST http://testserver/roles/assign-super-admin/2 "HTTP/1.1 403 Forbidden"
+2026-12-14 15:03:59 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:04:01 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:04:01 [INFO] User created: 1 (client_id=180e090e-50fc-40bd-809d-f17afb8b1a5b)
+2026-12-14 15:04:01 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:04:01 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:04:01 [INFO] User created: 2 (client_id=aeca8af5-52d5-43f5-9637-fdb616785288)
+2026-12-14 15:04:01 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:04:01 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:04:02 [INFO] User created: 3 (client_id=299aebbd-ede4-4e35-825d-270467730f37)
+2026-12-14 15:04:02 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:04:02 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:04:02 [INFO] HTTP Request: GET http://testserver/tenants/me "HTTP/1.1 200 OK"
+2026-12-14 15:04:02 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:04:02 [INFO] User created: 1 (client_id=fd8ccc97-d246-445e-ac41-69ec7575823d)
+2026-12-14 15:04:02 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:04:02 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:04:03 [INFO] User created: 2 (client_id=c4afeadb-b4d3-46a0-8020-8e0b89935069)
+2026-12-14 15:04:03 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:04:03 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:04:03 [INFO] User created: 3 (client_id=b21a2265-0569-4a0c-9ea1-bc9cf36e434a)
+2026-12-14 15:04:03 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:04:03 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:04:03 [INFO] HTTP Request: GET http://testserver/tenants/me "HTTP/1.1 200 OK"
+2026-12-14 15:04:04 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:04:04 [INFO] User created: 1 (client_id=f34492d3-79c7-4963-905c-0572a42c125a)
+2026-12-14 15:04:04 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:04:04 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:04:04 [INFO] User created: 2 (client_id=c7c3258d-7c49-45ed-955e-faa3341abd33)
+2026-12-14 15:04:04 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:04:04 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:04:05 [INFO] User created: 3 (client_id=baec7b88-679b-4681-9e96-340e9932945f)
+2026-12-14 15:04:05 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:04:05 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:04:05 [INFO] HTTP Request: PATCH http://testserver/tenants/c7c3258d-7c49-45ed-955e-faa3341abd33 "HTTP/1.1 200 OK"
+2026-12-14 15:04:05 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:04:05 [INFO] HTTP Request: GET http://testserver/tenants/me "HTTP/1.1 200 OK"
+2026-12-14 15:04:05 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:04:05 [INFO] HTTP Request: GET http://testserver/tenants/me "HTTP/1.1 200 OK"
+2026-12-14 15:04:05 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:04:05 [INFO] User created: 1 (client_id=9b20d423-d7a3-4696-b827-7750a08033d6)
+2026-12-14 15:04:05 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:04:05 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:04:06 [INFO] User created: 2 (client_id=fa283cd4-b2a9-4729-9164-87c8d52a6527)
+2026-12-14 15:04:06 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:04:06 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:04:06 [INFO] User created: 3 (client_id=493e88da-c8cb-4d42-a1e6-d3fc460ac1b2)
+2026-12-14 15:04:06 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:04:06 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:04:06 [INFO] HTTP Request: PATCH http://testserver/tenants/fa283cd4-b2a9-4729-9164-87c8d52a6527 "HTTP/1.1 422 Unprocessable Entity"
+2026-12-14 15:04:06 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:04:07 [INFO] User created: 1 (client_id=5a800820-9de6-4a4f-8d8a-85eac746cdc2)
+2026-12-14 15:04:07 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:04:07 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:04:07 [INFO] User created: 2 (client_id=776bfa37-4daf-45a4-87aa-75be52c271be)
+2026-12-14 15:04:07 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:04:07 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:04:07 [INFO] User created: 3 (client_id=32f6857d-89e2-4125-8c2b-adb9a366dc4c)
+2026-12-14 15:04:07 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:04:07 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:04:07 [INFO] HTTP Request: PATCH http://testserver/tenants/776bfa37-4daf-45a4-87aa-75be52c271be "HTTP/1.1 403 Forbidden"
+2026-12-14 15:04:07 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:04:07 [INFO] HTTP Request: GET http://testserver/tenants/modules "HTTP/1.1 403 Forbidden"
+2026-12-14 15:04:07 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:04:08 [INFO] HTTP Request: GET http://testserver/tenants/modules "HTTP/1.1 200 OK"
+2026-12-14 15:04:08 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:04:08 [INFO] User created: 1 (client_id=459ca84b-be1a-4394-92c7-d29f9a9cd625)
+2026-12-14 15:04:08 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:04:08 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:04:08 [INFO] User created: 2 (client_id=338933aa-9d49-46f9-9af6-97fdb499b1f3)
+2026-12-14 15:04:08 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:04:08 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:04:09 [INFO] User created: 3 (client_id=35d2e551-3e1a-488e-9c30-353f87f3a863)
+2026-12-14 15:04:09 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:04:09 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:04:09 [INFO] HTTP Request: POST http://testserver/tenants "HTTP/1.1 200 OK"
+2026-12-14 15:04:09 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:04:09 [INFO] User created: 1 (client_id=a1f0cc79-bb73-4b66-aad3-9be45d15ebbc)
+2026-12-14 15:04:09 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:04:09 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:04:10 [INFO] User created: 2 (client_id=e6754f93-f3a7-4d11-9a75-c8af9dc8a77d)
+2026-12-14 15:04:10 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:04:10 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:04:10 [INFO] User created: 3 (client_id=d6df6675-57ac-4c48-893e-d65f4995bea9)
+2026-12-14 15:04:10 [INFO] HTTP Request: POST http://testserver/users/ "HTTP/1.1 200 OK"
+2026-12-14 15:04:10 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:04:10 [INFO] HTTP Request: GET http://testserver/hydro-only "HTTP/1.1 200 OK"
+2026-12-14 15:04:10 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:04:10 [INFO] HTTP Request: GET http://testserver/hydro-only "HTTP/1.1 403 Forbidden"
+2026-12-14 15:04:10 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:04:10 [INFO] HTTP Request: GET http://testserver/hydro-only "HTTP/1.1 200 OK"
+2026-12-14 15:04:10 [DEBUG] Using proactor: IocpProactor
+2026-12-14 15:04:10 [INFO] HTTP Request: GET http://testserver/hydro-only "HTTP/1.1 200 OK"

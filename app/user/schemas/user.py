@@ -28,7 +28,8 @@ class UserBase(BaseModel):
 
 class UserCreate(UserBase):
     password: str  # ✅ NEW
-    client_id: Optional[str] = None  # ✅ Only if public or external creation is allowed
+    client_id: Optional[str] = None   # only honoured when a platform super admin creates a user in another tenant
+    tenant_name: Optional[str] = None   # REQUIRED for public sign-up (registers a new tenant); ignored otherwise
 
 class UserUpdate(BaseModel):
     username: str | None = None

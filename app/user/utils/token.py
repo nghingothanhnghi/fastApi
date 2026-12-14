@@ -12,6 +12,7 @@ from dotenv import load_dotenv
 from app.database import get_db
 from app.user import user as crud_user
 from app.user.models.user import User
+from app.user.models.client import Client
 
 # Load environment variables
 load_dotenv()
@@ -35,6 +36,15 @@ def create_access_token(data: dict, expires_delta: timedelta = None):
     to_encode.update({"exp": expire})
     return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
 
+def _ensure_tenant_active(db: Session, user: User) -> None:
+    """A suspended tenant cannot use the API. The platform super admin is never locked out."""
+    if user.is_super_admin():
+        return
+    tenant = db.get(Client, user.client_id)
+    if tenant is not None and not tenant.is_active:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="This tenant is suspended")
+
+
 def get_current_user(
         token: str = Depends(oauth2_scheme), 
         db: Session = Depends(get_db)
@@ -52,10 +62,17 @@ def get_current_user(
     except JWTError:
         raise credentials_exception
 
+    # user = crud_user.get_user_by_username(db, username)
+    # if not user or not user.is_active:
+    #     raise credentials_exception  # ✅ Ensure we raise here
+    # return user
+
     user = crud_user.get_user_by_username(db, username)
     if not user or not user.is_active:
-        raise credentials_exception  # ✅ Ensure we raise here
+        raise credentials_exception
+    _ensure_tenant_active(db, user)
     return user
+
 
 def get_current_user_optional(request: Request, db: Session = Depends(get_db)) -> User | None:
     auth_header = request.headers.get("Authorization")
@@ -71,7 +88,14 @@ def get_current_user_optional(request: Request, db: Session = Depends(get_db)) -
     except JWTError:
         return None
 
+    # user = crud_user.get_user_by_username(db, username)
+    # return user
+
     user = crud_user.get_user_by_username(db, username)
+    if user is not None and not user.is_active:
+        return None
+    if user is not None:
+        _ensure_tenant_active(db, user)
     return user
 
 

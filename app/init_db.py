@@ -18,6 +18,8 @@ from .hydro_system.models.irrigation import (
 )
 
 from .user.models.user import User
+from app.user.models.client import Client            # noqa: F401
+from app.user.models.invite import UserInvite        # noqa: F401
 from .user.models.password_reset import PasswordResetCode, PasswordResetToken
 from .user.models.role import Role
 from .user.models.user_role import UserRole

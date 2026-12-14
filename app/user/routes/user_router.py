@@ -1,4 +1,4 @@
-# app/api/endpoints/user.py
+# app/user/routes/user_router.py
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Query, Request
 from uuid import uuid4
 import os
@@ -155,28 +155,70 @@ def update_user(
     logger.info(f"User updated: {user_id}")
     return add_absolute_image_url(updated_user, request)
 
+
 @router.delete("/{user_id}")
 def delete_user(
     user_id: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_roles(RoleEnum.ADMIN))
+    current_user: User = Depends(
+        require_roles(RoleEnum.ADMIN, RoleEnum.SUPER_ADMIN)
+    )
 ):
     target_user = crud_user.get_user(db, user_id)
-    if not target_user:
-        raise HTTPException(status_code=404, detail="User not found")
 
-    # Only SUPER_ADMIN can delete across tenants; a plain ADMIN is
-    # restricted to users in their own client_id.
-    if not current_user.is_super_admin() and target_user.client_id != current_user.client_id:
-        raise HTTPException(status_code=403, detail="Not authorized to delete this user")
+    if not target_user:
+        raise HTTPException(
+            status_code=404,
+            detail="User not found"
+        )
+
+    # 1. Only SUPER_ADMIN can delete users across tenants.
+    if (
+        not current_user.is_super_admin()
+        and target_user.client_id != current_user.client_id
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail="Not authorized to delete this user"
+        )
+
+    # 2. Only SUPER_ADMIN can delete another SUPER_ADMIN.
+    if (
+        target_user.is_super_admin()
+        and not current_user.is_super_admin()
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail="Only a super admin can delete a super admin"
+        )
 
     try:
         crud_user.delete_user(db, user_id)
-        logger.info(f"User deleted: {user_id}")
+
+        logger.info(
+            "User deleted: %s by user: %s",
+            user_id,
+            current_user.id
+        )
+
         return {"detail": "User deleted"}
-    except Exception as e:
-        logger.warning(f"User deletion failed: {str(e)}")
-        raise HTTPException(status_code=400, detail=str(e))
+
+    except HTTPException:
+        raise
+
+    except Exception:
+        db.rollback()
+
+        logger.exception(
+            "User deletion failed for user_id=%s",
+            user_id
+        )
+
+        raise HTTPException(
+            status_code=400,
+            detail="Failed to delete user"
+        )
+
 
 
 @router.post("/{user_id}/upload-image", response_model=UserOut)
