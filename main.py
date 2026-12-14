@@ -61,6 +61,7 @@ from app.jackpot.jobs.draw_job import draw_job
 from app.hydro_system.scheduler import start_sensor_job
 from app.cms.jobs.scheduled_publish_job import publish_scheduled_posts_job
 from app.payments.jobs.transfer_expiry_job import expire_stale_transfer_lines_job
+from app.user.jobs.password_reset_cleanup_job import purge_password_reset_job
 from app.utils.background_tasks import start_hardware_detection_background_tasks
 from app.core import config
 
@@ -270,6 +271,14 @@ try:
         job_id="ai_vision_inference_job",
         seconds=15,
         job_name="AI Vision Inference Job"
+    )
+
+    # Users: delete expired password reset codes and tokens
+    add_job(
+        purge_password_reset_job,
+        job_id="password_reset_cleanup_job",
+        minutes=60,
+        job_name="Password Reset Cleanup Job"
     )
 
 except Exception:

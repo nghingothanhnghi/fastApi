@@ -323,3 +323,19 @@ def test_codes_and_tokens_are_never_logged(client, mails, user, caplog, capsys):
     out = capsys.readouterr()
     haystack = caplog.text + out.out + out.err
     assert code not in haystack and token not in haystack and NEW_PASSWORD not in haystack
+
+
+# ---------------------------------------------------------------- cleanup job
+def test_purge_expired_removes_only_old_rows(client, mails, db, user):
+    now = datetime.now(timezone.utc)
+    old, recent = now - timedelta(days=2), now - timedelta(hours=1)
+    db.add_all([
+        PasswordResetCode(email=EMAIL, code_hash="a" * 64, created_at=old, expires_at=old),
+        PasswordResetCode(email=EMAIL, code_hash="b" * 64, created_at=recent, expires_at=recent),
+        PasswordResetToken(user_id=user.id, email=EMAIL, token_hash="c" * 64, created_at=old, expires_at=old),
+        PasswordResetToken(user_id=user.id, email=EMAIL, token_hash="d" * 64, created_at=recent, expires_at=recent),
+    ])
+    db.commit()
+    assert svc.password_reset_service.purge_expired(db) == 2
+    assert db.scalar(select(PasswordResetCode.code_hash)) == "b" * 64
+    assert db.scalar(select(PasswordResetToken.token_hash)) == "d" * 64
