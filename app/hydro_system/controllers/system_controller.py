@@ -19,23 +19,18 @@ from app.hydro_system.models.irrigation import IrrigationSession, IrrigationSess
 from sqlalchemy.orm import joinedload
 from app.hydro_system.helpers.schedule_helper import get_local_today
 from app.core.logging_config import get_logger
+from app.user.models.user import User
 
 logger = get_logger(__name__)
 
-def get_system_status(db: Session, user_id: Optional[int] = None, device_id: Optional[int] = None):
-    devices = []
-
+def get_system_status(db: Session, user: User, device_id: Optional[int] = None):
     if device_id:
-        device = hydro_device_service.get_device_for_user(db, device_id, user_id)
+        device = hydro_device_service.get_device_for_user(db, device_id, user)
         if not device:
             raise HTTPException(status_code=404, detail="Device not found or not authorized")
         devices = [device]
-    elif user_id:
-        devices = hydro_device_service.get_devices_by_user(db, user_id)
-        if not devices:
-            raise HTTPException(status_code=404, detail="No devices found for this user")
     else:
-        raise HTTPException(status_code=400, detail="Must provide user_id or device_id to retrieve system status")
+        devices = hydro_device_service.get_visible_devices(db, user)   # no devices -> empty list
 
     results = []
 
@@ -90,7 +85,12 @@ def get_system_status(db: Session, user_id: Optional[int] = None, device_id: Opt
             # 🔥 one-shot command delivery (e.g. sliding-door stop) -
             # read it and clear it in the same pass so the device sees
             # it exactly once on its next poll
-            pending_command = hydro_actuator_service.consume_pending_command(db, actuator)            
+            # Only the owner's poll (the controller) consumes it; other viewers just see it.
+            pending_command = (
+                hydro_actuator_service.consume_pending_command(db, actuator)
+                if device.user_id == user.id
+                else actuator.pending_command
+            )
             
             # ✅ MANUAL MODE HANDLING
             if actuator.manual_state is not None:

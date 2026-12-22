@@ -1,5 +1,6 @@
 # app/tests/test_hydro_system.py
 import os, tempfile
+from types import SimpleNamespace
 os.environ.setdefault("DATABASE_URL", f"sqlite:///{tempfile.gettempdir()}/hydro_test_import.db")
 os.environ.setdefault("OPENAI_API_KEY", "test")
 os.environ.setdefault("SECRET_KEY", "test")
@@ -27,6 +28,10 @@ def db():
     s = sessionmaker(bind=engine, autoflush=False)()
     yield s
     s.close()
+
+
+def _user(user_id):
+    return SimpleNamespace(id=user_id, client_id=None, is_super_admin=lambda: False)
 
 
 def _device_with_pump(db, user_id=7):
@@ -60,7 +65,7 @@ def test_get_system_status_user(db, monkeypatch):
                         lambda device_id=None, **kw: {"temperature": 25.0})
     dev, pump = _device_with_pump(db)
 
-    status = system_controller.get_system_status(db, user_id=7)
+    status = system_controller.get_system_status(db, _user(7))
 
     assert isinstance(status, list) and len(status) == 1
     item = status[0]
@@ -72,11 +77,8 @@ def test_get_system_status_user(db, monkeypatch):
     assert item["growing_batch"] is None
 
 
-def test_get_system_status_unknown_user_is_404(db, monkeypatch):
-    monkeypatch.setattr(system_controller.sensors, "read_sensors", lambda **kw: {})
-    with pytest.raises(HTTPException) as e:
-        system_controller.get_system_status(db, user_id=999)
-    assert e.value.status_code == 404
+def test_get_system_status_without_devices_is_empty(db):
+    assert system_controller.get_system_status(db, _user(999)) == []
 
 
 def test_control_actuator_by_id_persists_state_and_logs(db):

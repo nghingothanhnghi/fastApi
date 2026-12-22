@@ -10,9 +10,9 @@ from app.hydro_system.models.actuator import HydroActuator
 from app.hydro_system.services.device_service import hydro_device_service
 
 
-def validate_actuator_access(db: Session, actuator_id: int, user_id: int):
+def validate_actuator_access(db: Session, actuator_id: int, user):
     """
-    Ensure actuator exists and belongs to the current user.
+    Ensure actuator exists and belongs to the current user or their tenant.
     Raises HTTPException if invalid.
     """
 
@@ -25,7 +25,7 @@ def validate_actuator_access(db: Session, actuator_id: int, user_id: int):
 
     # Validate ownership via device
     device = hydro_device_service.get_device_for_user(
-        db, actuator.device_id, user_id
+        db, actuator.device_id, user
     )
     if not device:
         raise HTTPException(status_code=403, detail="Not authorized")

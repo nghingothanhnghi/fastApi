@@ -1,6 +1,7 @@
 # app/hydro_system/services/device_service.py
 # Service class for managing hydro devices (ESP32)
 
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
 from fastapi import HTTPException
@@ -111,9 +112,22 @@ class HydroDeviceService:
         logger.debug(f"Fetching devices for user ID: {user_id}")
         return db.query(HydroDevice).filter(HydroDevice.user_id == user_id).all()
 
-    def get_device_for_user(self, db: Session, device_id: int, user_id: int) -> Optional[HydroDevice]:
-        logger.debug(f"Fetching device ID {device_id} for user ID: {user_id}")
-        return db.query(HydroDevice).filter(HydroDevice.id == device_id, HydroDevice.user_id == user_id).first()
+    def _visible_to(self, db: Session, user):
+        """Own devices plus the tenant's devices; the platform super admin sees all."""
+        query = db.query(HydroDevice)
+        if user.is_super_admin():
+            return query
+        mine = HydroDevice.user_id == user.id
+        if user.client_id:
+            mine = or_(mine, HydroDevice.client_id == user.client_id)
+        return query.filter(mine)
+
+    def get_visible_devices(self, db: Session, user) -> List[HydroDevice]:
+        return self._visible_to(db, user).order_by(HydroDevice.id).all()
+
+    def get_device_for_user(self, db: Session, device_id: int, user) -> Optional[HydroDevice]:
+        logger.debug(f"Fetching device ID {device_id} for user ID: {user.id}")
+        return self._visible_to(db, user).filter(HydroDevice.id == device_id).first()
 
     def get_devices_by_client(self, db: Session, client_id: str, skip: int = 0, limit: int = 100) -> List[HydroDevice]:
         logger.debug(f"Fetching devices for client ID: {client_id} (skip={skip}, limit={limit})")

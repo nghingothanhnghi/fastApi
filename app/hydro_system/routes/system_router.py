@@ -35,7 +35,7 @@ def get_status(
     device_id: Optional[int] = Query(None)
 ):
     return system_controller.get_system_status(
-        db=db, user_id=current_user.id, device_id=device_id
+        db=db, user=current_user, device_id=device_id
     )
 
 
@@ -87,7 +87,7 @@ def turn_actuator_on(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    validate_actuator_access(db, actuator_id, current_user.id)
+    validate_actuator_access(db, actuator_id, current_user)
 
     return system_controller.control_actuator_by_id(
         db, actuator_id=actuator_id, on=True
@@ -99,7 +99,7 @@ def turn_actuator_off(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    validate_actuator_access(db, actuator_id, current_user.id)
+    validate_actuator_access(db, actuator_id, current_user)
 
     return system_controller.control_actuator_by_id(
         db, actuator_id=actuator_id, on=False
@@ -111,7 +111,7 @@ def stop_actuator(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    validate_actuator_access(db, actuator_id, current_user.id)
+    validate_actuator_access(db, actuator_id, current_user)
     return system_controller.stop_actuator_by_id(db, actuator_id=actuator_id)
 
 
@@ -129,7 +129,7 @@ def set_manual_mode(
       false -> force OFF
       null  -> AUTO mode (back to automation)
     """
-    validate_actuator_access(db, actuator_id, current_user.id)
+    validate_actuator_access(db, actuator_id, current_user)
 
     result = system_controller.set_manual_mode(db, actuator_id, state)
 
