@@ -1,6 +1,10 @@
 from fastapi import APIRouter, HTTPException, Depends
 from sqlalchemy.orm import Session
 from app.android_system.device_manager import device_manager
+from app.android_system.services.device_ownership import assign_tenant
+from app.user.enums.role_enum import RoleEnum
+from app.user.models.client import Client
+from app.user.utils.role_requirements import require_roles
 from app.database import get_db
 import logging
 
@@ -128,3 +132,12 @@ def check_device_health(device_serial: str):
         logger.error(f"Error checking device health: {str(e)}")
         raise HTTPException(status_code=500, detail=str(e))
 
+@router.put("/{device_serial}/tenant", dependencies=[Depends(require_roles(RoleEnum.SUPER_ADMIN))])
+def set_device_tenant(device_serial: str, client_id: str = None, db: Session = Depends(get_db)):
+    """Platform super admin: give a registered device to a tenant (omit client_id to take it back)."""
+    if client_id and db.get(Client, client_id) is None:
+        raise HTTPException(status_code=404, detail="Tenant not found")
+    device = assign_tenant(db, device_serial, client_id)
+    if device is None:
+        raise HTTPException(status_code=404, detail=f"Device {device_serial} is not registered")
+    return {"status": "ok", "device": device.to_dict()}

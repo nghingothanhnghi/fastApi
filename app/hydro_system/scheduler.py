@@ -34,6 +34,7 @@ def start_sensor_job():
         collect_and_process,
         job_id=SENSOR_JOB_ID,
         job_name="Sensor Collect Job",
+        module="hydro",
         seconds=60,
     )
 
@@ -52,6 +53,7 @@ def start_batch_stage_job():
         update_batch_stages,
         job_id=BATCH_STAGE_JOB_ID,
         job_name="Batch Stage Update Job",
+        module="hydro",
         run_immediately=True,
         hours=12,
     )

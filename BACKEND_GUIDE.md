@@ -101,8 +101,16 @@ Related files:
 
 ### 7.3 Android System (`app/android_system`)
 - **Device control** via ADB: `device_manager.py`, `interaction_controller.py`.
-- **Screen streaming**: `screen_streamer.py` (served under `/screen`).
+- **Ownership**: `devices.client_id`; the super admin assigns it with `PUT /devices/{serial}/tenant?client_id=...`.
 - **Config/Mocks**: `config.py`, `mock_devices.py` for testing.
+
+### 7.3.1 Screen (`app/screen`)
+- **Routes**: `/screen/*` screenshots and streaming; needs the `android` module and only shows the tenant's own devices.
+- **WebSocket**: `/screen/stream/{serial}?token=<JWT>`.
+
+### 7.3.2 Health (`app/health`)
+- `GET /health` public liveness probe.
+- `GET /scheduler/health` signed-in users; tenants see the jobs of their enabled modules (`add_job(..., module="...")`).
 
 ### 7.4 Computer Vision (`app/camera_object_detection`)
 - **Routes**: `/object-detection` operations; hardware detection endpoints.

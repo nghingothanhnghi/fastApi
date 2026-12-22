@@ -28,7 +28,8 @@ def get_scheduler_health():
             jobs_status.append({
                 "id": job_id,
                 "name": meta.get("name", job_id),
-                "status": "running" if running else "stopped"
+                "status": "running" if running else "stopped",
+                "module": meta.get("module"),
             })
             if running:
                 running_count += 1
@@ -50,10 +51,12 @@ def start_scheduler():
             scheduler.start()
             print("[Scheduler] Started.")
 
-def add_job(func, job_id: str, job_name: str = None, run_immediately: bool = False, **kwargs):
+def add_job(func, job_id: str, job_name: str = None, run_immediately: bool = False, module: str = None, **kwargs):
     """
     Register a job with an interval trigger.
     Accepts interval parameters like seconds=60, minutes=5, hours=12.
+
+    module="billiard" shows the job in /scheduler/health to tenants that have that module.
 
     run_immediately=True fires the job once right away (first run) instead of
     waiting a full interval. Without it a 12h job would not run for 12h after
@@ -78,7 +81,8 @@ def add_job(func, job_id: str, job_name: str = None, run_immediately: bool = Fal
         )
         JOB_REGISTRY[job_id] = {
             "id": job_id,
-            "name": job_name or job_id
+            "name": job_name or job_id,
+            "module": module,
         }
         logger.info(f"[Scheduler] Job '{job_id}' added with interval {kwargs}")
 
@@ -91,7 +95,7 @@ def remove_job(job_id: str):
             logger.info(f"Removed job '{job_id}'")          
 
 
-def add_cron_job(func, job_id: str, day_of_week: str, hour: int, minute: int = 0, job_name: str = None):
+def add_cron_job(func, job_id: str, day_of_week: str, hour: int, minute: int = 0, job_name: str = None, module: str = None):
     """
     Register a job using a cron schedule. Example day_of_week: "tue,thu,sat".
     """
@@ -105,6 +109,7 @@ def add_cron_job(func, job_id: str, day_of_week: str, hour: int, minute: int = 0
         scheduler.add_job(func, trigger, id=job_id, replace_existing=True)
         JOB_REGISTRY[job_id] = {
             "id": job_id,
-            "name": job_name or job_id
+            "name": job_name or job_id,
+            "module": module,
         }
         logger.info(f"[Scheduler] Job '{job_id}' added (cron {day_of_week} {hour:02d}:{minute:02d})")

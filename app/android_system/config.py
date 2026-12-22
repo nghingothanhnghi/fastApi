@@ -5,14 +5,6 @@ import os
 from app.core.config import ADB_HOST, ADB_PORT, USE_MOCK_DEVICES
 
 
-# Screen Streaming Configuration
-SCREEN_STREAM_CONFIG = {
-    "fps": 15,                    # Target frames per second
-    "quality": 70,                # JPEG quality (1-100)
-    "format": "JPEG",             # Image format
-    "timeout": 10,                # Connection timeout in seconds
-}
-
 # Touch Simulation Configuration
 TOUCH_CONFIG = {
     "default_x": 500,             # Default tap X coordinate

@@ -1,9 +1,13 @@
+# app/health/routes/health_router.py
+# Public on purpose: load balancers and uptime monitors have no token. Never return tenant data here.
 from fastapi import APIRouter
+
 from app.utils.adb_client import adb_manager
 
-router = APIRouter()
+router = APIRouter(tags=["Health"])
 
-@router.get("")
+
+@router.get("/health")
 def health_check():
     """Health check endpoint to verify the server is running."""
     adb_status = "connected" if adb_manager is not None else "not connected"

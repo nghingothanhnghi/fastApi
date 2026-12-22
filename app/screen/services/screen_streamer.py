@@ -1,4 +1,4 @@
-# app/android_system/screen_streamer.py
+# app/screen/services/screen_streamer.py
 # Screen capture and streaming functionality
 
 import asyncio
@@ -9,7 +9,7 @@ import time
 from typing import Dict, Set, AsyncGenerator, Callable, Optional
 from PIL import Image
 from app.android_system.device_manager import device_manager
-from app.android_system.config import SCREEN_STREAM_CONFIG
+from app.screen.config import SCREEN_STREAM_CONFIG
 
 logger = logging.getLogger(__name__)
 

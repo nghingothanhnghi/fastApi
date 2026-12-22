@@ -6,7 +6,9 @@ import os
 
 from app.core.i18n.middleware import I18nMiddleware
 
-from app.android_system.routes import ( devices_router, tap_router, screen_router, health_router, scheduler_health_router)
+from app.android_system.routes import ( devices_router, tap_router)
+from app.health.routes import health_router
+from app.screen.routes import screen_router
 
 from app.user.routes import (user_router, roles_router, auth_router, password_reset_router, tenants_router, invite_router, members_router)
 
@@ -130,10 +132,9 @@ app.include_router(password_reset_router.router)
 
 app.include_router(devices_router.router, prefix="/devices", tags=["devices"])
 app.include_router(tap_router.router, prefix="/tap")
-app.include_router(health_router.router, prefix="/health")
-app.include_router(screen_router.router, prefix="/screen")
 
-app.include_router(scheduler_health_router.router)  # /scheduler/health
+app.include_router(health_router)   # /health, /scheduler/health
+app.include_router(screen_router)   # /screen/*
 
 app.include_router(object_detection_router.router, prefix="/object-detection", tags=["object-detection"])
 app.include_router(hardware_detection_router.router)
@@ -238,6 +239,7 @@ try:
     add_cron_job(
         draw_job,
         job_id="jackpot_draw_job",
+        module="jackpot",
         day_of_week="tue,thu,sat",
         hour=18,
         minute=0,
@@ -248,6 +250,7 @@ try:
     add_job(
         publish_scheduled_posts_job,
         job_id="cms_scheduled_publish_job",
+        module="cms",
         seconds=60,
         job_name="CMS Scheduled Publish Job"
     )
@@ -256,6 +259,7 @@ try:
     add_job(
         expire_stale_transfer_lines_job,
         job_id="payments_transfer_expiry_job",
+        module="payments",
         minutes=5,
         job_name="Payments Transfer Expiry Job"
     )
@@ -264,6 +268,7 @@ try:
     add_job(
         device_watchdog_job,
         job_id="billiard_device_watchdog_job",
+        module="billiard",
         seconds=BILLIARD_WATCHDOG_INTERVAL_SECONDS,
         job_name="Billiard Device Watchdog Job"
     )
@@ -272,6 +277,7 @@ try:
     add_job(
         process_queued_inference_jobs,
         job_id="ai_vision_inference_job",
+        module="ai_vision",
         seconds=15,
         job_name="AI Vision Inference Job"
     )

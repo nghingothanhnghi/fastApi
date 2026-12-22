@@ -12,6 +12,7 @@ class Device(Base):
     id = Column(Integer, primary_key=True, index=True)
     serial = Column(String, unique=True, index=True, nullable=False)
     name = Column(String, nullable=True)
+    client_id = Column(String, index=True, nullable=True)  # owning tenant (NULL = platform only)
     status = Column(String, default="unknown")  # online, offline, unauthorized, unknown
     is_mock = Column(Boolean, default=False)
     
@@ -32,6 +33,7 @@ class Device(Base):
             "id": self.id,
             "serial": self.serial,
             "name": self.name,
+            "client_id": self.client_id,
             "status": self.status,
             "is_mock": self.is_mock,
             "properties": self.properties or {},
