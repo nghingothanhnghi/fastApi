@@ -15,6 +15,10 @@ from app.billiard.services.device_auth import authenticate_device
 from app.billiard.services.device_service import device_service
 from app.billiard.services.event_service import event_service
 
+from fastapi import Depends
+from app.user.utils.module_access import require_module
+_BILLIARD = [Depends(require_module("billiard"))]
+
 router = APIRouter(prefix="/billiard/controller", tags=["Billiard Controller"])
 
 _manager = require_roles(RoleEnum.ADMIN, RoleEnum.MANAGER)
@@ -48,7 +52,7 @@ def get_state(db: Session = Depends(get_db), device: BilliardDevice = Depends(ge
     return state
 
 
-@router.get("/status", response_model=list[DeviceStatusOut])
+@router.get("/status", dependencies=_BILLIARD, response_model=list[DeviceStatusOut])
 def get_status(
     db: Session = Depends(get_db),
     current_user: User = Depends(_manager),
@@ -60,11 +64,11 @@ def get_status(
         out.append(item)
     return out
 
-@router.get("/hydro-candidates", response_model=list[HydroCandidateOut])
+@router.get("/hydro-candidates", dependencies=_BILLIARD, response_model=list[HydroCandidateOut])
 def hydro_candidates(db: Session = Depends(get_db), current_user: User = Depends(_manager)):
     return device_service.hydro_candidates(db, current_user)
 
-@router.post("/register", response_model=DeviceRegisterOut, status_code=201)
+@router.post("/register", dependencies=_BILLIARD, response_model=DeviceRegisterOut, status_code=201)
 def register(data: DeviceRegisterIn, db: Session = Depends(get_db), current_user: User = Depends(_manager)):
     dev, key = device_service.register(db, data, current_user)
     db.commit()

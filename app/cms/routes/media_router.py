@@ -12,6 +12,10 @@ from app.cms.schemas.media import MediaOut
 from app.cms.schemas.common import DeleteOut
 from app.cms.controllers.media_controller import media_controller
 
+from fastapi import Depends
+from app.user.utils.module_access import require_module
+_CMS = [Depends(require_module("cms"))]
+
 router = APIRouter(prefix="/cms/media", tags=["CMS - Media"])
 
 
@@ -21,7 +25,7 @@ def _ensure_uploader_or_editor(media, user: User) -> None:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized to modify this media")
 
 
-@router.post("/upload", response_model=MediaOut, status_code=201)
+@router.post("/upload", dependencies=_CMS, response_model=MediaOut, status_code=201)
 def upload_media(
     file: UploadFile = File(...),
     alt_text: Optional[str] = Form(None),
@@ -51,7 +55,7 @@ def get_media(media_id: int, db: Session = Depends(get_db)):
     return media_controller.get_media(db, media_id)
 
 
-@router.patch("/{media_id}", response_model=MediaOut)
+@router.patch("/{media_id}", dependencies=_CMS, response_model=MediaOut)
 def update_media(
     media_id: int,
     alt_text: Optional[str] = Form(None),
@@ -62,7 +66,7 @@ def update_media(
     return media_controller.update_media(db, media_id, alt_text)
 
 
-@router.delete("/{media_id}", response_model=DeleteOut)
+@router.delete("/{media_id}", dependencies=_CMS, response_model=DeleteOut)
 def delete_media(
     media_id: int,
     db: Session = Depends(get_db),

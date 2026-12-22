@@ -23,7 +23,10 @@ from app.hydro_system.services.actuator_service import hydro_actuator_service
 from app.hydro_system.controllers.device_controller import _ensure_device_access
 from app.hydro_system.services.device_service import hydro_device_service
 
-router = APIRouter(prefix="/hydro", tags=["Hydro System"])
+from fastapi import Depends
+from app.user.utils.module_access import require_module
+
+router = APIRouter(dependencies=[Depends(require_module("hydro"))], prefix="/hydro", tags=["Hydro System"])
 router.include_router(actuator_log_router, prefix="/actuator-logs")
 router.include_router(device_router, prefix="/devices")
 

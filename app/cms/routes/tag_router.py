@@ -9,6 +9,10 @@ from app.user.enums.role_enum import RoleEnum
 from app.cms.schemas.tag import TagCreate, TagUpdate, TagOut, TagDeleteOut
 from app.cms.controllers.tag_controller import tag_controller
 
+from fastapi import Depends
+from app.user.utils.module_access import require_module
+_CMS = [Depends(require_module("cms"))]
+
 router = APIRouter(prefix="/cms/tags", tags=["CMS - Tags"])
 
 
@@ -23,7 +27,7 @@ def get_tag_by_slug(slug: str, db: Session = Depends(get_db)):
     return tag_controller.get_tag_by_slug(db, slug)
 
 
-@router.post("", response_model=TagOut, status_code=201)
+@router.post("", dependencies=_CMS, response_model=TagOut, status_code=201)
 def create_tag(
     data: TagCreate,
     db: Session = Depends(get_db),
@@ -32,7 +36,7 @@ def create_tag(
     return tag_controller.create_tag(db, data)
 
 
-@router.put("/{tag_id}", response_model=TagOut)
+@router.put("/{tag_id}", dependencies=_CMS, response_model=TagOut)
 def update_tag(
     tag_id: int,
     data: TagUpdate,
@@ -43,7 +47,7 @@ def update_tag(
     return tag_controller.update_tag(db, tag_id, data)
 
 
-@router.delete("/{tag_id}", response_model=TagDeleteOut)
+@router.delete("/{tag_id}", dependencies=_CMS, response_model=TagDeleteOut)
 def delete_tag(
     tag_id: int,
     force: bool = Query(False, description="Delete even if posts use it (detaches it from them)"),

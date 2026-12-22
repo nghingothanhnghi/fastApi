@@ -22,7 +22,11 @@ from app.core.logging_config import get_logger
 
 logger = get_logger(__name__)
 
+from fastapi import Depends
+from app.user.utils.module_access import require_module
+
 router = APIRouter(
+    dependencies=[Depends(require_module("hydro"))],
     prefix="/growth-plans",
     tags=["Growth Plans"],
 )

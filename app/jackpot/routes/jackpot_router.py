@@ -14,9 +14,16 @@ from app.jackpot.schemas.analytics import (
     NextSuggestionResponse,
 )
 
-router = APIRouter(prefix="/jackpot", tags=["Jackpot 6/55"])
+from fastapi import Depends
+from app.user.utils.module_access import require_module
 
-@router.post("/draw", response_model=DrawSchema)
+from app.user.enums.role_enum import RoleEnum
+from app.user.utils.role_requirements import require_roles
+_SUPER_ADMIN = [Depends(require_roles(RoleEnum.SUPER_ADMIN))]   # the draw is platform-wide
+
+router = APIRouter(dependencies=[Depends(require_module("jackpot"))], prefix="/jackpot", tags=["Jackpot 6/55"])
+
+@router.post("/draw", dependencies=_SUPER_ADMIN, response_model=DrawSchema)
 def create_draw(draw_in: DrawCreateSchema, db: Session = Depends(get_db)):
     try:
         return jackpot_controller.create_draw(

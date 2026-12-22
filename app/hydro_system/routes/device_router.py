@@ -13,6 +13,7 @@ from app.hydro_system.schemas.device import (
     HydroDeviceCreate, HydroDeviceUpdate, HydroDeviceOut
 )
 from app.hydro_system.controllers import device_controller
+from app.user.utils.tenant import resolve_client_id
 
 
 
@@ -34,14 +35,13 @@ def get_devices(
     Defaults to current user's client_id if none provided.
     SuperAdmin can view all devices.
     """
-    if RoleEnum.SUPER_ADMIN in current_user.roles:
+    if current_user.is_super_admin():
         return device_controller.get_all_devices(db, skip=skip, limit=limit)
 
     if user_id is not None:
-        return device_controller.get_devices_by_user(db, user_id)
+        return [d for d in device_controller.get_devices_by_user(db, user_id) if d.client_id == current_user.client_id]
 
-    if client_id is not None:
-        return device_controller.get_devices_by_client(db, client_id, skip=skip, limit=limit)
+    resolve_client_id(current_user, client_id)   # 404 for another tenant
 
     return device_controller.get_devices_by_client(db, current_user.client_id, skip=skip, limit=limit)
 
@@ -50,9 +50,12 @@ def get_devices(
 def get_device(
     device_id: int = Path(..., gt=0),
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     """Get a device by ID"""
-    return device_controller.get_device(db, device_id)
+    device = device_controller.get_device(db, device_id)
+    device_controller._ensure_device_access(device, current_user)
+    return device
 
 
 @device_router.post("", response_model=HydroDeviceOut, status_code=201)

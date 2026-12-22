@@ -65,10 +65,12 @@ class InteractionController:
                 "device": serial
             }
     
-    def tap_all_devices(self, x: int = None, y: int = None) -> Dict[str, Any]:
+    def tap_all_devices(self, x: int = None, y: int = None, serials: Optional[set] = None) -> Dict[str, Any]:
         """Tap on all connected devices"""
         try:
             devices = self.device_manager.adb_client.get_devices()
+            if serials is not None:      # a tenant only ever drives its own phones
+                devices = [d for d in devices if d.serial in serials]
             
             if not devices:
                 return {
@@ -194,10 +196,13 @@ class InteractionController:
             }
     
     def swipe_all_devices(self, start_x: int = None, start_y: int = None,
-                         end_x: int = None, end_y: int = None, duration: int = None) -> Dict[str, Any]:
+                         end_x: int = None, end_y: int = None, duration: int = None,
+                         serials: Optional[set] = None) -> Dict[str, Any]:
         """Swipe on all connected devices"""
         try:
             devices = self.device_manager.adb_client.get_devices()
+            if serials is not None:      # a tenant only ever drives its own phones
+                devices = [d for d in devices if d.serial in serials]
             
             if not devices:
                 return {

@@ -13,6 +13,10 @@ from app.cms.schemas.menu import (
 from app.cms.schemas.common import DeleteOut
 from app.cms.controllers.menu_controller import menu_controller
 
+from fastapi import Depends
+from app.user.utils.module_access import require_module
+_CMS = [Depends(require_module("cms"))]
+
 router = APIRouter(prefix="/cms/menus", tags=["CMS - Menus"])
 
 
@@ -21,7 +25,7 @@ def list_menus(db: Session = Depends(get_db)):
     return menu_controller.get_all_menus(db)
 
 
-@router.post("", response_model=MenuSummary, status_code=201)
+@router.post("", dependencies=_CMS, response_model=MenuSummary, status_code=201)
 def create_menu(
     data: MenuCreate,
     db: Session = Depends(get_db),
@@ -49,7 +53,7 @@ def get_menu(
     return menu_controller.get_menu_with_tree(db, menu_id, active_only)
 
 
-@router.put("/{menu_id}", response_model=MenuSummary)
+@router.put("/{menu_id}", dependencies=_CMS, response_model=MenuSummary)
 def update_menu(
     menu_id: int,
     data: MenuUpdate,
@@ -59,7 +63,7 @@ def update_menu(
     return menu_controller.update_menu(db, menu_id, data)
 
 
-@router.delete("/{menu_id}", response_model=DeleteOut)
+@router.delete("/{menu_id}", dependencies=_CMS, response_model=DeleteOut)
 def delete_menu(
     menu_id: int,
     db: Session = Depends(get_db),
@@ -68,7 +72,7 @@ def delete_menu(
     return menu_controller.delete_menu(db, menu_id)
 
 
-@router.post("/{menu_id}/items", response_model=MenuItemOut, status_code=201)
+@router.post("/{menu_id}/items", dependencies=_CMS, response_model=MenuItemOut, status_code=201)
 def create_menu_item(
     menu_id: int,
     data: MenuItemCreate,
@@ -78,7 +82,7 @@ def create_menu_item(
     return menu_controller.create_item(db, menu_id, data)
 
 
-@router.put("/items/{item_id}", response_model=MenuItemOut)
+@router.put("/items/{item_id}", dependencies=_CMS, response_model=MenuItemOut)
 def update_menu_item(
     item_id: int,
     data: MenuItemUpdate,
@@ -88,7 +92,7 @@ def update_menu_item(
     return menu_controller.update_item(db, item_id, data)
 
 
-@router.delete("/items/{item_id}", response_model=DeleteOut)
+@router.delete("/items/{item_id}", dependencies=_CMS, response_model=DeleteOut)
 def delete_menu_item(
     item_id: int,
     db: Session = Depends(get_db),
@@ -97,7 +101,7 @@ def delete_menu_item(
     return menu_controller.delete_item(db, item_id)
 
 
-@router.post("/{menu_id}/items/reorder", response_model=List[MenuItemOut])
+@router.post("/{menu_id}/items/reorder", dependencies=_CMS, response_model=List[MenuItemOut])
 def reorder_menu_items(
     menu_id: int,
     data: MenuReorderRequest,

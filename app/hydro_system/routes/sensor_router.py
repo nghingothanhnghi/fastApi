@@ -10,7 +10,10 @@ from app.core.logging_config import get_logger
 
 logger = get_logger(__name__)
 
-router = APIRouter(prefix="/sensor", tags=["Sensor Data"])
+from fastapi import Depends
+from app.user.utils.module_access import require_module
+
+router = APIRouter(dependencies=[Depends(require_module("hydro"))], prefix="/sensor", tags=["Sensor Data"])
 
 @router.get("/data", response_model=list[SensorDataSchema])
 def get_latest_sensor_data(db: Session = Depends(get_db)):

@@ -28,7 +28,7 @@ TENANT_ASSIGNABLE_ROLES = frozenset({
 
 # Business modules a platform admin can switch on/off per tenant. The key is what a router passes to
 # require_module("..."). Add a key here when you add a new business module.
-KNOWN_MODULES = ("billiard", "payments", "product", "hydro", "cms", "ai_vision", "jackpot", "android", "camera")
+KNOWN_MODULES = ("billiard", "payments", "product", "hydro", "cms", "ai_vision", "jackpot", "android", "camera", "data_pipeline")
 
 
 def default_modules() -> List[str]:

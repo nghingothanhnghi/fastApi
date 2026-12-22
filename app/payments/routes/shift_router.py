@@ -12,7 +12,10 @@ from app.payments.schemas.shift import (
 )
 from app.payments.services.shift_service import shift_service
 
-router = APIRouter(prefix="/payments/shifts", tags=["Payments - Shifts"])
+from fastapi import Depends
+from app.user.utils.module_access import require_module
+
+router = APIRouter(dependencies=[Depends(require_module("payments"))], prefix="/payments/shifts", tags=["Payments - Shifts"])
 
 
 @router.post("/open", response_model=ShiftSummary, status_code=201)

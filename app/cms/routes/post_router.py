@@ -13,6 +13,10 @@ from app.cms.schemas.post import PostCreate, PostUpdate, PostOut, PaginatedPosts
 from app.cms.controllers.post_controller import post_controller
 from app.cms.services.post_service import post_service
 
+from fastapi import Depends
+from app.user.utils.module_access import require_module
+_CMS = [Depends(require_module("cms"))]
+
 router = APIRouter(prefix="/cms/posts", tags=["CMS - Posts"])
 
 
@@ -39,7 +43,7 @@ def _ensure_owner_or_editor(post, current_user: User) -> None:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized to modify this post")
 
 
-@router.post("", response_model=PostOut, status_code=201)
+@router.post("", dependencies=_CMS, response_model=PostOut, status_code=201)
 def create_post(
     data: PostCreate,
     db: Session = Depends(get_db),
@@ -118,7 +122,7 @@ def get_post(
     return post
 
 
-@router.put("/{post_id}", response_model=PostOut)
+@router.put("/{post_id}", dependencies=_CMS, response_model=PostOut)
 def update_post(
     post_id: int,
     data: PostUpdate,
@@ -130,7 +134,7 @@ def update_post(
     return post_controller.update_post(db, post_id, data)
 
 
-@router.delete("/{post_id}", response_model=PostDeleteOut)
+@router.delete("/{post_id}", dependencies=_CMS, response_model=PostDeleteOut)
 def delete_post(
     post_id: int,
     force: bool = Query(False, description="Also delete menu items that link to this post (editors only)"),
@@ -145,7 +149,7 @@ def delete_post(
     return post_controller.delete_post(db, post_id, force)
 
 
-@router.post("/{post_id}/publish", response_model=PostOut)
+@router.post("/{post_id}/publish", dependencies=_CMS, response_model=PostOut)
 def publish_post(
     post_id: int,
     db: Session = Depends(get_db),
@@ -156,7 +160,7 @@ def publish_post(
     return post_controller.publish_post(db, post_id)
 
 
-@router.post("/{post_id}/archive", response_model=PostOut)
+@router.post("/{post_id}/archive", dependencies=_CMS, response_model=PostOut)
 def archive_post(
     post_id: int,
     db: Session = Depends(get_db),
@@ -166,7 +170,7 @@ def archive_post(
     _ensure_owner_or_editor(post, current_user)
     return post_controller.archive_post(db, post_id)
 
-@router.post("/{post_id}/schedule", response_model=PostOut)
+@router.post("/{post_id}/schedule", dependencies=_CMS, response_model=PostOut)
 def schedule_post(
     post_id: int,
     data: PostScheduleRequest,

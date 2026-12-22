@@ -14,7 +14,10 @@ from app.ai_vision.schemas.health_schema import PlantHealthOut
 from app.ai_vision.schemas.growth_schema import PlantGrowthOut
 from app.ai_vision.schemas.anomaly_schema import PlantAnomalyOut
 
-router = APIRouter(prefix="/api/v1/plants", tags=["AI Vision - Health & Growth"])
+from fastapi import Depends
+from app.user.utils.module_access import require_module
+
+router = APIRouter(dependencies=[Depends(require_module("ai_vision"))], prefix="/api/v1/plants", tags=["AI Vision - Health & Growth"])
 
 def _get_authorized_plant(db: Session, plant_id: int, current_user: User):
     plant = plant_service.get_plant(db, plant_id)

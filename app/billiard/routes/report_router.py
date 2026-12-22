@@ -12,7 +12,10 @@ from app.user.utils.role_requirements import require_roles
 from app.billiard.schemas.report import TableUsageReport
 from app.billiard.services.report_service import report_service
 
-router = APIRouter(prefix="/reports", tags=["Billiard Reports"])
+from fastapi import Depends
+from app.user.utils.module_access import require_module
+
+router = APIRouter(dependencies=[Depends(require_module("billiard"))], prefix="/reports", tags=["Billiard Reports"])
 
 
 @router.get("/tables/usage", response_model=TableUsageReport)

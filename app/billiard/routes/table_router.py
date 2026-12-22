@@ -11,7 +11,10 @@ from app.billiard.schemas.session import StartSessionRequest, StartSessionRespon
 from app.billiard.schemas.table import ActiveTableResponse, TableCreate, TableResponse, TableUpdate
 from app.billiard.services.table_service import table_service
 
-router = APIRouter(prefix="/tables", tags=["Billiard Tables"])
+from fastapi import Depends
+from app.user.utils.module_access import require_module
+
+router = APIRouter(dependencies=[Depends(require_module("billiard"))], prefix="/tables", tags=["Billiard Tables"])
 
 
 @router.post("", response_model=TableResponse, status_code=201)

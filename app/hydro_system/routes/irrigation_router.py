@@ -24,7 +24,10 @@ from app.hydro_system.services.irrigation_session_service import irrigation_sess
 from app.hydro_system.services.baseline_service import baseline_service
 from app.hydro_system.services.water_efficiency_service import water_efficiency_service
 
-router = APIRouter(prefix="/irrigation", tags=["Hydro - Irrigation"])
+from fastapi import Depends
+from app.user.utils.module_access import require_module
+
+router = APIRouter(dependencies=[Depends(require_module("hydro"))], prefix="/irrigation", tags=["Hydro - Irrigation"])
 
 
 # ── Sessions ─────────────────────────────────────────────────────────────

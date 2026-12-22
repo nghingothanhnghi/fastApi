@@ -15,7 +15,10 @@ from app.user.models.user import User
 from app.user.utils.role_requirements import require_roles
 from app.user.utils.token import get_current_user
 
-router = APIRouter(prefix="/payments/orders", tags=["Payments - Orders"])
+from fastapi import Depends
+from app.user.utils.module_access import require_module
+
+router = APIRouter(dependencies=[Depends(require_module("payments"))], prefix="/payments/orders", tags=["Payments - Orders"])
 
 
 def _view(db: Session, source_type: str, source_id: str, user: User) -> dict:

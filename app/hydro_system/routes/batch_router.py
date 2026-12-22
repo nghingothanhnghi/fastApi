@@ -21,7 +21,10 @@ from app.hydro_system.services.growth_recipe_service import growth_recipe_servic
 from app.hydro_system.services.recipe_engine_service import recipe_engine_service
 from app.hydro_system.helpers.schedule_helper import get_local_today
 
-router = APIRouter(prefix="/batches", tags=["Plant Batches"])
+from fastapi import Depends
+from app.user.utils.module_access import require_module
+
+router = APIRouter(dependencies=[Depends(require_module("hydro"))], prefix="/batches", tags=["Plant Batches"])
 
 # Plant Metadata Routes
 @router.post("/plants", response_model=PlantOut, tags=["Plants"])

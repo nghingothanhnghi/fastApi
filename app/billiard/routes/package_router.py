@@ -10,7 +10,10 @@ from app.user.utils.token import get_current_user
 from app.billiard.schemas.package import PackageCreate, PackageOut, PackageUpdate
 from app.billiard.services.package_service import package_service
 
-router = APIRouter(prefix="/billiard/packages", tags=["Billiard Packages"])
+from fastapi import Depends
+from app.user.utils.module_access import require_module
+
+router = APIRouter(dependencies=[Depends(require_module("billiard"))], prefix="/billiard/packages", tags=["Billiard Packages"])
 
 _manager = require_roles(RoleEnum.ADMIN, RoleEnum.MANAGER)
 

@@ -8,7 +8,10 @@ from app.user.utils.token import get_current_user
 from app.billiard.schemas.game import GameResponse, NewGameResponse, ScoreChangeRequest
 from app.billiard.services.game_service import game_service
 
-router = APIRouter(tags=["Billiard Games"])
+from fastapi import Depends
+from app.user.utils.module_access import require_module
+
+router = APIRouter(dependencies=[Depends(require_module("billiard"))], tags=["Billiard Games"])
 
 
 @router.get("/sessions/{session_id}/games", response_model=list[GameResponse])

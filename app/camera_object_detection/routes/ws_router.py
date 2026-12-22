@@ -262,6 +262,16 @@ from app.camera_object_detection.services.hardware_detection_service import hard
 
 logger = logging.getLogger(__name__)
 
+from fastapi import Depends
+from app.user.utils.module_access import require_module
+from app.user.enums.role_enum import RoleEnum
+from app.user.utils.role_requirements import require_roles
+_CAMERA = [Depends(require_module("camera"))]
+_SUPER_ADMIN = [Depends(require_roles(RoleEnum.SUPER_ADMIN))]   # shared models and server-wide actions
+
+from starlette.concurrency import run_in_threadpool
+from app.user.utils.ws_auth import check_ws_access
+
 router = APIRouter(prefix="/ws", tags=["Hardware Detection WebSocket"])
 
 
@@ -297,7 +307,7 @@ def _get_hardware_detection_stats_safely():
 async def hardware_detection_websocket(
     websocket: WebSocket,
     locations: Optional[str] = Query(None, description="Comma-separated list of locations to subscribe to"),
-    user_id: Optional[int] = Query(None, description="User ID for user-specific updates"),
+    token: Optional[str] = Query(None, description="JWT of the signed-in user"),
 ):
     """
     WebSocket endpoint for real-time hardware detection updates
@@ -340,6 +350,12 @@ async def hardware_detection_websocket(
         await websocket.accept()
     except Exception as e:
         logger.error(f"Failed to accept WebSocket connection: {e}")
+        return
+
+    # The user comes from the token, never from a query parameter
+    user_id, reason = await run_in_threadpool(check_ws_access, token, "camera")
+    if reason:
+        await websocket.close(code=1008, reason=reason)
         return
 
     # Generate unique connection ID
@@ -499,13 +515,13 @@ async def hardware_detection_websocket(
         await detection_ws_manager.disconnect(connection_id)
 
 
-@router.get("/connections/stats")
+@router.get("/connections/stats", dependencies=_SUPER_ADMIN)
 async def get_websocket_stats():
     """Get statistics about current WebSocket connections"""
     return detection_ws_manager.get_connection_stats()
 
 
-@router.post("/test-broadcast")
+@router.post("/test-broadcast", dependencies=_SUPER_ADMIN)
 async def test_broadcast(
     location: str,
     message: str = "Test message",
@@ -532,7 +548,7 @@ async def test_broadcast(
     return {"message": f"Test broadcast sent to location: {location}"}
 
 
-@router.post("/ping-all")
+@router.post("/ping-all", dependencies=_SUPER_ADMIN)
 async def ping_all_connections():
     """Send ping to all WebSocket connections"""
     await detection_ws_manager.ping_connections()

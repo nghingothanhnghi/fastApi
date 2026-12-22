@@ -11,7 +11,10 @@ from app.ai_vision.services.recommendation_service import recommendation_service
 from app.ai_vision.helpers.access_helper import ensure_plant_access
 from app.ai_vision.schemas.recommendation_schema import AIRecommendationOut, RecommendationStatusUpdate
 
-router = APIRouter(prefix="/api/v1/plants", tags=["AI Vision - Recommendations"])
+from fastapi import Depends
+from app.user.utils.module_access import require_module
+
+router = APIRouter(dependencies=[Depends(require_module("ai_vision"))], prefix="/api/v1/plants", tags=["AI Vision - Recommendations"])
 
 
 @router.get("/{plant_id}/recommendations", response_model=List[AIRecommendationOut])

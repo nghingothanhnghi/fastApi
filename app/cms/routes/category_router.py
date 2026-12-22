@@ -9,6 +9,10 @@ from app.user.enums.role_enum import RoleEnum
 from app.cms.schemas.category import CategoryCreate, CategoryUpdate, CategoryOut, CategoryDeleteOut
 from app.cms.controllers.category_controller import category_controller
 
+from fastapi import Depends
+from app.user.utils.module_access import require_module
+_CMS = [Depends(require_module("cms"))]
+
 router = APIRouter(prefix="/cms/categories", tags=["CMS - Categories"])
 
 
@@ -32,7 +36,7 @@ def get_category(category_id: int, db: Session = Depends(get_db)):
     return category_controller.get_category(db, category_id)
 
 
-@router.post("", response_model=CategoryOut, status_code=201)
+@router.post("", dependencies=_CMS, response_model=CategoryOut, status_code=201)
 def create_category(
     data: CategoryCreate,
     db: Session = Depends(get_db),
@@ -41,7 +45,7 @@ def create_category(
     return category_controller.create_category(db, data)
 
 
-@router.put("/{category_id}", response_model=CategoryOut)
+@router.put("/{category_id}", dependencies=_CMS, response_model=CategoryOut)
 def update_category(
     category_id: int,
     data: CategoryUpdate,
@@ -51,7 +55,7 @@ def update_category(
     return category_controller.update_category(db, category_id, data)
 
 
-@router.delete("/{category_id}", response_model=CategoryDeleteOut)
+@router.delete("/{category_id}", dependencies=_CMS, response_model=CategoryDeleteOut)
 def delete_category(
     category_id: int,
     reassign_to: Optional[int] = Query(None, description="Move child categories and posts here instead of to the parent"),

@@ -15,7 +15,10 @@ from app.payments.schemas.bank_account import (
 )
 from app.payments.services.bank_account_service import bank_account_service as svc
 
-router = APIRouter(prefix="/payments/bank-accounts", tags=["Payments: bank accounts"])
+from fastapi import Depends
+from app.user.utils.module_access import require_module
+
+router = APIRouter(dependencies=[Depends(require_module("payments"))], prefix="/payments/bank-accounts", tags=["Payments: bank accounts"])
 
 MAX_QR_BYTES = 5 * 1024 * 1024
 

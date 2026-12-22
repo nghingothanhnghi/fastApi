@@ -7,7 +7,10 @@ from app.database import get_db
 from app.hydro_system.schemas.flow_reading import FlowReadingCreate, FlowReadingOut
 from app.hydro_system.services.flow_reading_service import flow_reading_service
 
-router = APIRouter(prefix="/hydro/flow-readings", tags=["Hydro - Flow Sensor"])
+from fastapi import Depends
+from app.user.utils.module_access import require_module
+
+router = APIRouter(dependencies=[Depends(require_module("hydro"))], prefix="/hydro/flow-readings", tags=["Hydro - Flow Sensor"])
 
 
 @router.post("", response_model=FlowReadingOut)

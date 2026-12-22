@@ -8,14 +8,24 @@ from app.user.utils.role_requirements import require_roles
 from app.database import get_db
 import logging
 
-router = APIRouter()
+from fastapi import Depends
+from app.android_system.services.device_ownership import owned_serials
+from app.android_system.utils.access import require_android_user, require_own_device
+from app.user.models.user import User
+from app.user.enums.role_enum import RoleEnum
+from app.user.utils.role_requirements import require_roles
+_OWN_DEVICE = [Depends(require_own_device)]
+_SUPER_ADMIN = [Depends(require_roles(RoleEnum.SUPER_ADMIN))]
+
+router = APIRouter(dependencies=[Depends(require_android_user)])
 logger = logging.getLogger(__name__)
 
 @router.get("")
-def list_devices():
+def list_devices(db: Session = Depends(get_db), current_user: User = Depends(require_android_user)):
     try:
         # Get discovered devices
-        devices = device_manager.discover_devices()
+        serials = owned_serials(db, current_user)
+        devices = [d for d in device_manager.discover_devices() if serials is None or d.get("serial") in serials]
         device_serials = [device.get("serial") for device in devices if device.get("serial")]
         
         return {
@@ -28,7 +38,7 @@ def list_devices():
         logger.error(f"Error listing devices: {str(e)}")
         raise HTTPException(status_code=500, detail=str(e))
 
-@router.get("/status")
+@router.get("/status", dependencies=_SUPER_ADMIN)
 def get_adb_status():
     """Get detailed ADB status information"""
     try:
@@ -42,10 +52,11 @@ def get_adb_status():
         raise HTTPException(status_code=500, detail=str(e))
 
 @router.get("/details")
-def get_device_details():
+def get_device_details(db: Session = Depends(get_db), current_user: User = Depends(require_android_user)):
     """Get detailed information about all connected devices"""
     try:
-        devices = device_manager.discover_devices()
+        serials = owned_serials(db, current_user)
+        devices = [d for d in device_manager.discover_devices() if serials is None or d.get("serial") in serials]
         
         return {
             "status": "ok",
@@ -57,7 +68,7 @@ def get_device_details():
         logger.error(f"Error getting device details: {str(e)}")
         raise HTTPException(status_code=500, detail=str(e))
 
-@router.post("/restart-adb")
+@router.post("/restart-adb", dependencies=_SUPER_ADMIN)
 def restart_adb():
     """Restart ADB server"""
     try:
@@ -69,7 +80,7 @@ def restart_adb():
     except Exception as e:
         logger.error(f"Error restarting ADB: {str(e)}")
         raise HTTPException(status_code=500, detail=str(e))
-@router.get("/{device_serial}")
+@router.get("/{device_serial}", dependencies=_OWN_DEVICE)
 def get_device_detail(device_serial: str):
     """Get detailed information about a specific device"""
     try:
@@ -88,7 +99,7 @@ def get_device_detail(device_serial: str):
         logger.error(f"Error getting device detail: {str(e)}")
         raise HTTPException(status_code=500, detail=str(e))
 
-@router.post("/register")
+@router.post("/register", dependencies=_SUPER_ADMIN)
 def register_device(serial: str, name: str = None, db: Session = Depends(get_db)):
     """Register a device in the database"""
     try:
@@ -99,10 +110,11 @@ def register_device(serial: str, name: str = None, db: Session = Depends(get_db)
         raise HTTPException(status_code=500, detail=str(e))
 
 @router.get("/registered/list")
-def get_registered_devices(db: Session = Depends(get_db)):
+def get_registered_devices(db: Session = Depends(get_db), current_user: User = Depends(require_android_user)):
     """Get all registered devices from database"""
     try:
-        devices = device_manager.get_registered_devices(db)
+        serials = owned_serials(db, current_user)
+        devices = [d for d in device_manager.get_registered_devices(db) if serials is None or d.serial in serials]
         return {
             "status": "ok",
             "count": len(devices),
@@ -112,7 +124,7 @@ def get_registered_devices(db: Session = Depends(get_db)):
         logger.error(f"Error getting registered devices: {str(e)}")
         raise HTTPException(status_code=500, detail=str(e))
 
-@router.post("/sync")
+@router.post("/sync", dependencies=_SUPER_ADMIN)
 def sync_devices(db: Session = Depends(get_db)):
     """Sync discovered devices with database"""
     try:
@@ -122,7 +134,7 @@ def sync_devices(db: Session = Depends(get_db)):
         logger.error(f"Error syncing devices: {str(e)}")
         raise HTTPException(status_code=500, detail=str(e))
 
-@router.get("/{device_serial}/health")
+@router.get("/{device_serial}/health", dependencies=_OWN_DEVICE)
 def check_device_health(device_serial: str):
     """Check device health and connectivity"""
     try:

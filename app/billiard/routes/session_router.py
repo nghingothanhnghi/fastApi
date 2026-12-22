@@ -26,7 +26,10 @@ from app.payments.schemas.order import (
 )
 from app.billiard.utils.session import session_list_item
 
-router = APIRouter(prefix="/sessions", tags=["Billiard Sessions"])
+from fastapi import Depends
+from app.user.utils.module_access import require_module
+
+router = APIRouter(dependencies=[Depends(require_module("billiard"))], prefix="/sessions", tags=["Billiard Sessions"])
 
 
 @router.get("", response_model=PaginatedSessions)

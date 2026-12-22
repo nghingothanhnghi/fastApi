@@ -11,7 +11,10 @@ from app.ai_vision.helpers.access_helper import (
 )
 from app.ai_vision.schemas.plant_schema import PlantCreate, PlantUpdate, PlantOut, CameraCreate, CameraOut
 
-router = APIRouter(prefix="/api/v1/plants", tags=["AI Vision - Plants"])
+from fastapi import Depends
+from app.user.utils.module_access import require_module
+
+router = APIRouter(dependencies=[Depends(require_module("ai_vision"))], prefix="/api/v1/plants", tags=["AI Vision - Plants"])
 
 
 @router.post("", response_model=PlantOut)
@@ -94,7 +97,7 @@ def update_plant(
 
 
 # Camera routes
-camera_router = APIRouter(prefix="/api/v1/cameras", tags=["AI Vision - Cameras"])
+camera_router = APIRouter(dependencies=[Depends(require_module("ai_vision"))], prefix="/api/v1/cameras", tags=["AI Vision - Cameras"])
 
 
 @camera_router.post("", response_model=CameraOut)

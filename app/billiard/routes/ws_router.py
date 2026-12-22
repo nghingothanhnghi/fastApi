@@ -16,6 +16,9 @@ from app.user import user as crud_user
 from app.user.utils.token import ALGORITHM, SECRET_KEY
 
 logger = logging.getLogger(__name__)
+from fastapi import HTTPException
+from app.user.utils.module_access import require_module
+
 router = APIRouter(tags=["Billiard Realtime"])
 
 
@@ -34,6 +37,10 @@ def _resolve_room(token: Optional[str], requested_club: Optional[str]) -> tuple[
         user = crud_user.get_user_by_username(db, username)
         if not user or not user.is_active:
             return None, "Invalid token"
+        try:
+            require_module("billiard")(current_user=user, db=db)
+        except HTTPException as e:
+            return None, str(e.detail)
         if user.is_super_admin():                     # a super admin picks the club (or uses its own)
             club = requested_club or user.client_id
             return (club, None) if club else (None, "client_id is required for a super admin")

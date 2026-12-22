@@ -13,7 +13,10 @@ from app.ai_vision.schemas.image_schema import InferenceJobOut
 from app.ai_vision.models.inference_job import AIInferenceJob
 from app.ai_vision.models.image import PlantImage
 
-router = APIRouter(prefix="/api/v1", tags=["AI Vision - Inference"])
+from fastapi import Depends
+from app.user.utils.module_access import require_module
+
+router = APIRouter(dependencies=[Depends(require_module("ai_vision"))], prefix="/api/v1", tags=["AI Vision - Inference"])
 
 def _ensure_image_access(db: Session, image_id: int, current_user: User):
     image = image_service.get_image(db, image_id)

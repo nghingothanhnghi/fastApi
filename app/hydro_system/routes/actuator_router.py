@@ -14,7 +14,10 @@ from app.hydro_system.schemas.actuator import (
 from app.hydro_system.services.actuator_service import hydro_actuator_service
 from app.hydro_system.services.recipe_engine_service import recipe_engine_service
 
-router = APIRouter(prefix="/actuators", tags=["Hydro - Actuators"])
+from fastapi import Depends
+from app.user.utils.module_access import require_module
+
+router = APIRouter(dependencies=[Depends(require_module("hydro"))], prefix="/actuators", tags=["Hydro - Actuators"])
 
 def _reapply_schedules(db: Session, device_ids) -> None:
     """Regenerate plant_auto schedules for each distinct device, then commit once."""

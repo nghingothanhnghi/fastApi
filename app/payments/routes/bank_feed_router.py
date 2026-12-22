@@ -19,6 +19,10 @@ from app.user.models.user import User
 from app.user.utils.token import get_current_user
 
 logger = logging.getLogger(__name__)
+from fastapi import Depends
+from app.user.utils.module_access import require_module
+_PAYMENTS = [Depends(require_module("payments"))]
+
 router = APIRouter(prefix="/payments/bank-feed", tags=["Payments - Bank Feed"])
 
 
@@ -55,7 +59,7 @@ def sepay_webhook(request: Request, body: bytes = Depends(_raw_body), db: Sessio
     return {"success": True}
 
 
-@router.get("/transactions", response_model=list[BankTransactionResponse])
+@router.get("/transactions", dependencies=_PAYMENTS, response_model=list[BankTransactionResponse])
 def list_transactions(
     status: Optional[str] = Query(None, description="matched | unmatched | needs_review | ignored"),
     limit: int = Query(50, ge=1, le=200), offset: int = Query(0, ge=0),
@@ -65,7 +69,7 @@ def list_transactions(
     return bank_feed_service.list_transactions(db, current_user, status, limit, offset)
 
 
-@router.get("/pending-lines", response_model=list[PendingTransferLineResponse])
+@router.get("/pending-lines", dependencies=_PAYMENTS, response_model=list[PendingTransferLineResponse])
 def list_pending_lines(
     amount: Optional[Decimal] = Query(None, gt=0, description="Only lines of exactly this amount"),
     limit: int = Query(50, ge=1, le=200), offset: int = Query(0, ge=0),
@@ -76,7 +80,7 @@ def list_pending_lines(
     return bank_feed_service.list_pending_lines(db, current_user, amount, limit, offset)
 
 
-@router.post("/transactions/{tx_id}/assign", response_model=BankTransactionResponse)
+@router.post("/transactions/{tx_id}/assign", dependencies=_PAYMENTS, response_model=BankTransactionResponse)
 def assign_transaction(
     tx_id: int, request: AssignBankTransactionRequest,
     db: Session = Depends(get_db), current_user: User = Depends(get_current_user),
@@ -85,7 +89,7 @@ def assign_transaction(
     return bank_feed_service.assign(db, tx_id, request.line_id, current_user)
 
 
-@router.post("/transactions/{tx_id}/ignore", response_model=BankTransactionResponse)
+@router.post("/transactions/{tx_id}/ignore", dependencies=_PAYMENTS, response_model=BankTransactionResponse)
 def ignore_transaction(
     tx_id: int, request: IgnoreBankTransactionRequest | None = None,
     db: Session = Depends(get_db), current_user: User = Depends(get_current_user),

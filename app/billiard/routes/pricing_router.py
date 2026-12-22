@@ -20,7 +20,10 @@ from app.billiard.services.package_service import package_service
 from app.billiard.services.pricing_rule_service import pricing_rule_service
 from app.billiard.services.table_service import scope_tables
 
-router = APIRouter(prefix="/billiard/pricing-rules", tags=["Billiard Pricing"])
+from fastapi import Depends
+from app.user.utils.module_access import require_module
+
+router = APIRouter(dependencies=[Depends(require_module("billiard"))], prefix="/billiard/pricing-rules", tags=["Billiard Pricing"])
 
 _manager = require_roles(RoleEnum.ADMIN, RoleEnum.MANAGER)
 

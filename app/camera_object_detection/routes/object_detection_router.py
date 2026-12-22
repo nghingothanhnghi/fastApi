@@ -720,10 +720,20 @@ from ultralytics import YOLO
 from tempfile import TemporaryDirectory
 
 # Initialize router
+from fastapi import Depends
+from app.user.utils.module_access import require_module
+from app.user.enums.role_enum import RoleEnum
+from app.user.utils.role_requirements import require_roles
+_CAMERA = [Depends(require_module("camera"))]
+_SUPER_ADMIN = [Depends(require_roles(RoleEnum.SUPER_ADMIN))]   # shared models and server-wide actions
+
+from starlette.concurrency import run_in_threadpool
+from app.user.utils.ws_auth import check_ws_access
+
 router = APIRouter()
 logger = get_logger(__name__)
 
-@router.post("/detect")
+@router.post("/detect", dependencies=_CAMERA)
 async def detect_objects(
     file: UploadFile = File(...),
     model_name: str = "default",
@@ -766,7 +776,7 @@ async def detect_objects(
         logger.error(f"Error in /detect: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
-@router.post("/detect-base64")
+@router.post("/detect-base64", dependencies=_CAMERA)
 async def detect_objects_base64(
     data: Dict[str, Any],
     model_name: str = "default",
@@ -809,7 +819,7 @@ async def detect_objects_base64(
         raise HTTPException(status_code=500, detail=str(e))
 
 @router.websocket("/ws")
-async def websocket_endpoint(websocket: WebSocket):
+async def websocket_endpoint(websocket: WebSocket, token: Optional[str] = Query(None)):
     """WebSocket endpoint for real-time object detection with hardware detection
 
     NOTE: This handler intentionally does NOT take `db: Session = Depends(get_db)`.
@@ -823,6 +833,10 @@ async def websocket_endpoint(websocket: WebSocket):
     and closed right around the one per-frame DB lookup that needs it.
     """
     await websocket.accept()   # ✅ accept once at start
+    _, reason = await run_in_threadpool(check_ws_access, token, "camera")
+    if reason:
+        await websocket.close(code=1008, reason=reason)
+        return
     detector = ObjectDetector()
     logger.info("Object detection WebSocket connection established")
 
@@ -906,7 +920,7 @@ async def websocket_endpoint(websocket: WebSocket):
         logger.info("Object detection WebSocket endpoint cleanup completed")
 
 
-@router.post("/train")
+@router.post("/train", dependencies=_SUPER_ADMIN)
 async def train_model(
     model_name: str = Form(...),
     epochs: int = Form(10),
@@ -1030,7 +1044,7 @@ names: ['object']  # Modify class names accordingly
         logger.error(f"Training failed: {e}")
         raise HTTPException(status_code=500, detail=str(e))
         
-@router.get("/download-training-labels")
+@router.get("/download-training-labels", dependencies=_SUPER_ADMIN)
 async def download_training_labels(model_name: str = "default"):
     """
     Download the YOLO format training labels for a specific model.
@@ -1190,7 +1204,7 @@ These are sample labels generated because no actual training data was found for 
         }
     )
 
-@router.get("/models/list")
+@router.get("/models/list", dependencies=_CAMERA)
 async def list_available_models():
     """
     List all available custom object detection models (.pt files) in the models directory.
@@ -1211,7 +1225,7 @@ async def list_available_models():
         logger.error(f"Failed to list models: {e}")
         raise HTTPException(status_code=500, detail="Unable to list models")
     
-@router.delete("/models/{model_name}")
+@router.delete("/models/{model_name}", dependencies=_SUPER_ADMIN)
 async def delete_model(model_name: str):
     """
     Delete a specific model file by name (excluding '.pt').
@@ -1237,7 +1251,7 @@ async def delete_model(model_name: str):
 
 # ==================== HISTORICAL DETECTION ENDPOINTS ====================
 
-@router.get("/history", response_model=List[DetectionResultSchema])
+@router.get("/history", dependencies=_CAMERA, response_model=List[DetectionResultSchema])
 async def get_detection_history(
     model_name: Optional[str] = Query(None, description="Filter by model name"),
     class_name: Optional[str] = Query(None, description="Filter by detected class"),
@@ -1276,7 +1290,7 @@ async def get_detection_history(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.get("/history/{detection_id}", response_model=DetectionResultWithObjectsSchema)
+@router.get("/history/{detection_id}", dependencies=_CAMERA, response_model=DetectionResultWithObjectsSchema)
 async def get_detection_by_id(
     detection_id: int,
     db: Session = Depends(get_db)
@@ -1315,7 +1329,7 @@ async def get_detection_by_id(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.get("/stats", response_model=DetectionStatsSchema)
+@router.get("/stats", dependencies=_CAMERA, response_model=DetectionStatsSchema)
 async def get_detection_stats(db: Session = Depends(get_db)):
     """Get detection statistics and analytics"""
     try:
@@ -1326,7 +1340,7 @@ async def get_detection_stats(db: Session = Depends(get_db)):
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.delete("/history/{detection_id}")
+@router.delete("/history/{detection_id}", dependencies=_CAMERA)
 async def delete_detection_result(
     detection_id: int,
     db: Session = Depends(get_db)
@@ -1345,7 +1359,7 @@ async def delete_detection_result(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.post("/cleanup")
+@router.post("/cleanup", dependencies=_SUPER_ADMIN)
 async def cleanup_old_detections(
     days_to_keep: int = Query(30, description="Number of days to keep", ge=1, le=365),
     db: Session = Depends(get_db)
@@ -1363,7 +1377,7 @@ async def cleanup_old_detections(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.get("/models/usage")
+@router.get("/models/usage", dependencies=_CAMERA)
 async def get_model_usage_stats(db: Session = Depends(get_db)):
     """Get usage statistics for each model"""
     try:

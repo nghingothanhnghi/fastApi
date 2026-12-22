@@ -26,7 +26,7 @@ def _ensure_device_access(device: HydroDevice, current_user: User) -> None:
     should probably be added there too if devices are meant to be
     private per-tenant rather than just not-writable-by-others.
     """
-    if RoleEnum.SUPER_ADMIN in current_user.roles:
+    if current_user.is_super_admin():
         return
     if device.user_id == current_user.id:
         return

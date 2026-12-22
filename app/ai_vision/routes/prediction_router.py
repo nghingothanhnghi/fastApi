@@ -10,7 +10,10 @@ from app.ai_vision.services.plant_service import plant_service
 from app.ai_vision.helpers.access_helper import ensure_plant_access
 from app.ai_vision.schemas.growth_prediction_schema import PlantGrowthPredictionOut
 
-router = APIRouter(prefix="/api/v1/plants", tags=["AI Vision - Growth Prediction"])
+from fastapi import Depends
+from app.user.utils.module_access import require_module
+
+router = APIRouter(dependencies=[Depends(require_module("ai_vision"))], prefix="/api/v1/plants", tags=["AI Vision - Growth Prediction"])
 
 
 @router.get("/{plant_id}/growth-predictions", response_model=List[PlantGrowthPredictionOut])

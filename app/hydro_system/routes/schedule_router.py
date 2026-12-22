@@ -11,7 +11,10 @@ from app.hydro_system.schemas.schedule import (
 )
 from app.hydro_system.services.schedule_service import hydro_schedule_service
 
-router = APIRouter(prefix="/schedules", tags=["Hydro - Schedules"])
+from fastapi import Depends
+from app.user.utils.module_access import require_module
+
+router = APIRouter(dependencies=[Depends(require_module("hydro"))], prefix="/schedules", tags=["Hydro - Schedules"])
 
 @router.post("/", response_model=HydroScheduleOut)
 def create_schedule(schedule_in: HydroScheduleCreate, db: Session = Depends(get_db)):

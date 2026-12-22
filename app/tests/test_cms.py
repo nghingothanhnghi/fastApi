@@ -27,6 +27,11 @@ class FakeUser:
         self._roles = set(roles)
         self.is_active = True
 
+    client_id = "c"
+
+    def is_super_admin(self):
+        return "super_admin" in self._roles
+
     def has_role(self, role):
         return getattr(role, "value", role) in self._roles
 

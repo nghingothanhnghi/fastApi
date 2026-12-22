@@ -10,7 +10,10 @@ from app.ai_vision.services.plant_service import plant_service
 from app.ai_vision.helpers.access_helper import ensure_plant_access, ensure_links_access
 from app.ai_vision.schemas.image_schema import PlantImageOut
 
-router = APIRouter(prefix="/api/v1/vision/images", tags=["AI Vision - Images"])
+from fastapi import Depends
+from app.user.utils.module_access import require_module
+
+router = APIRouter(dependencies=[Depends(require_module("ai_vision"))], prefix="/api/v1/vision/images", tags=["AI Vision - Images"])
 
 
 @router.post("", response_model=PlantImageOut)

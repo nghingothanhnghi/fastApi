@@ -10,7 +10,10 @@ from app.user.utils.token import get_current_user
 from app.user.utils.role_requirements import require_roles
 from app.user.enums.role_enum import RoleEnum
 
-router = APIRouter(prefix="/payments", tags=["Payments"])
+from fastapi import Depends
+from app.user.utils.module_access import require_module
+
+router = APIRouter(dependencies=[Depends(require_module("payments"))], prefix="/payments", tags=["Payments"])
 
 @router.get("/", response_model=PaginatedPayments)
 def get_all_payments(

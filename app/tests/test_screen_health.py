@@ -10,7 +10,7 @@ from starlette.websockets import WebSocketDisconnect
 
 import app.init_db  # noqa: F401  (registers all models)
 from app.android_system.models.device import Device
-from app.android_system.routes import devices_router
+from app.android_system.routes import devices_router, tap_router
 from app.database import Base, get_db
 from app.health.routes import health_router
 from app.screen.routes import screen_router
@@ -19,6 +19,7 @@ from app.user.models.client import Client
 from app.user.models.role import Role
 from app.user.models.user import User
 from app.user.models.user_role import UserRole
+from app.user.utils import ws_auth
 from app.user.utils.tenant import dump_modules
 from app.user.utils.token import create_access_token
 from app.utils import scheduler
@@ -32,6 +33,7 @@ def db(monkeypatch):
     Base.metadata.create_all(engine)
     Session = sessionmaker(bind=engine, expire_on_commit=False)
     monkeypatch.setattr(access, "SessionLocal", Session)
+    monkeypatch.setattr(ws_auth, "SessionLocal", Session)
     session = Session()
     for cid, modules in (("a", ["android", "billiard"]), ("b", ["android"]), ("c", ["billiard"])):
         session.add(Client(id=cid, name=cid, is_active=True, modules=dump_modules(modules)))
@@ -52,6 +54,7 @@ def client(db):
     api.include_router(health_router)
     api.include_router(screen_router)
     api.include_router(devices_router.router, prefix="/devices")
+    api.include_router(tap_router.router, prefix="/tap")
     api.dependency_overrides[get_db] = lambda: db
     return TestClient(api)
 
@@ -118,3 +121,14 @@ def test_scheduler_jobs_follow_tenant_modules(client, monkeypatch):
     assert ids("a") == ["bill"]
     assert ids("b") == []
     assert ids("root") == ["bill", "cms", "platform"]
+
+
+def test_devices_and_tap_follow_ownership(client):
+    assert client.get("/devices").status_code == 401
+    assert client.get("/devices", headers=bearer("a")).json()["devices"] == [MINE]
+    assert client.get(f"/devices/{THEIRS}", headers=bearer("a")).status_code == 404
+    assert client.post(f"/tap/device/{THEIRS}", json={}, headers=bearer("a")).status_code == 404
+    assert client.post("/tap", json={}, headers=bearer("a")).json()["devices"] == [MINE]
+    assert client.post("/tap/swipe", json={}, headers=bearer("a")).json()["devices"] == [MINE]
+    assert client.post(f"/tap/shell/device/{MINE}", json={"command": "ls"}, headers=bearer("a")).status_code == 403
+    assert client.post("/devices/restart-adb", headers=bearer("a")).status_code == 403

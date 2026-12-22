@@ -13,7 +13,10 @@ from app.hydro_system.services.flow_reading_service import flow_reading_service
 from app.hydro_system.services.water_efficiency_service import water_efficiency_service
 from app.hydro_system.schemas.irrigation import FlowSensorStatisticsResponse
 
-router = APIRouter(prefix="/flow-sensors", tags=["Hydro - Flow Sensor Statistics"])
+from fastapi import Depends
+from app.user.utils.module_access import require_module
+
+router = APIRouter(dependencies=[Depends(require_module("hydro"))], prefix="/flow-sensors", tags=["Hydro - Flow Sensor Statistics"])
 
 
 @router.get("/{sensor_id}/statistics", response_model=FlowSensorStatisticsResponse)

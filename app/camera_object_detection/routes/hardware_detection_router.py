@@ -24,7 +24,10 @@ from app.camera_object_detection.utils.events import (
     broadcast_inventory_updated, broadcast_hydro_device_matched, broadcast_stats_updated
 )
 
-router = APIRouter(prefix="/hardware-detection", tags=["Hardware Detection"])
+from fastapi import Depends
+from app.user.utils.module_access import require_module
+
+router = APIRouter(dependencies=[Depends(require_module("camera"))], prefix="/hardware-detection", tags=["Hardware Detection"])
 
 
 # Hardware Detection Endpoints
