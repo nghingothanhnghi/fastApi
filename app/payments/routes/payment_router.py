@@ -13,7 +13,27 @@ from app.user.enums.role_enum import RoleEnum
 from fastapi import Depends
 from app.user.utils.module_access import require_module
 
+from app.payments.models.payment import PaymentTransaction
+from app.user.models.user import User
+from app.user.utils.tenant import ensure_same_tenant, resolve_client_id
+
 router = APIRouter(dependencies=[Depends(require_module("payments"))], prefix="/payments", tags=["Payments"])
+
+def _own_payload(db: Session, current_user, payload):
+    """A tenant admin records payments for their own tenant and its members only (404 otherwise)."""
+    payload.client_id = resolve_client_id(current_user, payload.client_id)
+    payer = db.get(User, payload.user_id)
+    if payer is None or (not current_user.is_super_admin() and payer.client_id != current_user.client_id):
+        raise HTTPException(status_code=404, detail="User not found")
+    return payload
+
+
+def _ensure_own_payment(db: Session, current_user, **where) -> None:
+    payment = db.query(PaymentTransaction).filter_by(**where).first()
+    if payment is None:
+        raise HTTPException(status_code=404, detail="Payment transaction not found")
+    ensure_same_tenant(current_user, payment.client_id)
+
 
 @router.get("/", response_model=PaginatedPayments)
 def get_all_payments(
@@ -73,7 +93,7 @@ def create_payment(
     db: Session = Depends(get_db),
     current_user=Depends(require_roles(RoleEnum.ADMIN, RoleEnum.SUPER_ADMIN)),
 ):
-    return payment_controller.create_payment(db=db, payload=payload)
+    return payment_controller.create_payment(db=db, payload=_own_payload(db, current_user, payload))
 
 
 @router.patch("/{payment_id}", response_model=PaymentOut)
@@ -83,6 +103,7 @@ def update_payment(
     db: Session = Depends(get_db),
     current_user=Depends(require_roles(RoleEnum.ADMIN, RoleEnum.SUPER_ADMIN)),
 ):
+    _ensure_own_payment(db, current_user, id=payment_id)
     payment = payment_controller.update_payment_status(db=db, payment_id=payment_id, payload=payload)
     if not payment:
         raise HTTPException(status_code=404, detail="Payment transaction not found")
@@ -162,7 +183,7 @@ def create_stripe_payment(
     current_user=Depends(require_roles(RoleEnum.ADMIN, RoleEnum.SUPER_ADMIN))
 ):
     """Creates a Stripe PaymentIntent and stores transaction in DB."""
-    return payment_controller.create_stripe_payment(db=db, payload=payload)
+    return payment_controller.create_stripe_payment(db=db, payload=_own_payload(db, current_user, payload))
 
 
 @stripe_router.post("/confirm/{reference_id}", response_model=PaymentOut)
@@ -172,6 +193,7 @@ def confirm_stripe_payment(
     current_user=Depends(require_roles(RoleEnum.ADMIN, RoleEnum.SUPER_ADMIN))
 ):
     """Confirms Stripe payment by retrieving PaymentIntent status."""
+    _ensure_own_payment(db, current_user, reference_id=reference_id)
     payment = payment_controller.confirm_stripe_payment(db=db, reference_id=reference_id)
     if not payment:
         raise HTTPException(status_code=404, detail="Stripe payment not found")
@@ -186,6 +208,7 @@ def refund_stripe_payment(
     current_user=Depends(require_roles(RoleEnum.ADMIN, RoleEnum.SUPER_ADMIN))
 ):
     """Refunds a Stripe payment and updates transaction status in DB."""
+    _ensure_own_payment(db, current_user, reference_id=reference_id)
     payment = payment_controller.refund_stripe_payment(db=db, reference_id=reference_id, amount=amount)
     if not payment:
         raise HTTPException(status_code=404, detail="Stripe payment not found")

@@ -91,5 +91,5 @@ def deactivate_device(db: Session, device_id: int, current_user: User):
 
 
 # High-level device control (delegates to service)
-def control_devices_by_location(db: Session, location: str, on: bool) -> dict:
-    return hydro_device_service.control_devices_by_location(db, location, on)
+def control_devices_by_location(db: Session, location: str, on: bool, current_user: User) -> dict:
+    return hydro_device_service.control_devices_by_location(db, location, on, current_user)

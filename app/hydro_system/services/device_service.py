@@ -184,8 +184,10 @@ class HydroDeviceService:
 
 
     # --- Actuator control moved into service ---
-    def control_devices_by_location(self, db: Session, location: str, on: bool) -> dict:
-        devices = self.get_devices_by_location(db, location)
+    def control_devices_by_location(self, db: Session, location: str, on: bool, user) -> dict:
+        # Only the caller's own / tenant devices: location names repeat across tenants
+        allowed = {d.id for d in self.get_visible_devices(db, user)}
+        devices = [d for d in self.get_devices_by_location(db, location) if d.id in allowed]
         if not devices:
             raise HTTPException(status_code=404, detail=f"No devices found at location: {location}")
         results = []

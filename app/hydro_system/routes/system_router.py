@@ -26,6 +26,11 @@ from app.hydro_system.services.device_service import hydro_device_service
 from fastapi import Depends
 from app.user.utils.module_access import require_module
 
+from app.user.enums.role_enum import RoleEnum
+from app.user.utils.role_requirements import require_roles
+# One scheduler serves every tenant, so only the platform may start or stop it
+_SUPER_ADMIN = [Depends(require_roles(RoleEnum.SUPER_ADMIN))]
+
 router = APIRouter(dependencies=[Depends(require_module("hydro"))], prefix="/hydro", tags=["Hydro System"])
 router.include_router(actuator_log_router, prefix="/actuator-logs")
 router.include_router(device_router, prefix="/devices")
@@ -143,7 +148,7 @@ def set_manual_mode(
     }
 
 # --- Scheduler Control ---
-@router.post("/scheduler/start")
+@router.post("/scheduler/start", dependencies=_SUPER_ADMIN)
 def start_schedule(
     current_user: User = Depends(get_current_user),
     device_id: Optional[int] = Query(None)
@@ -153,7 +158,7 @@ def start_schedule(
     return {"status": "Scheduler started", "device_id": device_id}
 
 
-@router.post("/scheduler/stop")
+@router.post("/scheduler/stop", dependencies=_SUPER_ADMIN)
 def stop_schedule(
     current_user: User = Depends(get_current_user),
     device_id: Optional[int] = Query(None)
@@ -163,7 +168,7 @@ def stop_schedule(
     return {"status": "Scheduler stopped", "device_id": device_id}
 
 
-@router.post("/scheduler/restart")
+@router.post("/scheduler/restart", dependencies=_SUPER_ADMIN)
 def restart_schedule(
     current_user: User = Depends(get_current_user),
     device_id: Optional[int] = Query(None)
