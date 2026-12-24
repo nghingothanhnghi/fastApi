@@ -14,9 +14,11 @@ Classes:
     - ProductOut: Complete product schema for API responses
 """
 
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 from typing import Optional, List, Dict
 from datetime import datetime
+
+from app.cms.utils.sanitize import sanitize_html
 
 
 class ProductVariantBase(BaseModel):
@@ -90,6 +92,9 @@ class ProductBase(BaseModel):
     image_url: Optional[str] = None
     qr_code_url: Optional[str] = None
 
+    # The frontend renders this as HTML: strip scripts etc. when saving, and when reading older rows.
+    _clean_description = field_validator("description")(sanitize_html)
+
 
 class ProductCreate(ProductBase):
     """
@@ -128,6 +133,9 @@ class ProductUpdate(BaseModel):
     is_active: Optional[bool] = None
     image_url: Optional[str] = None
     variants: Optional[List[ProductVariantCreate]] = None
+
+    # The frontend renders this as HTML: strip scripts etc. when saving, and when reading older rows.
+    _clean_description = field_validator("description")(sanitize_html)
 
 
 class ProductOut(ProductBase):
