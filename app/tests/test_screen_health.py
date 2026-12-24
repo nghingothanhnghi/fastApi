@@ -43,6 +43,14 @@ def db(monkeypatch):
     session.add_all([root, role, Device(serial=MINE, client_id="a"), Device(serial=THEIRS, client_id="b")])
     session.flush()
     session.add(UserRole(user_id=root.id, role_id=role.id, assigned_by=root.id))
+    admin = Role(name="admin", display_name="Admin")
+    manager = Role(name="manager", display_name="Manager")
+    staff = User(username="staff", email="s@x.co", hashed_password="x", client_id="a", is_active=True)
+    session.add_all([admin, manager, staff])
+    session.flush()
+    for user in session.query(User).filter(User.username.in_(["a", "b", "c"])):
+        session.add(UserRole(user_id=user.id, role_id=admin.id, assigned_by=root.id))
+    session.add(UserRole(user_id=staff.id, role_id=manager.id, assigned_by=root.id))
     session.commit()
     yield session
     session.close()
@@ -121,6 +129,11 @@ def test_scheduler_jobs_follow_tenant_modules(client, monkeypatch):
     assert ids("a") == ["bill"]
     assert ids("b") == []
     assert ids("root") == ["bill", "cms", "platform"]
+
+
+def test_scheduler_health_is_for_admins(client):
+    assert client.get("/scheduler/health", headers=bearer("staff")).status_code == 403
+    assert client.get("/scheduler/health", headers=bearer("a")).status_code == 200
 
 
 def test_devices_and_tap_follow_ownership(client):

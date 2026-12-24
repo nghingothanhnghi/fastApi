@@ -44,7 +44,7 @@ def get_all_payments(
     limit: Optional[int] = Query(100, description="Max number of results to return"),
     offset: Optional[int] = Query(0, description="Number of results to skip"),
     db: Session = Depends(get_db),
-    current_user=Depends(get_current_user)
+    current_user=Depends(require_roles(RoleEnum.SUPER_ADMIN))
 ):
     """
     Return all payments if SUPER_ADMIN, otherwise return payments filtered by user/client.
@@ -119,7 +119,7 @@ def get_client_payments(
     limit: Optional[int] = Query(None, description="Max number of results to return"),
     offset: Optional[int] = Query(None, description="Number of results to skip"),
     db: Session = Depends(get_db),
-    current_user=Depends(get_current_user)
+    current_user=Depends(require_roles(RoleEnum.SUPER_ADMIN))
 ):
     is_super_admin = any(role.name == RoleEnum.SUPER_ADMIN for role in current_user.roles)
 
