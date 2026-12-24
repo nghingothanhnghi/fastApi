@@ -69,7 +69,8 @@ class SessionService:
             raise HTTPException(409, "Items can only be added to an active session")
 
         product = db.get(Product, product_id)
-        if not product:
+        # only the club's own products; another tenant's product is "not found"
+        if not product or product.client_id != session.table.client_id:
             raise HTTPException(404, "Product not found")
         if product.is_active is False:
             raise HTTPException(400, "Product is not available")

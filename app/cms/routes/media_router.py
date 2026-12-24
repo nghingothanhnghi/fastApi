@@ -15,8 +15,9 @@ from app.cms.controllers.media_controller import media_controller
 from fastapi import Depends
 from app.user.utils.module_access import require_module
 _CMS = [Depends(require_module("cms"))]
+from app.user.utils.tenant_scope import public_tenant_scope
 
-router = APIRouter(prefix="/cms/media", tags=["CMS - Media"])
+router = APIRouter(prefix="/cms/media", tags=["CMS - Media"], dependencies=[Depends(public_tenant_scope)])
 
 
 def _ensure_uploader_or_editor(media, user: User) -> None:

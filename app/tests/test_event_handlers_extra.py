@@ -90,7 +90,7 @@ def test_time_extend_bad_minutes_are_rejected(db, env, minutes):
 
 def test_time_extend_never_changes_package_items_billing_or_review(db, env):
     """Separation of concerns: a device event moves ends_at and nothing that was purchased or is owed."""
-    beer = Product(name="Beer", base_price=20000, is_active=True)
+    beer = Product(client_id="c1", name="Beer", base_price=20000, is_active=True)
     db.add(beer)
     db.flush()
     pkg = BilliardPackage(client_id="c1", name="1h", duration_minutes=60, price=Decimal("80000"), is_active=True)

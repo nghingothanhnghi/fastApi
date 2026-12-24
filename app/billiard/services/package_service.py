@@ -29,12 +29,11 @@ def _duplicate_name() -> HTTPException:
     return HTTPException(409, "A package with this name already exists")
 
 
-def _check_products(db: Session, items: list[PackageItemIn]) -> None:
-    """400 if a product is missing or inactive. Products have no client_id (shared
-    catalogue), the same as session_service.add_item."""
+def _check_products(db: Session, items: list[PackageItemIn], client_id: str) -> None:
+    """400 if a product is missing, inactive or another club's, the same as session_service.add_item."""
     for item in items:
         product = db.get(Product, item.product_id)
-        if product is None:
+        if product is None or product.client_id != client_id:
             raise HTTPException(400, f"Product {item.product_id} not found")
         if not product.is_active:
             raise HTTPException(400, f"Product {item.product_id} is not available")
@@ -78,7 +77,7 @@ class PackageService:
     def create_package(db: Session, data: PackageCreate, user: User) -> BilliardPackage:
         if PackageService._name_taken(db, user.client_id, data.name):
             raise _duplicate_name()
-        _check_products(db, data.items)
+        _check_products(db, data.items, user.client_id)
         pkg = BilliardPackage(
             client_id=user.client_id, name=data.name, duration_minutes=data.duration_minutes,
             price=data.price, is_active=data.is_active, items=_build_items(data.items),
@@ -105,7 +104,7 @@ class PackageService:
                 setattr(pkg, field, changes[field])
 
         if data.items is not None:                      # a list replaces the whole set
-            _check_products(db, data.items)
+            _check_products(db, data.items, pkg.client_id)
             pkg.items.clear()
             db.flush()                                  # delete old rows before inserting, (package, product) is unique
             pkg.items.extend(_build_items(data.items))

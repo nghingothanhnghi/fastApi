@@ -17,12 +17,17 @@ from app.product.controllers.product_controller import ProductController
 
 from fastapi import Depends
 from app.user.utils.module_access import require_module
-_PRODUCT = [Depends(require_module("product"))]
+from app.user.utils.role_requirements import require_roles
+from app.user.utils.tenant_scope import own_tenant_scope
+from app.user.enums.role_enum import RoleEnum
+_PRODUCT = [Depends(require_module("product")), Depends(own_tenant_scope)]
+# Staff may look (they add products to bills); only managers and admins change the catalogue.
+_PRODUCT_EDIT = [*_PRODUCT, Depends(require_roles(RoleEnum.ADMIN, RoleEnum.MANAGER))]
 
 router = APIRouter(prefix="/products", tags=["Products"])
 
 
-@router.post("", dependencies=_PRODUCT, response_model=ProductOut)
+@router.post("", dependencies=_PRODUCT_EDIT, response_model=ProductOut)
 def create_product(data: ProductCreate, db: Session = Depends(get_db)):
     """
     Create a new product with optional variants.
@@ -69,7 +74,7 @@ def get_product(product_id: int, db: Session = Depends(get_db)):
     return ProductController.get_product(product_id, db)
 
 
-@router.put("/{product_id}", dependencies=_PRODUCT, response_model=ProductOut)
+@router.put("/{product_id}", dependencies=_PRODUCT_EDIT, response_model=ProductOut)
 def update_product(product_id: int, data: ProductUpdate, db: Session = Depends(get_db)):
     """
     Update an existing product.
@@ -90,7 +95,7 @@ def update_product(product_id: int, data: ProductUpdate, db: Session = Depends(g
     return ProductController.update_product(product_id, data, db)
 
 
-@router.delete("/{product_id}", dependencies=_PRODUCT)
+@router.delete("/{product_id}", dependencies=_PRODUCT_EDIT)
 def delete_product(product_id: int, db: Session = Depends(get_db)):
     """
     Delete a product and all its variants.
@@ -108,7 +113,7 @@ def delete_product(product_id: int, db: Session = Depends(get_db)):
     return ProductController.delete_product(product_id, db)
 
 
-@router.post("/{product_id}/upload-image", dependencies=_PRODUCT, response_model=ProductOut)
+@router.post("/{product_id}/upload-image", dependencies=_PRODUCT_EDIT, response_model=ProductOut)
 def upload_product_image(product_id: int, file: UploadFile = File(...), db: Session = Depends(get_db)):
     """
     Upload and save a product image.
@@ -138,28 +143,28 @@ def get_variant_skus(db: Session = Depends(get_db)):
     return ProductController.get_all_variant_skus(db)
 
 
-@router.post("/{product_id}/variants", dependencies=_PRODUCT, response_model=ProductVariantResponse)
+@router.post("/{product_id}/variants", dependencies=_PRODUCT_EDIT, response_model=ProductVariantResponse)
 def create_variant(product_id: int, data: ProductVariantCreate, db: Session = Depends(get_db)):
     """
     Create a new variant for a product.
     """
     return ProductController.create_variant(product_id, data, db)
 
-@router.put("/variants/{variant_id}", dependencies=_PRODUCT, response_model=ProductVariantResponse)
+@router.put("/variants/{variant_id}", dependencies=_PRODUCT_EDIT, response_model=ProductVariantResponse)
 def update_variant(variant_id: int, data: ProductVariantCreate, db: Session = Depends(get_db)):
     """
     Update an existing variant.
     """
     return ProductController.update_variant(variant_id, data, db)
 
-@router.delete("/variants/{variant_id}", dependencies=_PRODUCT)
+@router.delete("/variants/{variant_id}", dependencies=_PRODUCT_EDIT)
 def delete_variant(variant_id: int, db: Session = Depends(get_db)):
     """
     Delete a variant.
     """
     return ProductController.delete_variant(variant_id, db)
 
-@router.post("/variants/{variant_id}/upload-image", dependencies=_PRODUCT, response_model=ProductVariantResponse)
+@router.post("/variants/{variant_id}/upload-image", dependencies=_PRODUCT_EDIT, response_model=ProductVariantResponse)
 def upload_variant_image(variant_id: int, file: UploadFile = File(...), db: Session = Depends(get_db)):
     """
     Upload and save a variant image.
@@ -167,7 +172,7 @@ def upload_variant_image(variant_id: int, file: UploadFile = File(...), db: Sess
     return ProductController.upload_variant_image(variant_id, file, db)
 
 
-@router.post("/{product_id}/qr-code", dependencies=_PRODUCT, response_model=ProductOut)
+@router.post("/{product_id}/qr-code", dependencies=_PRODUCT_EDIT, response_model=ProductOut)
 def regenerate_qr_code(product_id: int, db: Session = Depends(get_db)):
     """
     Regenerate the QR code for a specific product.

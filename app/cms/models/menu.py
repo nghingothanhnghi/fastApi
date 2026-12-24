@@ -1,7 +1,9 @@
 # app/cms/models/menu.py
+from sqlalchemy import UniqueConstraint
 from sqlalchemy import Column, Integer, String, Boolean, ForeignKey, DateTime, Enum, func
 from sqlalchemy.orm import relationship
 from app.database import Base
+from app.user.utils.tenant_scope import TenantOwned
 import enum
 
 
@@ -11,15 +13,16 @@ class MenuItemTargetType(str, enum.Enum):
     post = "post"          # links to a CmsPost
 
 
-class CmsMenu(Base):
+class CmsMenu(TenantOwned, Base):
     __tablename__ = "cms_menus"
+    __table_args__ = (UniqueConstraint("client_id", "slug", name="uq_cms_menus_client_slug"), UniqueConstraint("client_id", "location", name="uq_cms_menus_client_location"),)
 
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String(150), nullable=False)
-    slug = Column(String(170), unique=True, index=True, nullable=False)
+    slug = Column(String(170), index=True, nullable=False)
     # Optional fixed placement key, e.g. "header", "footer" — lets the
     # frontend fetch "the header menu" without hardcoding an id/slug.
-    location = Column(String(50), unique=True, index=True, nullable=True)
+    location = Column(String(50), index=True, nullable=True)
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
@@ -35,7 +38,7 @@ class CmsMenu(Base):
         return f"<CmsMenu(id={self.id}, slug={self.slug!r})>"
 
 
-class CmsMenuItem(Base):
+class CmsMenuItem(TenantOwned, Base):
     __tablename__ = "cms_menu_items"
 
     id = Column(Integer, primary_key=True, index=True)

@@ -16,8 +16,9 @@ from app.cms.services.post_service import post_service
 from fastapi import Depends
 from app.user.utils.module_access import require_module
 _CMS = [Depends(require_module("cms"))]
+from app.user.utils.tenant_scope import public_tenant_scope
 
-router = APIRouter(prefix="/cms/posts", tags=["CMS - Posts"])
+router = APIRouter(prefix="/cms/posts", tags=["CMS - Posts"], dependencies=[Depends(public_tenant_scope)])
 
 
 def _is_editor(user: Optional[User]) -> bool:

@@ -88,7 +88,7 @@ def test_cancel_keeps_finished_games_untouched(db):
 
 def test_cancel_keeps_item_rows_but_charges_nothing(db):
     user, _, s = _active(db)
-    p = Product(name="Beer", base_price=Decimal("25000"))
+    p = Product(client_id="c1", name="Beer", base_price=Decimal("25000"))
     db.add(p)
     db.flush()
     session_service.add_item(db, s.id, p.id, 2, None, user)
@@ -129,7 +129,7 @@ def test_cancelled_session_cannot_receive_items(db):
     user, _, s = _active(db)
     _cancel(db, user, s.id)
     db.commit()
-    p = Product(name="Beer", base_price=Decimal("25000"))
+    p = Product(client_id="c1", name="Beer", base_price=Decimal("25000"))
     db.add(p)
     db.flush()
     with pytest.raises(HTTPException) as e:

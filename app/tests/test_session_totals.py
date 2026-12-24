@@ -52,7 +52,7 @@ def test_recompute_totals_never_negative(db):
 
 def test_add_item_and_stop_give_same_grand_total_as_before(db):
     user, _, s = _active(db)
-    p = Product(name="Beer", base_price=Decimal("25000"))
+    p = Product(client_id="c1", name="Beer", base_price=Decimal("25000"))
     db.add(p)
     db.flush()
     session_service.add_item(db, s.id, p.id, 2, None, user)

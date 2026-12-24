@@ -1,9 +1,11 @@
 # app/cms/models/post.py
+from sqlalchemy import UniqueConstraint
 from sqlalchemy import (
     Column, Integer, String, Text, DateTime, ForeignKey, Enum, Table, Boolean, func
 )
 from sqlalchemy.orm import relationship
 from app.database import Base
+from app.user.utils.tenant_scope import TenantOwned
 import enum
 
 
@@ -28,13 +30,14 @@ cms_post_tags = Table(
 )
 
 
-class CmsPost(Base):
+class CmsPost(TenantOwned, Base):
     __tablename__ = "cms_posts"
+    __table_args__ = (UniqueConstraint("client_id", "slug", name="uq_cms_posts_client_slug"),)
 
     id = Column(Integer, primary_key=True, index=True)
 
     title = Column(String(255), nullable=False)
-    slug = Column(String(280), unique=True, index=True, nullable=False)
+    slug = Column(String(280), index=True, nullable=False)
     excerpt = Column(String(500), nullable=True)
     content = Column(Text, nullable=False, default="")
 

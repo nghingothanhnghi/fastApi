@@ -37,7 +37,7 @@ def _active(db, client_id="c1"):
 
 
 def _add_beer(db, user, s, qty=2, price="25000"):
-    p = Product(name="Beer", base_price=D(price))
+    p = Product(client_id="c1", name="Beer", base_price=D(price))
     db.add(p)
     db.flush()
     session_service.add_item(db, s.id, p.id, qty, None, user)

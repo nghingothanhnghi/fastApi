@@ -1,13 +1,15 @@
 # app/cms/models/media.py
+from sqlalchemy import UniqueConstraint
 # Media library: every uploaded file (image, pdf, video) gets one row here.
 # Posts reference media by id (featured_image_id) instead of storing raw URLs,
 # so re-use, alt-text/SEO editing, and cleanup are all centralized.
 from sqlalchemy import Column, Integer, String, BigInteger, DateTime, ForeignKey, func
 from sqlalchemy.orm import relationship
 from app.database import Base
+from app.user.utils.tenant_scope import TenantOwned
 
 
-class CmsMedia(Base):
+class CmsMedia(TenantOwned, Base):
     __tablename__ = "cms_media"
 
     id = Column(Integer, primary_key=True, index=True)

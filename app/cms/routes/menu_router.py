@@ -16,8 +16,9 @@ from app.cms.controllers.menu_controller import menu_controller
 from fastapi import Depends
 from app.user.utils.module_access import require_module
 _CMS = [Depends(require_module("cms"))]
+from app.user.utils.tenant_scope import public_tenant_scope
 
-router = APIRouter(prefix="/cms/menus", tags=["CMS - Menus"])
+router = APIRouter(prefix="/cms/menus", tags=["CMS - Menus"], dependencies=[Depends(public_tenant_scope)])
 
 
 @router.get("", response_model=List[MenuSummary])

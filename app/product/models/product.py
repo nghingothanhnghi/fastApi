@@ -9,14 +9,15 @@ Classes:
     - ProductVariant: Represents product variations with specific pricing and stock
 """
 
-from sqlalchemy import Column, Integer, String, Float, ForeignKey, Boolean, JSON, DateTime, func
+from sqlalchemy import Column, Integer, String, Float, ForeignKey, Boolean, JSON, DateTime, UniqueConstraint, func
 from sqlalchemy.orm import relationship
 from app.database import Base
+from app.user.utils.tenant_scope import TenantOwned
 from datetime import datetime
 from sqlalchemy.sql import func
 
 
-class Product(Base):
+class Product(TenantOwned, Base):
     """
     Product model representing a product in the inventory system.
 
@@ -34,12 +35,13 @@ class Product(Base):
     """
 
     __tablename__ = "products"
+    __table_args__ = (UniqueConstraint("client_id", "sku", name="uq_products_client_sku"),)
 
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String(255), nullable=False)
     description = Column(String(1024))
     base_price = Column(Float, nullable=False)
-    sku = Column(String(100), unique=True, index=True)
+    sku = Column(String(100), index=True)
     is_active = Column(Boolean, default=True)
     image_url = Column(String(255), nullable=True)
     qr_code_url = Column(String(255), nullable=True)
@@ -49,7 +51,7 @@ class Product(Base):
     variants = relationship("ProductVariant", back_populates="product", cascade="all, delete")
 
 
-class ProductVariant(Base):
+class ProductVariant(TenantOwned, Base):
     """
     ProductVariant model representing different variations of a product.
 
@@ -71,11 +73,12 @@ class ProductVariant(Base):
     """
 
     __tablename__ = "product_variants"
+    __table_args__ = (UniqueConstraint("client_id", "sku", name="uq_product_variants_client_sku"),)
 
     id = Column(Integer, primary_key=True, index=True)
     product_id = Column(Integer, ForeignKey("products.id", ondelete="CASCADE"))
     name = Column(String(255), nullable=False)
-    sku = Column(String(100), unique=True)
+    sku = Column(String(100))
     price = Column(Float, nullable=False)
     stock = Column(Integer, default=0)
     attributes = Column(JSON, nullable=True)

@@ -65,7 +65,7 @@ def world(rt, monkeypatch):
     boss = grant(seed, make_user(seed, "c3", "boss"), "super_admin")
     table = make_table(seed, "c1", "T1")
     table_c2 = make_table(seed, "c2", "T9")
-    beer = Product(name="Beer", base_price=20000, is_active=True)
+    beer = Product(client_id="c1", name="Beer", base_price=20000, is_active=True)
     seed.add(beer)
     device = BilliardDevice(client_id="c1", device_id="DEV1", name="ctrl", api_key_hash=hash_api_key("secret"),
                            status=DeviceStatus.ONLINE, last_seen=datetime.now(timezone.utc))

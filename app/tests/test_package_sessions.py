@@ -43,7 +43,7 @@ def _setup(db, client_id="c1", name="u1"):
 
 
 def make_product(db, name="Beer", price=20000, active=True):
-    p = Product(name=name, base_price=price, is_active=active)
+    p = Product(client_id="c1", name=name, base_price=price, is_active=active)
     db.add(p)
     db.flush()
     return p
