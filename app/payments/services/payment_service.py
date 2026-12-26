@@ -80,7 +80,7 @@ class PaymentService:
         ✅ Fetch all payments (admin-level). Returns (results, total_count) for pagination.
         """
         query = db.query(PaymentTransaction)
-        query = apply_payment_filters(query, status, provider, start_date, end_date, limit, offset)
+        query = apply_payment_filters(query, status, provider, start_date, end_date)
 
         # Get total count before pagination
         total = query.count()

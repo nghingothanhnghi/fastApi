@@ -1,3 +1,4 @@
+# app/payments/utils/payment_query_utils.py
 from sqlalchemy.orm import Query
 from datetime import datetime
 from typing import Optional
@@ -23,6 +24,8 @@ def apply_payment_filters(
         query = query.filter(PaymentTransaction.created_at >= start_date)
     if end_date:
         query = query.filter(PaymentTransaction.created_at <= end_date)
+    # Newest first; id breaks ties so pages stay stable. Must precede offset/limit.
+    query = query.order_by(PaymentTransaction.created_at.desc(), PaymentTransaction.id.desc())
     if offset:
         query = query.offset(offset)
     if limit:
