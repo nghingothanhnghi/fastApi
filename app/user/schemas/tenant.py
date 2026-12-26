@@ -49,6 +49,30 @@ class TenantPlatformUpdate(BaseModel):
     _validate_modules = field_validator("modules")(_check_modules)
 
 
+class TenantDomainCreate(BaseModel):
+    hostname: str = Field(..., min_length=1, max_length=253)
+
+
+class TenantDomainUpdate(BaseModel):
+    is_primary: Optional[bool] = None
+    enabled: Optional[bool] = None
+
+
+class TenantDomainVerification(BaseModel):
+    method: str
+    record_name: str
+    expected_value: str
+
+
+class TenantDomainOut(BaseModel):
+    id: str
+    hostname: str
+    status: str
+    is_primary: bool
+    verified_at: Optional[datetime] = None
+    verification: TenantDomainVerification
+
+
 class MemberRoleAssign(BaseModel):
     role: str = Field(..., min_length=2, max_length=50)
 

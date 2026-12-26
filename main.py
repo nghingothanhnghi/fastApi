@@ -10,7 +10,7 @@ from app.android_system.routes import ( devices_router, tap_router)
 from app.health.routes import health_router
 from app.screen.routes import screen_router
 
-from app.user.routes import (user_router, roles_router, auth_router, password_reset_router, tenants_router, invite_router, members_router)
+from app.user.routes import (user_router, roles_router, auth_router, password_reset_router, tenants_router, invite_router, members_router, tenant_domains_router)
 
 from app.auth_provider.routes import oauth_router
 
@@ -125,6 +125,7 @@ app.include_router(auth_router.router)
 app.include_router(oauth_router.router)
 app.include_router(user_router.router)
 app.include_router(tenants_router.router)
+app.include_router(tenant_domains_router.router)
 app.include_router(invite_router.router)
 app.include_router(members_router.router)
 app.include_router(roles_router.router)
