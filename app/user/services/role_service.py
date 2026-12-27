@@ -277,7 +277,7 @@ class RoleService:
 
     def get_users_with_role(self, role_id: int) -> List[User]:
         """Get all users with a specific role"""
-        return self.db.query(User).join(UserRole).filter(UserRole.role_id == role_id).all()
+        return self.db.query(User).join(UserRole, UserRole.user_id == User.id).filter(UserRole.role_id == role_id).all()
 
     def bulk_assign_roles(self, bulk_assignment: BulkRoleAssignment, assigned_by: Optional[int] = None) -> Dict[str, Any]:
         """Assign multiple roles to multiple users"""
@@ -409,7 +409,8 @@ class RoleService:
                     display_name=role_data["display_name"],
                     description=role_data["description"],
                     permissions=permissions_json,
-                    is_system_role=role_data["is_system_role"]
+                    is_system_role=role_data["is_system_role"],
+                    scope="platform" if role_data["name"] == RoleEnum.SUPER_ADMIN.value else "tenant",
                 )
                 self.db.add(db_role)
                 created_roles.append(db_role)

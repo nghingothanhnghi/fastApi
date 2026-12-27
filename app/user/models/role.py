@@ -14,6 +14,11 @@ class Role(Base):
     is_active = Column(Boolean, default=True, nullable=False)
     is_system_role = Column(Boolean, default=False, nullable=False)  # For built-in roles that can't be deleted
     
+    # 'platform' = above any tenant (super_admin); 'tenant' = granted inside one tenant.
+    scope = Column(String(20), nullable=False, default="tenant", server_default="tenant")
+    # NULL = a shared role every tenant can use; a value = a role owned by that tenant (none are created yet).
+    client_id = Column(String, nullable=True)
+
     # Permissions as JSON string or you can create separate Permission model
     permissions = Column(Text, nullable=True)  # JSON string of permissions
     

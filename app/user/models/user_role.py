@@ -27,3 +27,7 @@ class UserRole(Base):
 
     def __repr__(self):
         return f"<UserRole(user_id={self.user_id}, role_id={self.role_id})>"
+
+
+# Registers the listener that mirrors these rows into memberships (imported last to avoid a cycle).
+from app.user.models import membership  # noqa: E402,F401
