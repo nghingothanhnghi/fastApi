@@ -19,6 +19,7 @@ from app.android_system.services.device_ownership import owned_serials
 from app.database import get_db
 from app.screen.services.screen_streamer import screen_streamer
 from app.screen.utils.access import check_stream_access, require_own_device, require_screen_user
+from app.user.utils.ws_revocation import while_allowed
 from app.user.models.user import User
 
 router = APIRouter(prefix="/screen", tags=["Screen"])
@@ -93,8 +94,9 @@ async def stream_screen(websocket: WebSocket, device_serial: str, token: Optiona
             return
 
         # Frames are pushed by send_frame; just wait here until the client leaves.
-        async for _ in websocket.iter_text():
-            pass
+        async with while_allowed(websocket, lambda: check_stream_access(token, device_serial)):
+            async for _ in websocket.iter_text():
+                pass
 
     except WebSocketDisconnect:
         logger.info(f"Client {client_id} disconnected from stream")

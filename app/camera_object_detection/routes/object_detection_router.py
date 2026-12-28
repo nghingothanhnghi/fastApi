@@ -729,6 +729,8 @@ _SUPER_ADMIN = [Depends(require_roles(RoleEnum.SUPER_ADMIN))]   # shared models 
 
 from starlette.concurrency import run_in_threadpool
 from app.user.utils.ws_auth import check_ws_access
+from app.user.utils.ws_revocation import while_allowed
+from app.user.utils.token import get_current_user
 
 router = APIRouter()
 logger = get_logger(__name__)
@@ -841,72 +843,77 @@ async def websocket_endpoint(websocket: WebSocket, token: Optional[str] = Query(
     logger.info("Object detection WebSocket connection established")
 
     try:
-        while True:
-            try:
-                data = await websocket.receive_text()
-                data_json = json.loads(data)
-
-                if "image" not in data_json:
-                    await websocket.send_json({"error": "No image data provided"})
-                    continue
-
-                img = decode_base64_image(data_json["image"])
-                if img is None:
-                    await websocket.send_json({"error": "Invalid image data"})
-                    continue
-
-                # Run detection
-                results = detector.detect_objects(img)
-
-                # Enhance with hardware info
+        async with while_allowed(websocket, lambda: check_ws_access(token, "camera")[1]):
+            while True:
                 try:
-                    from app.camera_object_detection.services.hardware_detection_service import HardwareDetectionService
-                    from app.hydro_system.models.actuator import HydroActuator
-                    from app.hydro_system.models.device import HydroDevice
+                    data = await websocket.receive_text()
+                    data_json = json.loads(data)
 
-                    # Short-lived session: opened just for this lookup and
-                    # closed immediately after, instead of being held for
-                    # the entire websocket connection.
-                    db = SessionLocal()
+                    if "image" not in data_json:
+                        await websocket.send_json({"error": "No image data provided"})
+                        continue
+
+                    img = decode_base64_image(data_json["image"])
+                    if img is None:
+                        await websocket.send_json({"error": "Invalid image data"})
+                        continue
+
+                    # Run detection
+                    results = detector.detect_objects(img)
+
+                    # Enhance with hardware info
                     try:
-                        actuators = db.query(HydroActuator).join(HydroDevice).all()
-                        known_actuators = [
-                            {
-                                "id": actuator.id,
-                                "type": actuator.type,
-                                "name": actuator.name,
-                                "device_name": actuator.device.name if actuator.device else None,
-                                "is_active": actuator.is_active,
-                            }
-                            for actuator in actuators
-                        ]
-                    finally:
-                        db.close()
+                        from app.camera_object_detection.services.hardware_detection_service import HardwareDetectionService
+                        from app.hydro_system.models.actuator import HydroActuator
+                        from app.hydro_system.models.device import HydroDevice
 
-                    enhanced_detections = HardwareDetectionService.enhance_detections_with_hardware_info(
-                        results["detections"], known_actuators
-                    )
-                    results["detections"] = enhanced_detections
-                    results["hardware_stats"] = HardwareDetectionService.get_hardware_statistics(enhanced_detections)
-                    results["known_actuators"] = known_actuators
+                        # Short-lived session: opened just for this lookup and
+                        # closed immediately after, instead of being held for
+                        # the entire websocket connection.
+                        db = SessionLocal()
+                        try:
+                            user = get_current_user(token=token, db=db)
+                            query = db.query(HydroActuator).join(HydroDevice)
+                            if not user.is_super_admin():
+                                query = query.filter(HydroDevice.client_id == user.client_id)
+                            actuators = query.all()
+                            known_actuators = [
+                                {
+                                    "id": actuator.id,
+                                    "type": actuator.type,
+                                    "name": actuator.name,
+                                    "device_name": actuator.device.name if actuator.device else None,
+                                    "is_active": actuator.is_active,
+                                }
+                                for actuator in actuators
+                            ]
+                        finally:
+                            db.close()
 
-                except Exception as enhance_error:
-                    logger.warning(f"Could not enhance with hardware info: {enhance_error}")
+                        enhanced_detections = HardwareDetectionService.enhance_detections_with_hardware_info(
+                            results["detections"], known_actuators
+                        )
+                        results["detections"] = enhanced_detections
+                        results["hardware_stats"] = HardwareDetectionService.get_hardware_statistics(enhanced_detections)
+                        results["known_actuators"] = known_actuators
 
-                await websocket.send_json(results)
+                    except Exception as enhance_error:
+                        logger.warning(f"Could not enhance with hardware info: {enhance_error}")
 
-            except json.JSONDecodeError:
-                await websocket.send_json({"error": "Invalid JSON format"})
+                    await websocket.send_json(results)
 
-            except WebSocketDisconnect:
-                logger.info("Object detection WebSocket disconnected by client")
-                break
+                except json.JSONDecodeError:
+                    await websocket.send_json({"error": "Invalid JSON format"})
 
-            except Exception as e:
-                logger.error(f"Error processing WebSocket message: {e}")
-                await websocket.send_json({"error": f"Processing error: {str(e)}"})
-                # Optional: break if unrecoverable
-                break
+                except WebSocketDisconnect:
+                    logger.info("Object detection WebSocket disconnected by client")
+                    break
+
+                except Exception as e:
+                    logger.error(f"Error processing WebSocket message: {e}")
+                    await websocket.send_json({"error": f"Processing error: {str(e)}"})
+                    # Optional: break if unrecoverable
+                    break
 
     finally:
         # Cleanup resources

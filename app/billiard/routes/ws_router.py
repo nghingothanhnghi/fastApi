@@ -18,6 +18,7 @@ from app.user.utils.token import ALGORITHM, SECRET_KEY, apply_selected_tenant
 logger = logging.getLogger(__name__)
 from fastapi import HTTPException
 from app.user.utils.module_access import require_module
+from app.user.utils.ws_revocation import while_allowed
 
 router = APIRouter(tags=["Billiard Realtime"])
 
@@ -78,8 +79,9 @@ async def billiard_updates(
     try:
         await connection.send({"type": "ready", "client_id": club, "ping_seconds": config.WS_PING_SECONDS})
         pinger = asyncio.create_task(keep_alive())
-        async for _ in websocket.iter_text():         # client messages (pong) are ignored
-            pass
+        async with while_allowed(websocket, lambda: _resolve_room(token, client_id)[1]):
+            async for _ in websocket.iter_text():         # client messages (pong) are ignored
+                pass
     except WebSocketDisconnect:
         pass
     except Exception:

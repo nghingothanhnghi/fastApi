@@ -271,6 +271,7 @@ _SUPER_ADMIN = [Depends(require_roles(RoleEnum.SUPER_ADMIN))]   # shared models 
 
 from starlette.concurrency import run_in_threadpool
 from app.user.utils.ws_auth import check_ws_access
+from app.user.utils.ws_revocation import while_allowed
 
 router = APIRouter(prefix="/ws", tags=["Hardware Detection WebSocket"])
 
@@ -379,65 +380,83 @@ async def hardware_detection_websocket(
                 logger.error(f"Error closing WebSocket after failed connection: {close_error}")
             return
 
-        # Send initial data if locations are specified
-        if location_list:
-            for location in location_list:
-                try:
-                    # Send current location status
-                    status = _get_location_status_safely(location)
-                    await detection_ws_manager.send_to_connection(connection_id, {
-                        "type": "initial_location_status",
-                        "location": location,
-                        "data": status.dict() if hasattr(status, 'dict') else status,
-                        "timestamp": None
-                    })
-                except Exception as e:
-                    logger.warning(f"Could not send initial status for location {location}: {e}")
-
-        # Listen for messages
-        while True:
-            try:
-                # Receive message from client
-                data = await websocket.receive_text()
-                message = json.loads(data)
-
-                message_type = message.get("type")
-
-                if message_type == "subscribe_location":
-                    location = message.get("location")
-                    if location:
-                        await detection_ws_manager.subscribe_to_location(
-                            connection_id, location
-                        )
-
+        async with while_allowed(websocket, lambda: check_ws_access(token, "camera")[1]):
+            # Send initial data if locations are specified
+            if location_list:
+                for location in location_list:
+                    try:
                         # Send current location status
-                        try:
-                            status = _get_location_status_safely(location)
-                            await detection_ws_manager.send_to_connection(connection_id, {
-                                "type": "location_status",
-                                "location": location,
-                                "data": status.dict() if hasattr(status, 'dict') else status,
-                                "timestamp": None
-                            })
-                        except Exception as e:
-                            logger.warning(f"Could not send status for location {location}: {e}")
+                        status = _get_location_status_safely(location)
+                        await detection_ws_manager.send_to_connection(connection_id, {
+                            "type": "initial_location_status",
+                            "location": location,
+                            "data": status.dict() if hasattr(status, 'dict') else status,
+                            "timestamp": None
+                        })
+                    except Exception as e:
+                        logger.warning(f"Could not send initial status for location {location}: {e}")
 
-                elif message_type == "unsubscribe_location":
-                    location = message.get("location")
-                    if location:
-                        await detection_ws_manager.unsubscribe_from_location(
-                            connection_id, location
-                        )
+            # Listen for messages
+            while True:
+                try:
+                    # Receive message from client
+                    data = await websocket.receive_text()
+                    message = json.loads(data)
 
-                elif message_type == "get_location_status":
-                    location = message.get("location")
-                    if location:
+                    message_type = message.get("type")
+
+                    if message_type == "subscribe_location":
+                        location = message.get("location")
+                        if location:
+                            await detection_ws_manager.subscribe_to_location(
+                                connection_id, location
+                            )
+
+                            # Send current location status
+                            try:
+                                status = _get_location_status_safely(location)
+                                await detection_ws_manager.send_to_connection(connection_id, {
+                                    "type": "location_status",
+                                    "location": location,
+                                    "data": status.dict() if hasattr(status, 'dict') else status,
+                                    "timestamp": None
+                                })
+                            except Exception as e:
+                                logger.warning(f"Could not send status for location {location}: {e}")
+
+                    elif message_type == "unsubscribe_location":
+                        location = message.get("location")
+                        if location:
+                            await detection_ws_manager.unsubscribe_from_location(
+                                connection_id, location
+                            )
+
+                    elif message_type == "get_location_status":
+                        location = message.get("location")
+                        if location:
+                            try:
+                                status = _get_location_status_safely(location)
+                                await detection_ws_manager.send_to_connection(connection_id, {
+                                    "type": "location_status",
+                                    "location": location,
+                                    "data": status.dict() if hasattr(status, 'dict') else status,
+                                    "timestamp": None
+                                })
+                            except Exception as e:
+                                # Only send error if connection is still active
+                                if connection_id in detection_ws_manager.active_connections:
+                                    await detection_ws_manager.send_to_connection(connection_id, {
+                                        "type": "error",
+                                        "message": f"Could not get status for location {location}: {str(e)}",
+                                        "timestamp": None
+                                    })
+
+                    elif message_type == "get_stats":
                         try:
-                            status = _get_location_status_safely(location)
+                            stats = _get_hardware_detection_stats_safely()
                             await detection_ws_manager.send_to_connection(connection_id, {
-                                "type": "location_status",
-                                "location": location,
-                                "data": status.dict() if hasattr(status, 'dict') else status,
+                                "type": "stats",
+                                "data": stats.dict() if hasattr(stats, 'dict') else stats,
                                 "timestamp": None
                             })
                         except Exception as e:
@@ -445,67 +464,50 @@ async def hardware_detection_websocket(
                             if connection_id in detection_ws_manager.active_connections:
                                 await detection_ws_manager.send_to_connection(connection_id, {
                                     "type": "error",
-                                    "message": f"Could not get status for location {location}: {str(e)}",
+                                    "message": f"Could not get stats: {str(e)}",
                                     "timestamp": None
                                 })
 
-                elif message_type == "get_stats":
-                    try:
-                        stats = _get_hardware_detection_stats_safely()
-                        await detection_ws_manager.send_to_connection(connection_id, {
-                            "type": "stats",
-                            "data": stats.dict() if hasattr(stats, 'dict') else stats,
-                            "timestamp": None
-                        })
-                    except Exception as e:
+                    elif message_type == "pong":
+                        # Client responded to ping
+                        logger.debug(f"Received pong from connection {connection_id}")
+
+                    else:
                         # Only send error if connection is still active
                         if connection_id in detection_ws_manager.active_connections:
                             await detection_ws_manager.send_to_connection(connection_id, {
                                 "type": "error",
-                                "message": f"Could not get stats: {str(e)}",
+                                "message": f"Unknown message type: {message_type}",
                                 "timestamp": None
                             })
 
-                elif message_type == "pong":
-                    # Client responded to ping
-                    logger.debug(f"Received pong from connection {connection_id}")
-
-                else:
+                except json.JSONDecodeError:
                     # Only send error if connection is still active
                     if connection_id in detection_ws_manager.active_connections:
                         await detection_ws_manager.send_to_connection(connection_id, {
                             "type": "error",
-                            "message": f"Unknown message type: {message_type}",
+                            "message": "Invalid JSON format",
                             "timestamp": None
                         })
-
-            except json.JSONDecodeError:
-                # Only send error if connection is still active
-                if connection_id in detection_ws_manager.active_connections:
-                    await detection_ws_manager.send_to_connection(connection_id, {
-                        "type": "error",
-                        "message": "Invalid JSON format",
-                        "timestamp": None
-                    })
-            except WebSocketDisconnect:
-                break
-            except Exception as e:
-                logger.error(f"Error handling WebSocket message: {e}")
-                # Only try to send error if connection is still active
-                if connection_id in detection_ws_manager.active_connections:
-                    try:
-                        await detection_ws_manager.send_to_connection(connection_id, {
-                            "type": "error",
-                            "message": f"Server error: {str(e)}",
-                            "timestamp": None
-                        })
-                    except Exception as send_error:
-                        logger.error(f"Failed to send error message to WebSocket {connection_id}: {send_error}")
-                        break  # Exit the loop if we can't send messages
-                else:
-                    # Connection is no longer active, exit the loop
-                    logger.warning(f"Connection {connection_id} is no longer active, exiting message loop")
+                except WebSocketDisconnect:
                     break
+                except Exception as e:
+                    logger.error(f"Error handling WebSocket message: {e}")
+                    # Only try to send error if connection is still active
+                    if connection_id in detection_ws_manager.active_connections:
+                        try:
+                            await detection_ws_manager.send_to_connection(connection_id, {
+                                "type": "error",
+                                "message": f"Server error: {str(e)}",
+                                "timestamp": None
+                            })
+                        except Exception as send_error:
+                            logger.error(f"Failed to send error message to WebSocket {connection_id}: {send_error}")
+                            break  # Exit the loop if we can't send messages
+                    else:
+                        # Connection is no longer active, exit the loop
+                        logger.warning(f"Connection {connection_id} is no longer active, exiting message loop")
+                        break
 
     except WebSocketDisconnect:
         logger.info(f"WebSocket disconnected: {connection_id}")
