@@ -46,3 +46,14 @@ def set_member_status(
 ):
     member_service.set_active(db, current_user, user_id, data.is_active)
     return {"msg": "Member activated" if data.is_active else "Member deactivated"}
+
+
+@router.delete("/{user_id}", response_model=InviteMessage)
+def remove_member(
+    user_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles(RoleEnum.ADMIN)),
+):
+    """Remove someone who joined from another organisation. Their account is kept."""
+    member_service.remove_member(db, current_user, user_id)
+    return {"msg": "Member removed"}

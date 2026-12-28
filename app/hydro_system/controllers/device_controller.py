@@ -28,7 +28,7 @@ def _ensure_device_access(device: HydroDevice, current_user: User) -> None:
     """
     if current_user.is_super_admin():
         return
-    if device.user_id == current_user.id:
+    if current_user.owns_personally(device.user_id, device.client_id):
         return
     if device.client_id is not None and device.client_id == current_user.client_id:
         return

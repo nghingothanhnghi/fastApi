@@ -13,7 +13,7 @@ from app.billiard import config
 from app.billiard.services.realtime import get_realtime
 from app.database import SessionLocal
 from app.user import user as crud_user
-from app.user.utils.token import ALGORITHM, SECRET_KEY
+from app.user.utils.token import ALGORITHM, SECRET_KEY, apply_selected_tenant
 
 logger = logging.getLogger(__name__)
 from fastapi import HTTPException
@@ -27,7 +27,8 @@ def _resolve_room(token: Optional[str], requested_club: Optional[str]) -> tuple[
     if not token:
         return None, "Missing token"
     try:
-        username = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM]).get("sub")
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        username = payload.get("sub")
     except JWTError:
         return None, "Invalid token"
     if not username:
@@ -38,6 +39,7 @@ def _resolve_room(token: Optional[str], requested_club: Optional[str]) -> tuple[
         if not user or not user.is_active:
             return None, "Invalid token"
         try:
+            apply_selected_tenant(db, user, payload)
             require_module("billiard")(current_user=user, db=db)
         except HTTPException as e:
             return None, str(e.detail)

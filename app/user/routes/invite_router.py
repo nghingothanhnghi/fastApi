@@ -5,6 +5,7 @@
 #   DELETE /invites/{id}     revoke a pending invitation
 #   POST   /invites/lookup   public: what does this token invite me to?
 #   POST   /invites/accept   public: choose username + password and join the tenant
+#   POST   /invites/accept-existing   signed in: an existing account joins the tenant
 from typing import List, Optional
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
@@ -19,6 +20,7 @@ from app.user.schemas.invite import (
 from app.user.services.invite_service import InviteConflict, InviteError, invite_service, invite_status
 from app.user.utils.role_requirements import require_roles
 from app.user.utils.tenant import resolve_client_id
+from app.user.utils.token import get_current_user
 from app.utils.invite_email import send_invite_email
 
 router = APIRouter(prefix="/invites", tags=["Invitations"])
@@ -42,11 +44,10 @@ def create_invite(
     except InviteError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
-    if invite:   # None = the e-mail already has an account in another tenant: same answer, nothing sent
-        background_tasks.add_task(
-            send_invite_email, invite.email, tenant.name, token,
-            _ROLE_LABELS.get(invite.role_name, invite.role_name), current_user.username,
-        )
+    background_tasks.add_task(
+        send_invite_email, invite.email, tenant.name, token,
+        _ROLE_LABELS.get(invite.role_name, invite.role_name), current_user.username,
+    )
     return {"msg": "Invitation sent"}
 
 
@@ -87,7 +88,10 @@ def lookup_invite(data: InviteLookup, db: Session = Depends(get_db)):
         invite, tenant = invite_service.lookup_invite(db, data.token)
     except InviteError as e:
         raise HTTPException(status_code=400, detail=str(e))
-    return {"email": invite.email, "tenant_name": tenant.name, "role": invite.role_name}
+    return {
+        "email": invite.email, "tenant_name": tenant.name, "role": invite.role_name,
+        "existing_account": invite_service.has_account(db, invite.email),
+    }
 
 
 @router.post("/accept", response_model=InviteMessage)
@@ -102,3 +106,16 @@ def accept_invite(data: InviteAccept, db: Session = Depends(get_db)):
     except InviteError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return {"msg": "Account created. You can now sign in."}
+
+
+@router.post("/accept-existing", response_model=InviteMessage)
+def accept_invite_as_existing_user(
+    data: InviteLookup, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)
+):
+    try:
+        tenant = invite_service.accept_as_existing(db, data.token, current_user)
+    except InviteConflict as e:
+        raise HTTPException(status_code=409, detail=str(e))
+    except InviteError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return {"msg": f"You joined {tenant.name}. Switch to it to start working there."}

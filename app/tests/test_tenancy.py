@@ -188,7 +188,7 @@ def test_lookup_shows_tenant_and_email(world, client, auth, db, mails):
     client.post("/invites", json={"email": "s@example.com"})
     auth["user"] = None
     r = client.post("/invites/lookup", json={"token": mails[-1][2]})
-    assert r.json() == {"email": "s@example.com", "tenant_name": "Tenant A", "role": "user"}
+    assert r.json() == {"email": "s@example.com", "tenant_name": "Tenant A", "role": "user", "existing_account": False}
 
 
 def test_invite_token_is_single_use(world, client, auth, db, mails):
@@ -264,13 +264,13 @@ def test_invite_existing_member_is_409(world, client, auth, db, mails):
     assert client.post("/invites", json={"email": "alice@example.com"}).status_code == 409
 
 
-def test_invite_email_registered_in_other_tenant_looks_the_same_and_sends_nothing(world, client, auth, db, mails):
+def test_invite_email_registered_in_other_tenant_looks_the_same(world, client, auth, db, mails):
     as_user(auth, db, "alice")
     ok = client.post("/invites", json={"email": "new@example.com"})
     n = len(mails)
     other = client.post("/invites", json={"email": "bob@example.com"})
     assert other.status_code == ok.status_code == 200 and other.json() == ok.json()
-    assert len(mails) == n
+    assert len(mails) == n + 1          # they can join by accepting while signed in
 
 
 def test_plain_user_cannot_invite(world, client, auth, db, mails):

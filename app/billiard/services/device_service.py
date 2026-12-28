@@ -95,7 +95,7 @@ class DeviceService:
 
     @staticmethod
     def _can_see_hydro(hd: HydroDevice, user: User) -> bool:
-        return user.is_super_admin() or hd.user_id == user.id or (
+        return user.is_super_admin() or user.owns_personally(hd.user_id, hd.client_id) or (
             hd.client_id is not None and hd.client_id == user.client_id)
 
     @staticmethod

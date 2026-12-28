@@ -7,6 +7,7 @@ from app.database import get_db
 from app.payments.schemas.payment import PaymentCreate, PaymentUpdate, PaymentOut, StripePaymentCreate, StripePaymentResponse, PaginatedPayments
 from app.payments.controllers import payment_controller
 from app.user.utils.token import get_current_user
+from app.user.services import tenant_context
 from app.user.utils.role_requirements import require_roles
 from app.user.enums.role_enum import RoleEnum
 
@@ -23,7 +24,7 @@ def _own_payload(db: Session, current_user, payload):
     """A tenant admin records payments for their own tenant and its members only (404 otherwise)."""
     payload.client_id = resolve_client_id(current_user, payload.client_id)
     payer = db.get(User, payload.user_id)
-    if payer is None or (not current_user.is_super_admin() and payer.client_id != current_user.client_id):
+    if payer is None or (not current_user.is_super_admin() and not tenant_context.is_member(db, payer, current_user.client_id)):
         raise HTTPException(status_code=404, detail="User not found")
     return payload
 
@@ -167,6 +168,11 @@ def get_user_payments(
         limit=limit,
         offset=offset,
     )
+    if not is_super_admin:       # payments taken for another tenant stay with that tenant
+        payments = [
+            pay for pay in payments
+            if pay.client_id == current_user.client_id or current_user.owns_personally(user_id, pay.client_id)
+        ]
     return {"results": payments, "total": len(payments)}
 
 

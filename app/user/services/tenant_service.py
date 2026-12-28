@@ -6,6 +6,7 @@ from typing import List, Optional
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.user.services import tenant_context
 from app.user.models.client import Client
 from app.user.models.user import User
 from app.user.utils.tenant import default_modules, dump_modules
@@ -41,10 +42,7 @@ class TenantService:
     def user_counts(db: Session, tenant_ids: List[str]) -> dict:
         if not tenant_ids:
             return {}
-        rows = db.execute(
-            select(User.client_id, func.count(User.id)).where(User.client_id.in_(tenant_ids)).group_by(User.client_id)
-        )
-        return {cid: n for cid, n in rows}
+        return tenant_context.member_counts(db, tenant_ids)
 
     @staticmethod
     def update(

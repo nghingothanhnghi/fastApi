@@ -8,6 +8,7 @@ from sqlalchemy.exc import IntegrityError
 import logging
 from app.database import get_db
 from app.user.schemas.user import UserCreate, UserUpdate, UserOut, UserWithRoles
+from app.user.services import tenant_context
 from app.user import user as crud_user
 from app.user.enums.role_enum import RoleEnum
 from app.user.utils.token import get_current_user, get_current_user_optional
@@ -97,7 +98,9 @@ def get_user(
         raise HTTPException(status_code=404, detail="User not found")  
     logger.info(f"User retrieved: {db_user.id}")
 
-    same_tenant_admin = current_user.is_admin() and current_user.client_id == db_user.client_id
+    same_tenant_admin = current_user.is_admin() and tenant_context.is_member(db, db_user, current_user.client_id)
+    if same_tenant_admin:
+        tenant_context.view_in(db, db_user, current_user.client_id)
     if db_user.id != current_user.id and not current_user.is_super_admin() and not same_tenant_admin:
         raise HTTPException(403, "Not authorized")
     return add_absolute_image_url(db_user, request)
@@ -173,14 +176,15 @@ def delete_user(
         )
 
     # 1. Only SUPER_ADMIN can delete users across tenants.
-    if (
-        not current_user.is_super_admin()
-        and target_user.client_id != current_user.client_id
-    ):
-        raise HTTPException(
-            status_code=403,
-            detail="Not authorized to delete this user"
-        )
+    if not current_user.is_super_admin():
+        if not tenant_context.is_member(db, target_user, current_user.client_id):
+            raise HTTPException(status_code=403, detail="Not authorized to delete this user")
+        # Deleting removes the account everywhere, so it must belong to this tenant alone.
+        if tenant_context.tenant_ids_of(db, target_user) != [current_user.client_id]:
+            raise HTTPException(
+                status_code=403,
+                detail="This account also belongs to another organisation. Remove it from yours or deactivate it.",
+            )
 
     # 2. Only SUPER_ADMIN can delete another SUPER_ADMIN.
     if (

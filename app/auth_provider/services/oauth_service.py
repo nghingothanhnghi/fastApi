@@ -5,6 +5,8 @@ from sqlalchemy.orm import Session
 from app.user import user as crud_user
 from app.user.models.user import User
 from app.user.schemas.user import UserCreate
+from sqlalchemy.orm import object_session
+from app.user.services import tenant_context
 from app.user.utils.token import create_access_token
 from app.auth_provider.providers.base import OAuthUserInfo
 from app.auth_provider.services.identity_service import identity_service
@@ -57,7 +59,7 @@ class OAuthService:
         return crud_user.create_user(db, user_in, current_user=None)
 
     def _issue_token(self, user: User) -> dict:
-        access_token = create_access_token(data={"sub": user.username})
+        access_token = create_access_token(data=tenant_context.login_claims(object_session(user), user))
         return {"access_token": access_token, "token_type": "bearer"}
 
 

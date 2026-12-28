@@ -11,6 +11,8 @@ from app.user.enums.role_enum import RoleEnum
 from app.user.services.role_service import RoleService 
 from app.user.models.role import Role
 from app.user.models.user_role import UserRole
+from app.user.services import tenant_context
+from app.hydro_system.models.device import HydroDevice
 from app.user.schemas.user import UserCreate, UserUpdate
 from app.user.utils.security import hash_password
 from datetime import datetime
@@ -43,15 +45,15 @@ def get_user_by_username(db: Session, username: str):
     )
 
 def get_users_by_client(db: Session, client_id: str, skip: int = 0, limit: int = 100):
-    return (
+    users = (
         db.query(User)
         .options(joinedload(User.user_roles).joinedload(UserRole.role))  # Optional: eager load roles
-        .filter(User.client_id == client_id)
+        .filter(User.id.in_(tenant_context.member_ids(client_id)))
         .offset(skip)
         .limit(limit)
         .all()
     )
-
+    return [tenant_context.view_in(db, u, client_id) for u in users]
 
 def get_user_by_email(db: Session, email: str):
     return db.query(User).filter(User.email == email).first()
@@ -219,6 +221,26 @@ def update_user(db: Session, user_id: int, user_update: UserUpdate):
     return user
 
 
+def _hand_over_guest_devices(db: Session, user: User) -> None:
+    """Deleting an account cascades to its devices. Those of OTHER tenants are first given to that tenant."""
+    rows = db.query(HydroDevice.client_id).join(Client, Client.id == HydroDevice.client_id).filter(
+        HydroDevice.user_id == user.id, HydroDevice.client_id != user.home_client_id
+    ).distinct().all()
+    for (client_id,) in rows:
+        tenant = db.get(Client, client_id)
+        heirs = db.query(User).filter(User.id.in_(tenant_context.member_ids(client_id)), User.id != user.id).all()
+        heirs.sort(key=lambda u: (
+            u.id != tenant.owner_user_id,
+            not any(r.name == RoleEnum.ADMIN.value for r in tenant_context.roles_in(db, u, client_id)),
+            not u.is_active, u.id,
+        ))
+        if not heirs:
+            raise ValueError("This account owns devices of another organisation that has nobody to take them over.")
+        db.query(HydroDevice).filter(HydroDevice.user_id == user.id, HydroDevice.client_id == client_id) \
+            .update({HydroDevice.user_id: heirs[0].id}, synchronize_session=False)
+    db.expire(user, ["devices_hydro"])          # otherwise the cascade still sees the handed-over rows
+
+
 def delete_user(db: Session, user_id: int):
 
     user = get_user(db, user_id)
@@ -236,22 +258,14 @@ def delete_user(db: Session, user_id: int):
         if remaining == 0:
             raise ValueError("Cannot delete the last remaining Super Admin.")
 
-    if user.is_admin():
-        others = (
-            db.query(User.id)
-            .join(UserRole, UserRole.user_id == User.id)
-            .join(Role, Role.id == UserRole.role_id)
-            .filter(User.client_id == user.client_id, User.is_active.is_(True), User.id != user_id,
-                    Role.name.in_([RoleEnum.ADMIN, RoleEnum.SUPER_ADMIN]))
-            .first()
-        )
-        if others is None:
-            raise ValueError("Cannot delete the last admin of this tenant.")
+    if tenant_context.is_only_admin_somewhere(db, user):
+        raise ValueError("Cannot delete the last admin of this tenant.")
 
     total_users = db.query(User).count()
     if total_users <= 1:
         raise ValueError("Cannot delete the only remaining user in the system.")
 
+    _hand_over_guest_devices(db, user)
     db.delete(user)
     db.commit()
     return user

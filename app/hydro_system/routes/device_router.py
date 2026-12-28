@@ -9,6 +9,7 @@ from app.user.utils.token import get_current_user
 from app.user.utils.role_requirements import require_roles
 from app.user.enums.role_enum import RoleEnum
 from app.user.models.user import User
+from app.hydro_system.models.device import HydroDevice
 from app.hydro_system.schemas.device import (
     HydroDeviceCreate, HydroDeviceUpdate, HydroDeviceOut
 )
@@ -39,7 +40,9 @@ def get_devices(
         return device_controller.get_all_devices(db, skip=skip, limit=limit)
 
     if user_id is not None:
-        return [d for d in device_controller.get_devices_by_user(db, user_id) if d.client_id == current_user.client_id]
+        return db.query(HydroDevice).filter(
+            HydroDevice.user_id == user_id, HydroDevice.client_id == current_user.client_id
+        ).all()
 
     resolve_client_id(current_user, client_id)   # 404 for another tenant
 

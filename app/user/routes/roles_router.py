@@ -15,7 +15,8 @@ from app.user.utils.role_requirements import require_roles
 from app.user.models.user import User
 from app.user.services.role_service import RoleService
 from app.user.services.member_service import member_service
-from app.user.utils.tenant import TENANT_ASSIGNABLE_ROLES, ensure_same_tenant
+from app.user.utils.tenant import TENANT_ASSIGNABLE_ROLES
+from app.user.services import tenant_context
 from app.user.schemas.role import (
     RoleCreate, RoleUpdate, RoleOut, RoleWithUsers,
     UserRoleCreate, UserRoleOut, UserRoleWithDetails,
@@ -184,10 +185,13 @@ def get_user_roles(
         target = role_service.db.get(User, user_id)
         if target is None:
             raise HTTPException(status_code=404, detail="User not found")
-        ensure_same_tenant(current_user, target.client_id)
+        if current_user.is_super_admin():
+            return target.home_roles
+        if not tenant_context.is_member(role_service.db, target, current_user.client_id):
+            raise HTTPException(status_code=404, detail="Not found")
+        return tenant_context.roles_in(role_service.db, target, current_user.client_id)
 
-    roles = role_service.get_user_roles(user_id)
-    return roles
+    return current_user.roles
 
 @router.get("/{role_id}/users", response_model=List[UserWithRoles])
 def get_users_with_role(
@@ -198,7 +202,12 @@ def get_users_with_role(
     """Get the users with a specific role (Admin: your tenant only; Super Admin: all tenants)"""
     users = role_service.get_users_with_role(role_id)
     if not current_user.is_super_admin():
-        users = [u for u in users if u.client_id == current_user.client_id]
+        db, tenant_id = role_service.db, current_user.client_id
+        members = db.query(User).filter(User.id.in_(tenant_context.member_ids(tenant_id))).all()
+        users = [
+            tenant_context.view_in(db, u, tenant_id) for u in members
+            if any(r.id == role_id for r in tenant_context.roles_in(db, u, tenant_id))
+        ]
     return users
 
 # Bulk Operations (every pair goes through the same tenant checks as the single endpoints)
@@ -280,8 +289,7 @@ def get_my_roles(
     current_user: User = Depends(get_current_user)
 ):
     """Get current user's roles"""
-    roles = role_service.get_user_roles(current_user.id)
-    return roles
+    return current_user.roles
 
 @router.get("/my/permissions")
 def get_my_permissions(

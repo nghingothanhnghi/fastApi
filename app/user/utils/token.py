@@ -13,6 +13,7 @@ from app.database import get_db
 from app.user import user as crud_user
 from app.user.models.user import User
 from app.user.models.client import Client
+from app.user.services import tenant_context
 
 # Load environment variables
 load_dotenv()
@@ -45,6 +46,20 @@ def _ensure_tenant_active(db: Session, user: User) -> None:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="This tenant is suspended")
 
 
+def apply_selected_tenant(db: Session, user: User, payload: dict) -> None:
+    """Honour the token's tenant ("cid"), only while the person is still a member of it."""
+    selected = payload.get("cid") or user.home_client_id
+    if selected != user.home_client_id and not tenant_context.is_member(db, user, selected):
+        # Never fall back to the home tenant: the caller would write there believing it is the selected one.
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="You are no longer a member of the selected tenant. Sign in again.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    tenant_context.act_in(db, user, selected)
+    user.__dict__["_is_actor"] = True
+
+
 def get_current_user(
         token: str = Depends(oauth2_scheme), 
         db: Session = Depends(get_db)
@@ -70,6 +85,7 @@ def get_current_user(
     user = crud_user.get_user_by_username(db, username)
     if not user or not user.is_active:
         raise credentials_exception
+    apply_selected_tenant(db, user, payload)
     _ensure_tenant_active(db, user)
     return user
 
@@ -95,6 +111,7 @@ def get_current_user_optional(request: Request, db: Session = Depends(get_db)) -
     if user is not None and not user.is_active:
         return None
     if user is not None:
+        apply_selected_tenant(db, user, payload)
         _ensure_tenant_active(db, user)
     return user
 

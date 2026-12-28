@@ -1,7 +1,9 @@
 # app/hydro_system/services/device_service.py
 # Service class for managing hydro devices (ESP32)
 
-from sqlalchemy import or_
+from sqlalchemy import and_, or_, select
+from app.user.models.client import Client
+from app.user.models.user import User
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
 from fastapi import HTTPException
@@ -110,14 +112,29 @@ class HydroDeviceService:
 
     def get_devices_by_user(self, db: Session, user_id: int) -> List[HydroDevice]:
         logger.debug(f"Fetching devices for user ID: {user_id}")
-        return db.query(HydroDevice).filter(HydroDevice.user_id == user_id).all()
+        query = db.query(HydroDevice).filter(HydroDevice.user_id == user_id)
+        user = db.get(User, user_id)      # in a request this is the signed-in instance, with its selected tenant
+        if user is not None and not user.is_super_admin():
+            query = query.filter(self._personal(user))
+        return query.all()
+
+    @staticmethod
+    def _personal(user):
+        """Which of the person's own devices belong to the tenant they are acting in."""
+        if getattr(user, "is_guest", False):
+            return HydroDevice.client_id == user.client_id
+        return or_(
+            HydroDevice.client_id.is_(None),
+            HydroDevice.client_id == user.client_id,
+            HydroDevice.client_id.not_in(select(Client.id)),     # legacy value that is not a tenant
+        )
 
     def _visible_to(self, db: Session, user):
         """Own devices plus the tenant's devices; the platform super admin sees all."""
         query = db.query(HydroDevice)
         if user.is_super_admin():
             return query
-        mine = HydroDevice.user_id == user.id
+        mine = and_(HydroDevice.user_id == user.id, self._personal(user))
         if user.client_id:
             mine = or_(mine, HydroDevice.client_id == user.client_id)
         return query.filter(mine)

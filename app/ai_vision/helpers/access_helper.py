@@ -34,7 +34,7 @@ def ensure_hydro_device_access(info: Optional[Dict[str, Any]], current_user: Use
         raise HTTPException(status_code=404, detail="Hydro device not found")
     if current_user.is_super_admin():
         return
-    if info.get("user_id") == current_user.id:
+    if current_user.owns_personally(info.get("user_id"), info.get("client_id")):
         return
     cid = info.get("client_id")
     if cid is not None and cid == current_user.client_id:
@@ -51,7 +51,7 @@ def ensure_hydro_batch_access(info: Optional[Dict[str, Any]], current_user: User
         return
     if info.get("zone_id") is None:
         raise HTTPException(status_code=403, detail="Batch has no zone; ownership cannot be verified")
-    if info.get("zone_user_id") == current_user.id:
+    if current_user.owns_personally(info.get("zone_user_id"), info.get("zone_client_id")):
         return
     cid = info.get("zone_client_id")
     if cid is not None and cid == current_user.client_id:

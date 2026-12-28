@@ -1,9 +1,10 @@
 # app/user/services/invite_service.py
 # Staff invitations. A tenant admin invites an e-mail address with a role; the invitee opens the mailed link,
-# picks a username and password, and becomes a member of THAT tenant only.
+# picks a username and password, and becomes a member of that tenant.
 #
-#   create_invite  -> (invite, clear_token, tenant); (None, None, tenant) when the e-mail already has an account in
-#                     ANOTHER tenant, so an admin cannot learn which e-mails exist elsewhere. The router answers the same.
+#   create_invite  -> (invite, clear_token, tenant). The answer is the same whether or not the e-mail already has an
+#                     account elsewhere, so an admin cannot learn that.
+#   accept_as_existing -> a signed-in account with that e-mail joins the tenant
 #   lookup_invite  -> what the accept screen shows (e-mail, tenant name, role)
 #   accept_invite  -> creates the user inside the invite's tenant, single use, atomic
 #
@@ -20,9 +21,11 @@ from sqlalchemy.orm import Session
 
 from app.user.models.client import Client
 from app.user.models.invite import UserInvite
+from app.user.models.membership import Membership, MembershipRole
 from app.user.models.role import Role
 from app.user.models.user import User
 from app.user.models.user_role import UserRole
+from app.user.services import tenant_context
 from app.user.utils.security import hash_password
 from app.user.utils.tenant import TENANT_ASSIGNABLE_ROLES, resolve_client_id
 
@@ -88,9 +91,9 @@ class InviteService:
 
         existing = db.scalar(select(User).where(func.lower(User.email) == email))
         if existing is not None:
-            if existing.client_id == tenant_id:
+            # An account from another tenant is invited like anyone else; it accepts while signed in.
+            if tenant_context.is_member(db, existing, tenant_id):
                 raise InviteConflict("This person is already a member of the tenant")
-            return None, None, tenant                      # account in another tenant: stay silent
 
         now = _now()
         sent_today = db.scalar(
@@ -151,6 +154,47 @@ class InviteService:
         return InviteService._load_usable(db, token)
 
     @staticmethod
+    def has_account(db: Session, email: str) -> bool:
+        return db.scalar(select(User.id).where(func.lower(User.email) == email)) is not None
+
+    @staticmethod
+    def accept_as_existing(db: Session, token: str, user: User) -> Client:
+        """A signed-in person joins another tenant. Needs both the mailed token and the matching account."""
+        row, tenant = InviteService._load_usable(db, token)
+        if normalize_email(user.email) != row.email:
+            raise InviteError("This invitation was sent to a different e-mail address")
+        role = db.scalar(select(Role).where(Role.name == row.role_name, Role.is_active.is_(True)))
+        if role is None or role.name not in TENANT_ASSIGNABLE_ROLES:
+            raise InviteError("Invalid or expired invitation")
+        if tenant_context.is_member(db, user, tenant.id):
+            raise InviteConflict("You are already a member of this organisation")
+        now = _now()
+        try:
+            claimed = _run(db, update(UserInvite).where(
+                UserInvite.id == row.id, UserInvite.accepted_at.is_(None), UserInvite.revoked_at.is_(None),
+                UserInvite.expires_at > now,
+            ).values(accepted_at=now)).rowcount
+            if claimed != 1:
+                raise InviteError("Invalid or expired invitation")
+            membership = Membership(user_id=user.id, client_id=tenant.id)
+            db.add(membership)
+            db.flush()
+            db.add(MembershipRole(
+                membership_id=membership.id, role_id=role.id, assigned_by=row.invited_by_id or user.id,
+                assigned_at=datetime.utcnow(),
+            ))
+            if role.name == "admin" and tenant.owner_user_id is None:
+                tenant.owner_user_id = user.id
+            db.commit()
+            return tenant
+        except IntegrityError:
+            db.rollback()
+            raise InviteConflict("You are already a member of this organisation")
+        except Exception:
+            db.rollback()
+            raise
+
+    @staticmethod
     def accept_invite(
         db: Session, token: str, username: str, password: str,
         first_name: Optional[str] = None, last_name: Optional[str] = None, phone_number: Optional[str] = None,
@@ -163,8 +207,8 @@ class InviteService:
         username = username.strip()
         if db.scalar(select(User.id).where(func.lower(User.username) == username.lower())) is not None:
             raise InviteConflict("Username already taken")
-        if db.scalar(select(User.id).where(func.lower(User.email) == row.email)) is not None:
-            raise InviteError("Invalid or expired invitation")
+        if InviteService.has_account(db, row.email):
+            raise InviteConflict("An account with this e-mail already exists. Sign in to accept the invitation.")
 
         now = _now()
         try:

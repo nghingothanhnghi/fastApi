@@ -30,6 +30,7 @@ class InviteLookupOut(BaseModel):
     email: str
     tenant_name: str
     role: str
+    existing_account: bool = False   # True: sign in, then POST /invites/accept-existing
 
 
 class InviteAccept(BaseModel):
