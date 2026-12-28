@@ -5,8 +5,10 @@
 __pycache__/
 *.pyc
 
-# pytest logs
+# pytest logs and cache
 logs/
+*.log
+.pytest_cache/
 
 # environment variables
 .env
