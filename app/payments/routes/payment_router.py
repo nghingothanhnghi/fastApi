@@ -2,7 +2,9 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from typing import Optional, List
 from datetime import datetime
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
+from app.user.models.client import Client
 from app.database import get_db
 from app.payments.schemas.payment import PaymentCreate, PaymentUpdate, PaymentOut, StripePaymentCreate, StripePaymentResponse, PaginatedPayments
 from app.payments.controllers import payment_controller
@@ -158,6 +160,17 @@ def get_user_payments(
         # Only SUPER_ADMIN or the user themselves can view their payments
         raise HTTPException(status_code=403, detail="Not authorized to view this user's payments")
 
+    visible = None
+    if not is_super_admin:       # payments taken for another tenant stay with that tenant
+        visible = PaymentTransaction.client_id == current_user.client_id
+        if current_user.owns_personally(user_id, None):     # their own, at home: also rows naming no tenant
+            visible = or_(
+                visible,
+                PaymentTransaction.client_id.is_(None),
+                PaymentTransaction.client_id == current_user.home_client_id,
+                PaymentTransaction.client_id.not_in(select(Client.id)),
+            )
+
     payments = payment_controller.get_user_payments(
         db=db,
         user_id=user_id,
@@ -167,12 +180,8 @@ def get_user_payments(
         end_date=end_date,
         limit=limit,
         offset=offset,
+        visible=visible,
     )
-    if not is_super_admin:       # payments taken for another tenant stay with that tenant
-        payments = [
-            pay for pay in payments
-            if pay.client_id == current_user.client_id or current_user.owns_personally(user_id, pay.client_id)
-        ]
     return {"results": payments, "total": len(payments)}
 
 

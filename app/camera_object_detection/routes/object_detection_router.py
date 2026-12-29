@@ -859,7 +859,8 @@ async def websocket_endpoint(websocket: WebSocket, token: Optional[str] = Query(
                         continue
 
                     # Run detection
-                    results = detector.detect_objects(img)
+                    # Off the event loop: otherwise a client that keeps sending starves the access check.
+                    results = await run_in_threadpool(detector.detect_objects, img)
 
                     # Enhance with hardware info
                     try:

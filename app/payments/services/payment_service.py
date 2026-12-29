@@ -46,8 +46,11 @@ class PaymentService:
         end_date: Optional[datetime] = None,
         limit: Optional[int] = None,
         offset: Optional[int] = None,
+        visible=None,
     ) -> List[PaymentTransaction]:
         query = db.query(PaymentTransaction).filter(PaymentTransaction.user_id == user_id)
+        if visible is not None:          # before limit/offset, so pages are full
+            query = query.filter(visible)
         query = apply_payment_filters(query, status, provider, start_date, end_date, limit, offset)
         return query.all()
 

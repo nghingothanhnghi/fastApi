@@ -37,7 +37,7 @@ def create_access_token(data: dict, expires_delta: timedelta = None):
     to_encode.update({"exp": expire})
     return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
 
-def _ensure_tenant_active(db: Session, user: User) -> None:
+def ensure_tenant_active(db: Session, user: User) -> None:
     """A suspended tenant cannot use the API. The platform super admin is never locked out."""
     if user.is_super_admin():
         return
@@ -86,7 +86,7 @@ def get_current_user(
     if not user or not user.is_active:
         raise credentials_exception
     apply_selected_tenant(db, user, payload)
-    _ensure_tenant_active(db, user)
+    ensure_tenant_active(db, user)
     return user
 
 
@@ -112,7 +112,7 @@ def get_current_user_optional(request: Request, db: Session = Depends(get_db)) -
         return None
     if user is not None:
         apply_selected_tenant(db, user, payload)
-        _ensure_tenant_active(db, user)
+        ensure_tenant_active(db, user)
     return user
 
 

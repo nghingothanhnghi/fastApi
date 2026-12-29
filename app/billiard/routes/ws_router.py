@@ -13,7 +13,7 @@ from app.billiard import config
 from app.billiard.services.realtime import get_realtime
 from app.database import SessionLocal
 from app.user import user as crud_user
-from app.user.utils.token import ALGORITHM, SECRET_KEY, apply_selected_tenant
+from app.user.utils.token import ALGORITHM, SECRET_KEY, apply_selected_tenant, ensure_tenant_active
 
 logger = logging.getLogger(__name__)
 from fastapi import HTTPException
@@ -41,6 +41,7 @@ def _resolve_room(token: Optional[str], requested_club: Optional[str]) -> tuple[
             return None, "Invalid token"
         try:
             apply_selected_tenant(db, user, payload)
+            ensure_tenant_active(db, user)
             require_module("billiard")(current_user=user, db=db)
         except HTTPException as e:
             return None, str(e.detail)

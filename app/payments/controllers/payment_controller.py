@@ -52,6 +52,7 @@ def get_user_payments(
     end_date: datetime | None = None,
     limit: int | None = None,
     offset: int | None = None,
+    visible=None,
 ):
     return payment_service.get_payments_by_user(
         db,
@@ -62,6 +63,7 @@ def get_user_payments(
         end_date=end_date,
         limit=limit,
         offset=offset,
+        visible=visible,
     )
 
 def get_all_payments(db, status=None, provider=None, start_date=None, end_date=None, limit=None, offset=None):

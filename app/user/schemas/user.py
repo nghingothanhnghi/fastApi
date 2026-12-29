@@ -51,6 +51,7 @@ class UserOut(UserBase):
     updated_at: Optional[datetime]
     created_by_id: Optional[int] = None  # ✅ Add this to expose who created the user
     created_by: Optional[UserOutLite] = None  # ✅ full created_by user
+    is_guest: bool = False  # listed/acting in a tenant other than the home one
 
     model_config = {
         "from_attributes": True

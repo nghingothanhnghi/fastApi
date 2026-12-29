@@ -267,3 +267,27 @@ def test_host_does_not_see_who_created_a_guest(client, mails, db):
     join(client, mails, "boss", "amy")
     r = client.get(f"/users/{uid(db, 'amy')}", headers=login(client, "boss"))
     assert r.status_code == 200 and r.json()["created_by"] is None
+
+
+def test_permissions_follow_the_selected_tenant(client, mails, db):
+    join(client, mails, "boss", "anna", role="manager")
+
+    def permissions(headers):
+        return set(client.get("/roles/my/permissions", headers=headers).json()["permissions"])
+
+    home = permissions(login(client, "anna"))                   # admin of Farm A
+    assert {"tenant.update", "members.manage", "tenant.domain.manage", "billiard.manage"} <= home
+    there = permissions(switch(client, login(client, "anna"), "B"))
+    assert {"billiard.manage", "product.manage", "billiard.billing_review.resolve"} <= there
+    assert not there & {"tenant.update", "members.manage", "tenant.domain.manage", "cms.content.edit"}
+
+    listed = {u["username"]: u["is_guest"] for u in client.get("/users", headers=login(client, "boss")).json()}
+    assert listed == {"boss": False, "bill": False, "anna": True}
+
+
+def test_a_switched_off_module_grants_no_permission(client, db):
+    db.get(Client, "A").modules = "[]"
+    db.commit()
+    granted = set(client.get("/roles/my/permissions", headers=login(client, "anna")).json()["permissions"])
+    assert "members.manage" in granted
+    assert not granted & {"billiard.manage", "product.manage", "cms.content.edit", "billiard.billing_review.view"}

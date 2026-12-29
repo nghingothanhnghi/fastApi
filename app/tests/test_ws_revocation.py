@@ -9,6 +9,7 @@ from starlette.websockets import WebSocketDisconnect
 import app.init_db  # noqa: F401
 from app.billiard.services.realtime import InProcessRealtime, set_realtime
 from app.tests.test_tenant_context import (Session, client, db, join, login, mails, switch, uid)  # noqa: F401
+from app.user.models.client import Client
 from app.user.utils import ws_revocation
 
 # the route packages export a `router` under some of these module names
@@ -98,3 +99,26 @@ def test_screen_stream_closes_and_stops(monkeypatch):
         state["revoked"] = True
         assert until_closed(socket).reason == "Removed"
     assert calls == ["start", "stop"]
+
+
+@pytest.mark.parametrize("when", ["before", "after"])
+def test_billiard_socket_refuses_a_suspended_tenant(client, db, Session, monkeypatch, when):
+    monkeypatch.setattr(billiard_ws, "SessionLocal", Session)
+    previous = set_realtime(InProcessRealtime())
+    try:
+        token = login(client, "bill")["Authorization"].split()[1]
+
+        def suspend():
+            db.get(Client, "B").is_active = False
+            db.commit()
+
+        if when == "before":
+            suspend()
+        with app_with(billiard_ws.router).websocket_connect(f"/ws/billiard?token={token}") as socket:
+            if when == "after":
+                assert socket.receive_json()["type"] == "ready"
+                suspend()
+            closed = until_closed(socket)
+        assert closed.code == 1008 and "suspended" in closed.reason
+    finally:
+        set_realtime(previous)

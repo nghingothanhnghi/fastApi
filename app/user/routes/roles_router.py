@@ -11,11 +11,13 @@ import logging
 
 from app.database import get_db
 from app.user.utils.token import get_current_user
+from app.user.utils.permission_catalog import granted_permissions
 from app.user.utils.role_requirements import require_roles
 from app.user.models.user import User
 from app.user.services.role_service import RoleService
 from app.user.services.member_service import member_service
-from app.user.utils.tenant import TENANT_ASSIGNABLE_ROLES
+from app.user.models.client import Client
+from app.user.utils.tenant import KNOWN_MODULES, TENANT_ASSIGNABLE_ROLES, load_modules
 from app.user.services import tenant_context
 from app.user.schemas.role import (
     RoleCreate, RoleUpdate, RoleOut, RoleWithUsers,
@@ -294,9 +296,11 @@ def get_my_roles(
 @router.get("/my/permissions")
 def get_my_permissions(
     role_service: RoleService = Depends(get_role_service),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
 ):
-    permissions = set()
+    tenant = db.get(Client, current_user.client_id)
+    permissions = granted_permissions(current_user, KNOWN_MODULES if tenant is None else load_modules(tenant.modules))
     for role in current_user.roles:
         permissions.update(role_service.get_role_permissions_list(role.id))
     return {"permissions": list(permissions)}
