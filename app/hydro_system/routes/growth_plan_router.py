@@ -18,9 +18,10 @@ from app.hydro_system.services.growth_plan_service import (
     PlanNameConflictError,
 )
 from app.hydro_system.services.growth_stage_service import growth_stage_service
-from app.hydro_system.helpers.access import visible_device_ids
+from app.hydro_system.helpers.access import batch_scope
 from app.user.models.user import User
 from app.user.utils.token import get_current_user
+from app.user.utils.library_access import LIBRARY_ADMIN
 from app.core.logging_config import get_logger
 
 logger = get_logger(__name__)
@@ -43,10 +44,10 @@ def _out(plan, counts: dict) -> GrowthPlanOut:
 
 
 def _out_single(db: Session, plan, user: User) -> GrowthPlanOut:
-    return _out(plan, growth_plan_service.get_batch_counts(db, [plan.id], visible_device_ids(db, user)))
+    return _out(plan, growth_plan_service.get_batch_counts(db, [plan.id], batch_scope(db, user)))
 
 
-@router.post("/", response_model=GrowthPlanOut)
+@router.post("/", response_model=GrowthPlanOut, dependencies=LIBRARY_ADMIN)
 def create_growth_plan(plan_in: GrowthPlanCreate, db: Session = Depends(get_db),
                        current_user: User = Depends(get_current_user)):
     """The first plan for a plant automatically becomes its default."""
@@ -64,7 +65,7 @@ def create_growth_plan(plan_in: GrowthPlanCreate, db: Session = Depends(get_db),
 def get_growth_plans_by_plant(plant_id: int, db: Session = Depends(get_db),
                               current_user: User = Depends(get_current_user)):
     plans = growth_plan_service.get_plans_by_plant(db, plant_id)
-    counts = growth_plan_service.get_batch_counts(db, [p.id for p in plans], visible_device_ids(db, current_user))
+    counts = growth_plan_service.get_batch_counts(db, [p.id for p in plans], batch_scope(db, current_user))
     return [_out(p, counts) for p in plans]
 
 
@@ -104,7 +105,7 @@ def validate_growth_plan(plan_id: int, db: Session = Depends(get_db)):
     return growth_stage_service.get_plan_issues(db, plan_id)
 
 
-@router.post("/{plan_id}/duplicate", response_model=GrowthPlanOut, status_code=201)
+@router.post("/{plan_id}/duplicate", response_model=GrowthPlanOut, status_code=201, dependencies=LIBRARY_ADMIN)
 def duplicate_growth_plan(
     plan_id: int,
     body: GrowthPlanDuplicate = GrowthPlanDuplicate(),
@@ -121,7 +122,7 @@ def duplicate_growth_plan(
     return _out_single(db, plan, current_user)
 
 
-@router.put("/{plan_id}", response_model=GrowthPlanOut)
+@router.put("/{plan_id}", response_model=GrowthPlanOut, dependencies=LIBRARY_ADMIN)
 def update_growth_plan(plan_id: int, updates: GrowthPlanUpdate, db: Session = Depends(get_db),
                        current_user: User = Depends(get_current_user)):
     try:
@@ -135,7 +136,7 @@ def update_growth_plan(plan_id: int, updates: GrowthPlanUpdate, db: Session = De
     return _out_single(db, plan, current_user)
 
 
-@router.delete("/{plan_id}")
+@router.delete("/{plan_id}", dependencies=LIBRARY_ADMIN)
 def delete_growth_plan(plan_id: int, db: Session = Depends(get_db)):
     try:
         deleted = growth_plan_service.delete_plan(db, plan_id)

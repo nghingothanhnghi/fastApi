@@ -24,6 +24,10 @@ class PlantBatch(Base):
     current_stage = relationship("GrowthStage")
     device = relationship("HydroDevice")
 
+    # Owning organisation. While a batch sits on a zone the zone's device decides
+    # (kept in step by plant_batch_service); this covers batches without a zone.
+    client_id = Column(String, nullable=True, index=True)
+
     start_date = Column(Date, nullable=False)
     status = Column(String(20), default="growing")
 

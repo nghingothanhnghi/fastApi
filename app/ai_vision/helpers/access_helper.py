@@ -43,14 +43,16 @@ def ensure_hydro_device_access(info: Optional[Dict[str, Any]], current_user: Use
 
 
 def ensure_hydro_batch_access(info: Optional[Dict[str, Any]], current_user: User) -> None:
-    """A batch has no tenant of its own; ownership is the owner of its zone
-    (device). Batches without a zone can't be verified -> admin only."""
+    """Ownership is the owner of the batch's zone (device); without a zone it is
+    the batch's own organisation, and unassigned batches are admin only."""
     if info is None:
         raise HTTPException(status_code=404, detail="Hydro batch not found")
     if current_user.is_super_admin():
         return
     if info.get("zone_id") is None:
-        raise HTTPException(status_code=403, detail="Batch has no zone; ownership cannot be verified")
+        if info.get("client_id") and info["client_id"] == current_user.client_id:
+            return
+        raise HTTPException(status_code=403, detail="Not authorized for this hydro batch")
     if current_user.owns_personally(info.get("zone_user_id"), info.get("zone_client_id")):
         return
     cid = info.get("zone_client_id")

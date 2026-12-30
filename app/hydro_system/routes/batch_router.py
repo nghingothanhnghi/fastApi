@@ -20,9 +20,10 @@ from app.hydro_system.services.growth_stage_service import (
 from app.hydro_system.services.growth_recipe_service import growth_recipe_service, RecipeTargetError
 from app.hydro_system.services.recipe_engine_service import recipe_engine_service
 from app.hydro_system.helpers.schedule_helper import get_local_today
-from app.hydro_system.helpers.access import require_batch, require_device, visible_device_ids
+from app.hydro_system.helpers.access import batch_scope, require_batch, require_device
 from app.user.models.user import User
 from app.user.utils.token import get_current_user
+from app.user.utils.library_access import LIBRARY_ADMIN
 
 from fastapi import Depends
 from app.user.utils.module_access import require_module
@@ -30,7 +31,7 @@ from app.user.utils.module_access import require_module
 router = APIRouter(dependencies=[Depends(require_module("hydro"))], prefix="/batches", tags=["Plant Batches"])
 
 # Plant Metadata Routes
-@router.post("/plants", response_model=PlantOut, tags=["Plants"])
+@router.post("/plants", response_model=PlantOut, tags=["Plants"], dependencies=LIBRARY_ADMIN)
 def create_plant(plant_in: PlantCreate, db: Session = Depends(get_db)):
     return plant_service.create_plant(db, plant_in)
 
@@ -44,17 +45,17 @@ def create_batch(batch_in: BatchCreate, db: Session = Depends(get_db),
                  current_user: User = Depends(get_current_user)):
     if batch_in.zone_id is not None:
         require_device(db, current_user, batch_in.zone_id)
-    elif not current_user.is_super_admin():
-        raise HTTPException(status_code=400, detail="A batch needs a zone")
+    elif not current_user.client_id:
+        raise HTTPException(status_code=400, detail="A batch needs a zone or an organisation")
     try:
-        batch = plant_batch_service.create_batch(db, batch_in)
+        batch = plant_batch_service.create_batch(db, batch_in, current_user.client_id)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return plant_batch_service.get_batch_detail(db, batch.id)
 
 @router.get("", response_model=List[BatchDetail])
 def get_batches(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    return plant_batch_service.get_all_batches_detail(db, visible_device_ids(db, current_user))
+    return plant_batch_service.get_all_batches_detail(db, batch_scope(db, current_user))
 
 @router.get("/{batch_id}", response_model=BatchDetail)
 def get_batch(batch_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
@@ -68,11 +69,8 @@ def get_batch(batch_id: int, db: Session = Depends(get_db), current_user: User =
 def update_batch(batch_id: int, batch_in: BatchUpdate, db: Session = Depends(get_db),
                  current_user: User = Depends(get_current_user)):
     require_batch(db, current_user, batch_id)
-    if "zone_id" in batch_in.model_fields_set:          # moving it: the target must be yours too
-        if batch_in.zone_id is not None:
-            require_device(db, current_user, batch_in.zone_id)
-        elif not current_user.is_super_admin():
-            raise HTTPException(status_code=400, detail="A batch needs a zone")
+    if batch_in.zone_id is not None:                    # moving it: the target must be yours too
+        require_device(db, current_user, batch_in.zone_id)
     # BatchUpdate (all fields optional) — BatchCreate wrongly required
     # plant_id and start_date on every PUT.
     try:
@@ -133,7 +131,7 @@ def set_batch_stage(batch_id: int, stage_id: int, db: Session = Depends(get_db),
     return {"message": f"Stage {stage.name} applied to batch {batch_id}"}
 
 # Growth Stage Routes
-@router.post("/stages", response_model=GrowthStageOut, tags=["Growth Stages"])
+@router.post("/stages", response_model=GrowthStageOut, tags=["Growth Stages"], dependencies=LIBRARY_ADMIN)
 def create_stage(stage_in: GrowthStageCreate, db: Session = Depends(get_db)):
     try:
         return growth_stage_service.create_stage(db, stage_in)
@@ -146,7 +144,7 @@ def create_stage(stage_in: GrowthStageCreate, db: Session = Depends(get_db)):
 def get_stages(plant_id: int, db: Session = Depends(get_db)):
     return growth_stage_service.get_stages_by_plant(db, plant_id)
 
-@router.put("/stages/{stage_id}", response_model=GrowthStageOut, tags=["Growth Stages"])
+@router.put("/stages/{stage_id}", response_model=GrowthStageOut, tags=["Growth Stages"], dependencies=LIBRARY_ADMIN)
 def update_stage(stage_id: int, updates: GrowthStageUpdate, db: Session = Depends(get_db)):
     try:
         stage = growth_stage_service.update_stage(db, stage_id, updates.dict(exclude_unset=True))
@@ -161,7 +159,7 @@ def update_stage(stage_id: int, updates: GrowthStageUpdate, db: Session = Depend
     db.refresh(stage)
     return stage
 
-@router.put("/stages/{stage_id}/with-recipes", response_model=GrowthStageOut, tags=["Growth Stages"])
+@router.put("/stages/{stage_id}/with-recipes", response_model=GrowthStageOut, tags=["Growth Stages"], dependencies=LIBRARY_ADMIN)
 def update_stage_with_recipes(
     stage_id: int,
     payload: GrowthStageWithRecipesUpdate,
@@ -184,7 +182,7 @@ def update_stage_with_recipes(
     db.refresh(stage)
     return stage
 
-@router.delete("/stages/{stage_id}", tags=["Growth Stages"])
+@router.delete("/stages/{stage_id}", tags=["Growth Stages"], dependencies=LIBRARY_ADMIN)
 def delete_stage(stage_id: int, db: Session = Depends(get_db)):
     try:
         success = growth_stage_service.delete_stage(db, stage_id)
@@ -195,7 +193,7 @@ def delete_stage(stage_id: int, db: Session = Depends(get_db)):
     return {"message": "Stage deleted"}
 
 # Growth Recipe Routes
-@router.post("/recipes", response_model=GrowthRecipeOut, tags=["Growth Recipes"])
+@router.post("/recipes", response_model=GrowthRecipeOut, tags=["Growth Recipes"], dependencies=LIBRARY_ADMIN)
 def create_recipe(recipe_in: GrowthRecipeCreate, db: Session = Depends(get_db)):
     try:
         recipe = growth_recipe_service.create_recipe(db, recipe_in)
@@ -206,7 +204,7 @@ def create_recipe(recipe_in: GrowthRecipeCreate, db: Session = Depends(get_db)):
     db.refresh(recipe)
     return recipe
 
-@router.put("/recipes/{recipe_id}", response_model=GrowthRecipeOut, tags=["Growth Recipes"])
+@router.put("/recipes/{recipe_id}", response_model=GrowthRecipeOut, tags=["Growth Recipes"], dependencies=LIBRARY_ADMIN)
 def update_recipe(recipe_id: int, updates: GrowthRecipeUpdate, db: Session = Depends(get_db)):
     try:
         recipe = growth_recipe_service.update_recipe(
@@ -222,7 +220,7 @@ def update_recipe(recipe_id: int, updates: GrowthRecipeUpdate, db: Session = Dep
     return recipe
 
 
-@router.delete("/recipes/{recipe_id}", tags=["Growth Recipes"])
+@router.delete("/recipes/{recipe_id}", tags=["Growth Recipes"], dependencies=LIBRARY_ADMIN)
 def delete_recipe(recipe_id: int, db: Session = Depends(get_db)):
     recipe = growth_recipe_service.get_recipe(db, recipe_id)
     if not recipe:

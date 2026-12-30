@@ -6,6 +6,7 @@
 from typing import Optional
 
 from fastapi import HTTPException
+from sqlalchemy import and_, or_
 from sqlalchemy.orm import Session
 
 from app.hydro_system.controllers.device_controller import _ensure_device_access
@@ -75,7 +76,19 @@ def require_batch(db: Session, user: User, batch_id: int) -> PlantBatch:
         raise HTTPException(status_code=404, detail="Batch not found")
     if user.is_super_admin():
         return batch
-    if batch.zone_id is None:
-        raise HTTPException(status_code=403, detail="Batch has no zone; ownership cannot be verified")
-    _require_through_device(batch.device, user)
+    if batch.zone_id is not None and batch.device is not None:
+        _ensure_device_access(batch.device, user)        # the zone decides, not the stored column
+    elif not (batch.client_id and batch.client_id == user.client_id):
+        raise HTTPException(status_code=403, detail="Not authorized for this batch")
     return batch
+
+
+def batch_scope(db: Session, user: User):
+    """SQL condition for the batches a user may see. None means no restriction."""
+    ids = visible_device_ids(db, user)
+    if ids is None:
+        return None
+    on_own_zone = PlantBatch.zone_id.in_(ids)
+    if not user.client_id:
+        return on_own_zone
+    return or_(on_own_zone, and_(PlantBatch.zone_id.is_(None), PlantBatch.client_id == user.client_id))

@@ -47,8 +47,8 @@ class HydroBatchClient:
             "species": plant.name if plant else "Unknown",
             "zone_id": batch.zone_id,  # == HydroDevice.id
             "status": batch.status,
-            # Owner of the zone = tenant owner of the batch (batches have no
-            # client_id of their own).
+            # The zone's owner is the batch's owner; client_id only matters without a zone.
+            "client_id": batch.client_id,
             "zone_location": zone.location if zone else None,
             "zone_client_id": zone.client_id if zone else None,
             "zone_user_id": zone.user_id if zone else None,

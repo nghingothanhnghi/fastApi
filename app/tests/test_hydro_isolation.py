@@ -47,7 +47,7 @@ def _farm(db, org, owner):
         "schedule": HydroSchedule(actuator_id=pump.id, start_time=__import__("datetime").time(8),
                                   end_time=__import__("datetime").time(9)),
         "session": IrrigationSession(actuator_id=pump.id, device_id=device.id, zone_id=device.id),
-        "batch": PlantBatch(plant_id=plant.id, plan_id=plan.id, zone_id=device.id, start_date=date.today()),
+        "batch": PlantBatch(plant_id=plant.id, plan_id=plan.id, zone_id=device.id, client_id=org, start_date=date.today()),
     }
     db.add_all(rows.values())
     db.add_all([SensorData(device_id=device.id, water_level=50 if org == "A" else 77),
@@ -219,3 +219,88 @@ def test_camera_module_shows_only_own_hydro_data(api, farms):
     setup = api.post(f"{base}/hydro-integration/location/Greenhouse/setup-inventory", headers=headers).json()
     assert {i["hydro_device_id"] for i in setup["items"]} == {b["device"]}
     assert a["device"] not in {i["hydro_device_id"] for i in setup["items"]}
+
+
+# ── batches without a zone ────────────────────────────────────────────
+def test_batch_without_a_zone_belongs_to_its_organisation(api, db, farms):
+    anna, boss = login(api, "anna"), login(api, "boss")
+    r = api.post("/batches", headers=anna, json={"plant_id": farms["A"]["plant"], "start_date": str(date.today())})
+    assert r.status_code == 200, r.text
+    batch = r.json()["id"]
+    assert db.get(PlantBatch, batch).client_id == "A"
+    assert batch in [x["id"] for x in api.get("/batches", headers=anna).json()]
+    assert batch not in [x["id"] for x in api.get("/batches", headers=boss).json()]
+    for method, body in (("get", None), ("put", {"status": "failed"}), ("delete", None)):
+        assert api.request(method.upper(), f"/batches/{batch}", headers=boss, json=body).status_code == 403
+
+
+def test_owner_follows_the_zone_and_survives_leaving_it(api, db, farms):
+    a, headers = farms["A"], login(api, "anna")
+    r = api.put(f"/batches/{a['batch']}", headers=headers, json={"zone_id": None, "client_id": "B"})
+    assert r.status_code == 200, r.text
+    db.expire_all()
+    batch = db.get(PlantBatch, a["batch"])
+    assert (batch.zone_id, batch.client_id) == (None, "A")          # client_id from the body is ignored
+
+
+def test_unassigned_batch_is_platform_only(api, db, farms):
+    orphan = PlantBatch(plant_id=farms["A"]["plant"], plan_id=farms["A"]["plan"], start_date=date.today())
+    db.add(orphan)
+    db.commit()
+    for name, code in (("anna", 403), ("boss", 403), ("root", 200)):
+        assert api.get(f"/batches/{orphan.id}", headers=login(api, name)).status_code == code
+
+
+# ── shared library ────────────────────────────────────────────────────
+def _library_writes(plant, plan, stage, recipe):
+    stage_body = {"plan_id": plan, "plant_id": plant, "name": "x", "day_start": 90, "day_end": 99}
+    return [
+        ("post", "/batches/plants", {"name": "Basil"}),
+        ("post", "/growth-plans/", {"plant_id": plant, "name": "Mine"}),
+        ("put", f"/growth-plans/{plan}", {"name": "Renamed"}),
+        ("post", f"/growth-plans/{plan}/duplicate", {}),
+        ("delete", f"/growth-plans/{plan}", None),
+        ("post", "/batches/stages", stage_body),
+        ("put", f"/batches/stages/{stage}", {"name": "Mine"}),
+        ("put", f"/batches/stages/{stage}/with-recipes", {"name": "Mine", "recipes": []}),
+        ("delete", f"/batches/stages/{stage}", None),
+        ("post", "/batches/recipes", {"stage_id": stage, "actuator_type": "pump", "action": "on"}),
+        ("put", f"/batches/recipes/{recipe}", {"action": "interval"}),
+        ("delete", f"/batches/recipes/{recipe}", None),
+    ]
+
+
+@pytest.fixture()
+def library(api, db, farms):
+    root, a = login(api, "root"), farms["A"]
+    stage = api.post("/batches/stages", headers=root,
+                     json={"plan_id": a["plan"], "plant_id": a["plant"], "name": "Seedling",
+                           "day_start": 0, "day_end": 10})
+    assert stage.status_code == 200, stage.text
+    recipe = api.post("/batches/recipes", headers=root,
+                      json={"stage_id": stage.json()["id"], "actuator_type": "pump", "action": "on",
+                            "start_time": "08:00:00", "end_time": "09:00:00"})
+    assert recipe.status_code == 200, recipe.text
+    return {"plant": a["plant"], "plan": a["plan"], "stage": stage.json()["id"], "recipe": recipe.json()["id"]}
+
+
+@pytest.mark.parametrize("member", ["anna", "amy", "boss", "bill"])
+def test_library_is_read_only_for_every_organisation(api, member, library):
+    headers = login(api, member)
+    for url in ("/batches/plants", f"/growth-plans/plant/{library['plant']}", f"/growth-plans/{library['plan']}",
+                f"/growth-plans/{library['plan']}/stages", f"/growth-plans/{library['plan']}/validation",
+                f"/batches/stages/plant/{library['plant']}"):
+        assert api.get(url, headers=headers).status_code == 200, url
+    allowed = [f"{m} {url}" for m, url, body in _library_writes(**library)
+               if api.request(m.upper(), url, headers=headers, json=body).status_code != 403]
+    assert allowed == []
+
+
+def test_system_administrator_can_edit_the_library(api, library):
+    headers = login(api, "root")
+    for method, url, body in _library_writes(**library)[:4]:
+        r = api.request(method.upper(), url, headers=headers, json=body)
+        assert r.status_code in (200, 201), f"{method} {url}: {r.status_code} {r.text}"
+    assert api.put(f"/batches/recipes/{library['recipe']}", headers=headers,
+                   json={"end_time": "10:00:00"}).status_code == 200
+    assert api.delete(f"/batches/recipes/{library['recipe']}", headers=headers).status_code == 200

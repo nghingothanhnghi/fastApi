@@ -5,6 +5,7 @@
 #   timeline. PlantBatch.plan_id says which plan a batch follows; all
 #   stage-progression lookups are scoped by plan_id (never plant_id).
 
+from app.hydro_system.models.device import HydroDevice
 from sqlalchemy.orm import Session, joinedload
 from datetime import date
 from typing import List, Optional
@@ -74,7 +75,8 @@ class PlantBatchService:
     # CRUD
     # ──────────────────────────────────────────────────────────────────────────
 
-    def create_batch(self, db: Session, batch_in: BatchCreate) -> PlantBatch:
+    def create_batch(self, db: Session, batch_in: BatchCreate,
+                     owner_client_id: Optional[str] = None) -> PlantBatch:
         """Raises ValueError (route -> 400) on invalid input."""
         data = batch_in.dict()
 
@@ -96,7 +98,8 @@ class PlantBatchService:
             status="growing",
         )
 
-        batch = PlantBatch(**data)
+        zone = db.get(HydroDevice, data["zone_id"]) if data.get("zone_id") is not None else None
+        batch = PlantBatch(**data, client_id=zone.client_id if zone else owner_client_id)
         db.add(batch)
         db.commit()
         db.refresh(batch)
@@ -143,6 +146,12 @@ class PlantBatchService:
         for key, value in updates.items():
             setattr(batch, key, value)
 
+        # Ownership follows the zone; a batch taken off its zone keeps that zone's owner
+        zone_id = new_zone if new_zone is not None else old_zone
+        zone = db.get(HydroDevice, zone_id) if zone_id is not None else None
+        if zone:
+            batch.client_id = zone.client_id
+
         # Force progression to re-resolve the stage and re-apply recipes
         if plan_changed or zone_changed:
             batch.current_stage_id = None
@@ -183,10 +192,10 @@ class PlantBatchService:
             device_location=batch.device.location if batch.device else None,
         )
 
-    def get_all_batches_detail(self, db: Session, device_ids: Optional[List[int]] = None) -> List[BatchDetail]:
+    def get_all_batches_detail(self, db: Session, scope=None) -> List[BatchDetail]:
         query = db.query(PlantBatch)
-        if device_ids is not None:
-            query = query.filter(PlantBatch.zone_id.in_(device_ids))
+        if scope is not None:                  # condition from helpers.access.batch_scope
+            query = query.filter(scope)
         batches = (
             query
             .options(
