@@ -5,6 +5,7 @@
 
 from datetime import datetime, timezone
 from typing import List, Optional, Tuple
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -12,11 +13,23 @@ from app.hydro_system.models.irrigation import (
     IrrigationSession,
     IrrigationSessionStatus,
 )
+from app.hydro_system.models.actuator import HydroActuator
 from app.hydro_system.models.flow_reading import HydroFlowReading
 from app.hydro_system.schemas.irrigation import IrrigationSessionStart
 from app.core.logging_config import get_logger
 
 logger = get_logger(__name__)
+
+
+def restrict_to_devices(query, device_ids: Optional[List[int]]):
+    """Keep sessions whose actuator and zone both sit on these devices (None = no limit)."""
+    if device_ids is None:
+        return query
+    return query.filter(
+        IrrigationSession.actuator_id.in_(
+            select(HydroActuator.id).where(HydroActuator.device_id.in_(device_ids))),
+        IrrigationSession.zone_id.in_(device_ids),
+    )
 
 
 class IrrigationSessionService:
@@ -149,8 +162,9 @@ class IrrigationSessionService:
         end_date: Optional[datetime] = None,
         page: int = 1,
         page_size: int = 20,
+        allowed_device_ids: Optional[List[int]] = None,
     ) -> Tuple[List[IrrigationSession], int]:
-        query = db.query(IrrigationSession)
+        query = restrict_to_devices(db.query(IrrigationSession), allowed_device_ids)
 
         if device_id:
             query = query.filter(IrrigationSession.device_id == device_id)

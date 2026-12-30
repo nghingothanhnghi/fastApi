@@ -271,12 +271,14 @@ _SUPER_ADMIN = [Depends(require_roles(RoleEnum.SUPER_ADMIN))]   # shared models 
 
 from starlette.concurrency import run_in_threadpool
 from app.user.utils.ws_auth import check_ws_access
+from app.user.utils.token import get_current_user
+from app.hydro_system.helpers.access import visible_device_ids
 from app.user.utils.ws_revocation import while_allowed
 
 router = APIRouter(prefix="/ws", tags=["Hardware Detection WebSocket"])
 
 
-def _get_location_status_safely(location: str):
+def _get_location_status_safely(location: str, token: str):
     """
     Open a short-lived DB session for exactly one query, then close it.
 
@@ -291,7 +293,9 @@ def _get_location_status_safely(location: str):
     """
     db = SessionLocal()
     try:
-        return hardware_detection_service.get_location_status(db, location)
+        # The token carries the selected organisation; only its hydro inventory is counted
+        allowed = visible_device_ids(db, get_current_user(token=token, db=db))
+        return hardware_detection_service.get_location_status(db, location, allowed)
     finally:
         db.close()
 
@@ -386,7 +390,7 @@ async def hardware_detection_websocket(
                 for location in location_list:
                     try:
                         # Send current location status
-                        status = _get_location_status_safely(location)
+                        status = _get_location_status_safely(location, token)
                         await detection_ws_manager.send_to_connection(connection_id, {
                             "type": "initial_location_status",
                             "location": location,
@@ -414,7 +418,7 @@ async def hardware_detection_websocket(
 
                             # Send current location status
                             try:
-                                status = _get_location_status_safely(location)
+                                status = _get_location_status_safely(location, token)
                                 await detection_ws_manager.send_to_connection(connection_id, {
                                     "type": "location_status",
                                     "location": location,
@@ -435,7 +439,7 @@ async def hardware_detection_websocket(
                         location = message.get("location")
                         if location:
                             try:
-                                status = _get_location_status_safely(location)
+                                status = _get_location_status_safely(location, token)
                                 await detection_ws_manager.send_to_connection(connection_id, {
                                     "type": "location_status",
                                     "location": location,

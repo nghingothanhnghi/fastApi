@@ -18,6 +18,9 @@ from app.hydro_system.services.growth_plan_service import (
     PlanNameConflictError,
 )
 from app.hydro_system.services.growth_stage_service import growth_stage_service
+from app.hydro_system.helpers.access import visible_device_ids
+from app.user.models.user import User
+from app.user.utils.token import get_current_user
 from app.core.logging_config import get_logger
 
 logger = get_logger(__name__)
@@ -39,12 +42,13 @@ def _out(plan, counts: dict) -> GrowthPlanOut:
     return out
 
 
-def _out_single(db: Session, plan) -> GrowthPlanOut:
-    return _out(plan, growth_plan_service.get_batch_counts(db, [plan.id]))
+def _out_single(db: Session, plan, user: User) -> GrowthPlanOut:
+    return _out(plan, growth_plan_service.get_batch_counts(db, [plan.id], visible_device_ids(db, user)))
 
 
 @router.post("/", response_model=GrowthPlanOut)
-def create_growth_plan(plan_in: GrowthPlanCreate, db: Session = Depends(get_db)):
+def create_growth_plan(plan_in: GrowthPlanCreate, db: Session = Depends(get_db),
+                       current_user: User = Depends(get_current_user)):
     """The first plan for a plant automatically becomes its default."""
     try:
         plan = growth_plan_service.create_plan(db, plan_in)
@@ -52,34 +56,36 @@ def create_growth_plan(plan_in: GrowthPlanCreate, db: Session = Depends(get_db))
         raise HTTPException(status_code=404, detail=str(e))
     except PlanNameConflictError as e:
         raise HTTPException(status_code=409, detail=str(e))
-    return _out_single(db, plan)
+    return _out_single(db, plan, current_user)
 
 
 # Declared before "/{plan_id}" routes; two-segment paths can't collide anyway.
 @router.get("/plant/{plant_id}", response_model=List[GrowthPlanOut])
-def get_growth_plans_by_plant(plant_id: int, db: Session = Depends(get_db)):
+def get_growth_plans_by_plant(plant_id: int, db: Session = Depends(get_db),
+                              current_user: User = Depends(get_current_user)):
     plans = growth_plan_service.get_plans_by_plant(db, plant_id)
-    counts = growth_plan_service.get_batch_counts(db, [p.id for p in plans])
+    counts = growth_plan_service.get_batch_counts(db, [p.id for p in plans], visible_device_ids(db, current_user))
     return [_out(p, counts) for p in plans]
 
 
 @router.get("/{plan_id}", response_model=GrowthPlanOut)
-def get_growth_plan(plan_id: int, db: Session = Depends(get_db)):
+def get_growth_plan(plan_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     plan = growth_plan_service.get_plan(db, plan_id)
     if not plan:
         raise HTTPException(status_code=404, detail="Growth plan not found")
-    return _out_single(db, plan)
+    return _out_single(db, plan, current_user)
 
 
 @router.get("/{plan_id}/stages", response_model=GrowthPlanWithStages)
-def get_growth_plan_with_stages(plan_id: int, db: Session = Depends(get_db)):
+def get_growth_plan_with_stages(plan_id: int, db: Session = Depends(get_db),
+                                current_user: User = Depends(get_current_user)):
     """The plan plus its stages (ordered by day_start) and each stage's recipes."""
     plan = growth_plan_service.get_plan(db, plan_id)
     if not plan:
         raise HTTPException(status_code=404, detail="Growth plan not found")
 
     stages = growth_stage_service.get_stages_by_plan(db, plan_id)
-    base = _out_single(db, plan).model_dump()
+    base = _out_single(db, plan, current_user).model_dump()
     return GrowthPlanWithStages(
         **base,
         stages=[GrowthStageOut.model_validate(s) for s in stages],
@@ -103,6 +109,7 @@ def duplicate_growth_plan(
     plan_id: int,
     body: GrowthPlanDuplicate = GrowthPlanDuplicate(),
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     """Deep-copies the plan with all its stages and recipes. The copy is never the default."""
     try:
@@ -111,11 +118,12 @@ def duplicate_growth_plan(
         raise HTTPException(status_code=409, detail=str(e))
     if not plan:
         raise HTTPException(status_code=404, detail="Growth plan not found")
-    return _out_single(db, plan)
+    return _out_single(db, plan, current_user)
 
 
 @router.put("/{plan_id}", response_model=GrowthPlanOut)
-def update_growth_plan(plan_id: int, updates: GrowthPlanUpdate, db: Session = Depends(get_db)):
+def update_growth_plan(plan_id: int, updates: GrowthPlanUpdate, db: Session = Depends(get_db),
+                       current_user: User = Depends(get_current_user)):
     try:
         plan = growth_plan_service.update_plan(db, plan_id, updates.dict(exclude_unset=True))
     except PlanNameConflictError as e:
@@ -124,7 +132,7 @@ def update_growth_plan(plan_id: int, updates: GrowthPlanUpdate, db: Session = De
         raise HTTPException(status_code=400, detail=str(e))
     if not plan:
         raise HTTPException(status_code=404, detail="Growth plan not found")
-    return _out_single(db, plan)
+    return _out_single(db, plan, current_user)
 
 
 @router.delete("/{plan_id}")

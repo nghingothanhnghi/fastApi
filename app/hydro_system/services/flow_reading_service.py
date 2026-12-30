@@ -68,10 +68,12 @@ class FlowReadingService:
         ]
         return self.get_latest_map_for_actuators(db, actuator_ids)
 
-    def get_latest_for_location(self, db: Session, location: str) -> Dict[int, float]:
+    def get_latest_for_location(self, db: Session, location: str,
+                                allowed_device_ids: Optional[List[int]] = None) -> Dict[int, float]:
         """Latest reading per actuator, across every device at a location."""
         device_ids = [
             d.id for d in db.query(HydroDevice.id).filter(HydroDevice.location == location).all()
+            if allowed_device_ids is None or d.id in allowed_device_ids     # location names repeat across tenants
         ]
         if not device_ids:
             return {}

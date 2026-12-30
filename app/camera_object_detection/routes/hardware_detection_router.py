@@ -25,6 +25,9 @@ from app.camera_object_detection.utils.events import (
 )
 
 from fastapi import Depends
+from app.hydro_system.helpers.access import require_actuator, require_device, visible_device_ids
+from app.user.models.user import User
+from app.user.utils.token import get_current_user
 from app.user.utils.module_access import require_module
 
 router = APIRouter(dependencies=[Depends(require_module("camera"))], prefix="/hardware-detection", tags=["Hardware Detection"])
@@ -176,11 +179,12 @@ async def validate_hardware_detection(
 @router.get("/location/{location}/status", response_model=LocationStatusResponse)
 async def get_location_status(
     location: str = Path(..., description="Location identifier"),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     """Get comprehensive hardware status for a location"""
     try:
-        status = hardware_detection_service.get_location_status(db, location)
+        status = hardware_detection_service.get_location_status(db, location, visible_device_ids(db, current_user))
         return status
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
@@ -190,15 +194,20 @@ async def get_location_status(
 @router.post("/inventory", response_model=LocationHardwareInventoryResponse)
 async def create_location_inventory(
     inventory_data: LocationHardwareInventoryCreate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     """Create expected hardware inventory for a location"""
+    if inventory_data.hydro_device_id is not None:      # a hydro link must point at your own hardware
+        require_device(db, current_user, inventory_data.hydro_device_id)
+    if inventory_data.hydro_actuator_id is not None:
+        require_actuator(db, current_user, inventory_data.hydro_actuator_id)
     try:
         inventory = hardware_detection_service.create_location_inventory(db, inventory_data)
         
-        # Broadcast inventory update
-        inventory_dict = inventory.dict() if hasattr(inventory, 'dict') else inventory.__dict__
-        asyncio.create_task(broadcast_inventory_updated(inventory_data.location, inventory_dict))
+        # Broadcast inventory update. Subscribers to a location may belong to any organisation,
+        # so only say that something changed.
+        asyncio.create_task(broadcast_inventory_updated(inventory_data.location, {"count": 1}))
         
         return inventory
     except Exception as e:
@@ -208,18 +217,17 @@ async def create_location_inventory(
 @router.post("/inventory/sync/{location}", response_model=List[LocationHardwareInventoryResponse])
 async def sync_location_inventory(
     location: str = Path(..., description="Location to sync inventory for"),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     """Automatically sync inventory with hydro devices at location"""
     try:
         inventory_items = hardware_detection_service.sync_location_inventory_with_hydro_devices(
-            db, location
+            db, location, visible_device_ids(db, current_user)
         )
         
         # Broadcast inventory sync update
-        inventory_dict = [item.dict() if hasattr(item, 'dict') else item.__dict__ for item in inventory_items]
         asyncio.create_task(broadcast_inventory_updated(location, {
-            "synced_items": inventory_dict,
             "count": len(inventory_items),
             "sync_type": "hydro_devices"
         }))
@@ -275,21 +283,22 @@ async def get_hardware_type_mapping():
 
 # Hydro System Integration Endpoints
 @router.get("/hydro-integration/locations", response_model=List[str])
-async def get_hydro_locations(db: Session = Depends(get_db)):
+async def get_hydro_locations(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     """Get all locations from hydro system"""
     from ..utils.hydro_integration import hydro_integration
-    return hydro_integration.get_hydro_locations(db)
+    return hydro_integration.get_hydro_locations(db, visible_device_ids(db, current_user))
 
 
 @router.get("/hydro-integration/location/{location}/health")
 async def get_location_health_report(
     location: str = Path(..., description="Location identifier"),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     """Get comprehensive health report for a location"""
     from ..utils.hydro_integration import hydro_integration
     try:
-        report = hydro_integration.get_location_health_report(db, location)
+        report = hydro_integration.get_location_health_report(db, location, visible_device_ids(db, current_user))
         return report
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
@@ -299,7 +308,8 @@ async def get_location_health_report(
 async def validate_location_hardware(
     location: str = Path(..., description="Location identifier"),
     hours_back: int = Query(24, ge=1, le=168, description="Hours to look back for detections"),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     """Validate detected hardware against expected hardware from hydro system"""
     from ..utils.hydro_integration import hydro_integration
@@ -318,7 +328,7 @@ async def validate_location_hardware(
         ).all()
         
         validation_report = hydro_integration.validate_detection_against_hydro_system(
-            db, location, recent_detections
+            db, location, recent_detections, visible_device_ids(db, current_user)
         )
         return validation_report
     except Exception as e:
@@ -326,11 +336,12 @@ async def validate_location_hardware(
 
 
 @router.get("/hydro-integration/camera-placement-suggestions")
-async def get_camera_placement_suggestions(db: Session = Depends(get_db)):
+async def get_camera_placement_suggestions(db: Session = Depends(get_db),
+                                           current_user: User = Depends(get_current_user)):
     """Get suggestions for optimal camera placement based on hydro device locations"""
     from ..utils.hydro_integration import hydro_integration
     try:
-        suggestions = hydro_integration.suggest_camera_placement(db)
+        suggestions = hydro_integration.suggest_camera_placement(db, visible_device_ids(db, current_user))
         return suggestions
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
@@ -339,12 +350,13 @@ async def get_camera_placement_suggestions(db: Session = Depends(get_db)):
 @router.post("/hydro-integration/location/{location}/setup-inventory")
 async def setup_location_inventory(
     location: str = Path(..., description="Location identifier"),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     """Automatically set up hardware inventory for a location based on hydro devices"""
     from ..utils.hydro_integration import hydro_integration
     try:
-        inventory_items = hydro_integration.auto_setup_location_inventory(db, location)
+        inventory_items = hydro_integration.auto_setup_location_inventory(db, location, visible_device_ids(db, current_user))
         return {
             "location": location,
             "inventory_items_created": len(inventory_items),

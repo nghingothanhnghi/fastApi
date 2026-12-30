@@ -12,6 +12,9 @@ from app.database import get_db
 from app.hydro_system.services.flow_reading_service import flow_reading_service
 from app.hydro_system.services.water_efficiency_service import water_efficiency_service
 from app.hydro_system.schemas.irrigation import FlowSensorStatisticsResponse
+from app.hydro_system.helpers.access import require_actuator
+from app.user.models.user import User
+from app.user.utils.token import get_current_user
 
 from fastapi import Depends
 from app.user.utils.module_access import require_module
@@ -26,6 +29,8 @@ def get_flow_sensor_statistics(
     start_date: Optional[datetime] = Query(None),
     end_date: Optional[datetime] = Query(None),
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
+    require_actuator(db, current_user, sensor_id)
     start, end = water_efficiency_service.resolve_range(range, start_date, end_date)
     return flow_reading_service.get_statistics(db, sensor_id, start, end)

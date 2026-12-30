@@ -20,6 +20,9 @@ from app.hydro_system.services.growth_stage_service import (
 from app.hydro_system.services.growth_recipe_service import growth_recipe_service, RecipeTargetError
 from app.hydro_system.services.recipe_engine_service import recipe_engine_service
 from app.hydro_system.helpers.schedule_helper import get_local_today
+from app.hydro_system.helpers.access import require_batch, require_device, visible_device_ids
+from app.user.models.user import User
+from app.user.utils.token import get_current_user
 
 from fastapi import Depends
 from app.user.utils.module_access import require_module
@@ -37,7 +40,12 @@ def get_plants(db: Session = Depends(get_db)):
 
 # Batch Routes
 @router.post("", response_model=BatchDetail)
-def create_batch(batch_in: BatchCreate, db: Session = Depends(get_db)):
+def create_batch(batch_in: BatchCreate, db: Session = Depends(get_db),
+                 current_user: User = Depends(get_current_user)):
+    if batch_in.zone_id is not None:
+        require_device(db, current_user, batch_in.zone_id)
+    elif not current_user.is_super_admin():
+        raise HTTPException(status_code=400, detail="A batch needs a zone")
     try:
         batch = plant_batch_service.create_batch(db, batch_in)
     except ValueError as e:
@@ -45,18 +53,26 @@ def create_batch(batch_in: BatchCreate, db: Session = Depends(get_db)):
     return plant_batch_service.get_batch_detail(db, batch.id)
 
 @router.get("", response_model=List[BatchDetail])
-def get_batches(db: Session = Depends(get_db)):
-    return plant_batch_service.get_all_batches_detail(db)
+def get_batches(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    return plant_batch_service.get_all_batches_detail(db, visible_device_ids(db, current_user))
 
 @router.get("/{batch_id}", response_model=BatchDetail)
-def get_batch(batch_id: int, db: Session = Depends(get_db)):
+def get_batch(batch_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    require_batch(db, current_user, batch_id)
     batch = plant_batch_service.get_batch_detail(db, batch_id)
     if not batch:
         raise HTTPException(status_code=404, detail="Batch not found")
     return batch
 
 @router.put("/{batch_id}", response_model=BatchDetail)
-def update_batch(batch_id: int, batch_in: BatchUpdate, db: Session = Depends(get_db)):
+def update_batch(batch_id: int, batch_in: BatchUpdate, db: Session = Depends(get_db),
+                 current_user: User = Depends(get_current_user)):
+    require_batch(db, current_user, batch_id)
+    if "zone_id" in batch_in.model_fields_set:          # moving it: the target must be yours too
+        if batch_in.zone_id is not None:
+            require_device(db, current_user, batch_in.zone_id)
+        elif not current_user.is_super_admin():
+            raise HTTPException(status_code=400, detail="A batch needs a zone")
     # BatchUpdate (all fields optional) — BatchCreate wrongly required
     # plant_id and start_date on every PUT.
     try:
@@ -74,7 +90,8 @@ def update_batch(batch_id: int, batch_in: BatchUpdate, db: Session = Depends(get
     return plant_batch_service.get_batch_detail(db, batch.id)
 
 @router.delete("/{batch_id}", status_code=204)
-def delete_batch(batch_id: int, db: Session = Depends(get_db)):
+def delete_batch(batch_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    require_batch(db, current_user, batch_id)
     success = plant_batch_service.delete_batch(db, batch_id)
 
     if not success:
@@ -83,10 +100,9 @@ def delete_batch(batch_id: int, db: Session = Depends(get_db)):
     return None
 
 @router.post("/{batch_id}/set-stage/{stage_id}")
-def set_batch_stage(batch_id: int, stage_id: int, db: Session = Depends(get_db)):
-    batch = plant_batch_service.get_batch(db, batch_id)
-    if not batch:
-        raise HTTPException(status_code=404, detail="Batch not found")
+def set_batch_stage(batch_id: int, stage_id: int, db: Session = Depends(get_db),
+                    current_user: User = Depends(get_current_user)):
+    batch = require_batch(db, current_user, batch_id)
 
     stage = growth_stage_service.get_stage(db, stage_id)
     if not stage:

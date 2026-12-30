@@ -13,13 +13,17 @@ from app.hydro_system.rules_engine import get_water_level_status, check_rules
 from app.hydro_system.services.threshold_service import threshold_service
 from app.hydro_system.services.automation_service import automation_service
 from app.hydro_system.services.device_service import hydro_device_service
+from app.hydro_system.controllers.device_controller import _ensure_device_access
 
 from app.core.logging_config import get_logger
 
 logger = get_logger(__name__)
 
-def get_latest_sensor_data(db: Session):
-    return db.query(SensorData).order_by(SensorData.created_at.desc()).limit(10).all()
+def get_latest_sensor_data(db: Session, device_ids=None):
+    query = db.query(SensorData)
+    if device_ids is not None:
+        query = query.filter(SensorData.device_id.in_(device_ids))
+    return query.order_by(SensorData.created_at.desc()).limit(10).all()
 
 
 # def get_thresholds():
@@ -62,7 +66,7 @@ def update_device_thresholds(
         thresholds,
     )
 
-def create_sensor_data(payload: SensorDataCreateSchema, db: Session):
+def create_sensor_data(payload: SensorDataCreateSchema, db: Session, current_user):
     device = None
 
     # Handle external_id / code (string) or int FK
@@ -76,6 +80,9 @@ def create_sensor_data(payload: SensorDataCreateSchema, db: Session):
             status_code=404,
             detail=f"Device not found for identifier '{payload.device_id}'"
         )
+
+    # A reading drives automation, so only the device's own organisation may submit it
+    _ensure_device_access(device, current_user)
 
     new_data = SensorData(
         temperature=payload.data.temperature,
@@ -125,17 +132,18 @@ def create_sensor_data(payload: SensorDataCreateSchema, db: Session):
     return new_data
 
 
-def get_water_level_history(db: Session, hours: int = 24):
+def get_water_level_history(db: Session, hours: int = 24, device_ids=None):
     since = datetime.utcnow() - timedelta(hours=hours)
-    return (
-        db.query(SensorData)
-        .filter(SensorData.created_at >= since, SensorData.water_level.isnot(None))
-        .order_by(SensorData.created_at.desc())
-        .all()
-    )
+    query = db.query(SensorData).filter(SensorData.created_at >= since, SensorData.water_level.isnot(None))
+    if device_ids is not None:
+        query = query.filter(SensorData.device_id.in_(device_ids))
+    return query.order_by(SensorData.created_at.desc()).all()
 
-def get_current_water_status(db: Session):
-    devices = db.query(HydroDevice).filter(HydroDevice.is_active == True).all()
+def get_current_water_status(db: Session, device_ids=None):
+    query = db.query(HydroDevice).filter(HydroDevice.is_active == True)
+    if device_ids is not None:
+        query = query.filter(HydroDevice.id.in_(device_ids))
+    devices = query.all()
     if not devices:
         return {
             "status": "error",
@@ -187,7 +195,7 @@ def get_current_water_status(db: Session):
         rules_result = check_rules(
             sensor_data,
             thresholds,
-            device=device
+            actuators=[a for a in device.actuators if a.manual_state is None],
         )
 
         actions = []
@@ -196,12 +204,13 @@ def get_current_water_status(db: Session):
         if isinstance(raw_actions, dict):  # fallback if old structure used
             raw_actions = [dict(type=k, **v) for k, v in raw_actions.items()]
 
+        ports = {a.id: a.port for a in device.actuators}
         for decision in raw_actions:
             actions.append({
-                "id": decision.get("id"),
+                "id": decision.get("actuator_id"),
                 "type": decision.get("type"),
-                "port": decision.get("port"),
-                "action": decision.get("action"),
+                "port": ports.get(decision.get("actuator_id")),
+                "action": "on" if decision.get("on") else "off",
                 "reason": decision.get("reason", "No reason provided"),
             })
 
@@ -221,8 +230,8 @@ def get_current_water_status(db: Session):
 
 
 
-def get_water_consumption_rate(db: Session, hours: int = 24):
-    history = get_water_level_history(db, hours)
+def get_water_consumption_rate(db: Session, hours: int = 24, device_ids=None):
+    history = get_water_level_history(db, hours, device_ids)
 
     if len(history) < 2:
         return {

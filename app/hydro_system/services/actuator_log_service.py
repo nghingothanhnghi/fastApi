@@ -30,8 +30,8 @@ def log_actuator_action(
 def get_actuator_logs(
     db: Session,
     actuator_id: Optional[int] = None,
-    device_id: Optional[str] = None,
-    client_id: Optional[int] = None,
+    device_id: Optional[int] = None,
+    allowed_device_ids: Optional[List[int]] = None,
     start_time: Optional[datetime] = None,
     end_time: Optional[datetime] = None,
 ) -> List[HydroActuatorLog]:
@@ -43,8 +43,8 @@ def get_actuator_logs(
     if device_id:
         query = query.filter(HydroActuator.device_id == device_id)
 
-    if client_id:
-        query = query.join(HydroActuator.device).filter(HydroActuator.device.client_id == client_id)
+    if allowed_device_ids is not None:
+        query = query.filter(HydroActuator.device_id.in_(allowed_device_ids))
 
     if start_time:
         query = query.filter(HydroActuatorLog.timestamp >= start_time)

@@ -64,6 +64,10 @@ def update_device(db: Session, device_id: int, updates: HydroDeviceUpdate, curre
     if not device:
         raise HTTPException(status_code=404, detail="Device not found")
     _ensure_device_access(device, current_user)
+    if not current_user.is_super_admin() and "client_id" in updates.model_fields_set:
+        if updates.client_id not in (None, device.client_id):
+            raise HTTPException(status_code=403, detail="Only the platform can move a device to another organisation")
+        updates.model_fields_set.discard("client_id")      # an empty value must not clear the owner
     return hydro_device_service.update_device(db, device, updates)
  
 def delete_device(db: Session, device_id: int, current_user: User):

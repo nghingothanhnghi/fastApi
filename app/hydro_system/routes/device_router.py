@@ -14,6 +14,7 @@ from app.hydro_system.schemas.device import (
     HydroDeviceCreate, HydroDeviceUpdate, HydroDeviceOut
 )
 from app.hydro_system.controllers import device_controller
+from app.hydro_system.services.device_service import hydro_device_service
 from app.user.utils.tenant import resolve_client_id
 
 
@@ -40,11 +41,11 @@ def get_devices(
         return device_controller.get_all_devices(db, skip=skip, limit=limit)
 
     if user_id is not None:
-        return db.query(HydroDevice).filter(
-            HydroDevice.user_id == user_id, HydroDevice.client_id == current_user.client_id
-        ).all()
+        return [d for d in hydro_device_service.get_visible_devices(db, current_user) if d.user_id == user_id]
 
     resolve_client_id(current_user, client_id)   # 404 for another tenant
+    if not current_user.client_id:               # no organisation: never list every unassigned device
+        return hydro_device_service.get_visible_devices(db, current_user)[skip:skip + limit]
 
     return device_controller.get_devices_by_client(db, current_user.client_id, skip=skip, limit=limit)
 

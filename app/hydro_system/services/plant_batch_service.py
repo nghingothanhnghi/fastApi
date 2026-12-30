@@ -183,9 +183,12 @@ class PlantBatchService:
             device_location=batch.device.location if batch.device else None,
         )
 
-    def get_all_batches_detail(self, db: Session) -> List[BatchDetail]:
+    def get_all_batches_detail(self, db: Session, device_ids: Optional[List[int]] = None) -> List[BatchDetail]:
+        query = db.query(PlantBatch)
+        if device_ids is not None:
+            query = query.filter(PlantBatch.zone_id.in_(device_ids))
         batches = (
-            db.query(PlantBatch)
+            query
             .options(
                 joinedload(PlantBatch.plant),
                 joinedload(PlantBatch.plan),

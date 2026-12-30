@@ -46,12 +46,16 @@ class GrowthPlanService:
 
     # ── batch counts ────────────────────────────────────────────────────
 
-    def get_batch_counts(self, db: Session, plan_ids: List[int]) -> Dict[int, int]:
+    def get_batch_counts(self, db: Session, plan_ids: List[int],
+                         device_ids: Optional[List[int]] = None) -> Dict[int, int]:
         """{plan_id: number of batches following it}, in ONE grouped query."""
         if not plan_ids:
             return {}
+        query = db.query(PlantBatch.plan_id, func.count(PlantBatch.id))
+        if device_ids is not None:                     # plans are shared; batch numbers are not
+            query = query.filter(PlantBatch.zone_id.in_(device_ids))
         rows = (
-            db.query(PlantBatch.plan_id, func.count(PlantBatch.id))
+            query
             .filter(PlantBatch.plan_id.in_(plan_ids))
             .group_by(PlantBatch.plan_id)
             .all()

@@ -14,7 +14,7 @@ class HydroActuatorLogBase(BaseModel):
     note: Optional[str] = None
 
 # Output schema (for response)
-class HydroActuatorLogOut(BaseModel):
+class HydroActuatorLogOut(HydroActuatorLogBase):
     id: int
     timestamp: datetime
 

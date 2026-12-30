@@ -18,27 +18,34 @@ class HydroIntegrationUtils:
     """Utility class for integrating camera detection with hydro system"""
     
     @staticmethod
-    def get_hydro_locations(db: Session) -> List[str]:
+    def get_hydro_locations(db: Session, allowed: Optional[List[int]] = None) -> List[str]:
         """Get all unique locations from hydro devices"""
-        locations = db.query(HydroDevice.location).filter(
+        query = db.query(HydroDevice.location).filter(
             HydroDevice.location.isnot(None),
             HydroDevice.is_active == True
-        ).distinct().all()
+        )
+        if allowed is not None:
+            query = query.filter(HydroDevice.id.in_(allowed))
+        locations = query.distinct().all()
         
         return [location[0] for location in locations if location[0]]
     
     @staticmethod
-    def get_devices_at_location(db: Session, location: str) -> List[HydroDevice]:
+    def get_devices_at_location(db: Session, location: str, allowed: Optional[List[int]] = None) -> List[HydroDevice]:
         """Get all hydro devices at a specific location"""
-        return db.query(HydroDevice).filter(
+        query = db.query(HydroDevice).filter(
             HydroDevice.location == location,
             HydroDevice.is_active == True
-        ).all()
+        )
+        if allowed is not None:
+            query = query.filter(HydroDevice.id.in_(allowed))
+        return query.all()
     
     @staticmethod
-    def get_expected_hardware_at_location(db: Session, location: str) -> Dict[str, int]:
+    def get_expected_hardware_at_location(db: Session, location: str,
+                                          allowed: Optional[List[int]] = None) -> Dict[str, int]:
         """Get expected hardware counts at a location based on hydro devices"""
-        devices = HydroIntegrationUtils.get_devices_at_location(db, location)
+        devices = HydroIntegrationUtils.get_devices_at_location(db, location, allowed)
         
         hardware_counts = {}
         
@@ -59,13 +66,14 @@ class HydroIntegrationUtils:
     def validate_detection_against_hydro_system(
         db: Session,
         location: str,
-        detected_hardware: List[HardwareDetection]
+        detected_hardware: List[HardwareDetection],
+        allowed: Optional[List[int]] = None,
     ) -> Dict[str, any]:
         """
         Validate detected hardware against expected hardware from hydro system
         Returns validation report
         """
-        expected_hardware = HydroIntegrationUtils.get_expected_hardware_at_location(db, location)
+        expected_hardware = HydroIntegrationUtils.get_expected_hardware_at_location(db, location, allowed)
         
         # Count detected hardware by type
         detected_counts = {}
@@ -123,7 +131,8 @@ class HydroIntegrationUtils:
         return validation_report
     
     @staticmethod
-    def auto_setup_location_inventory(db: Session, location: str) -> List[LocationHardwareInventory]:
+    def auto_setup_location_inventory(db: Session, location: str,
+                                      allowed: Optional[List[int]] = None) -> List[LocationHardwareInventory]:
         """
         Automatically set up expected hardware inventory for a location
         based on hydro devices and actuators
@@ -133,22 +142,24 @@ class HydroIntegrationUtils:
             LocationHardwareInventory.location == location,
             LocationHardwareInventory.is_active == True
         ).all()
+        existing_inventory = hardware_detection_service.visible_inventory(existing_inventory, allowed)
         
         if existing_inventory:
             logger.info(f"Inventory already exists for location {location}")
             return existing_inventory
         
         # Create inventory based on hydro devices
-        return hardware_detection_service.sync_location_inventory_with_hydro_devices(db, location)
+        return hardware_detection_service.sync_location_inventory_with_hydro_devices(db, location, allowed)
     
     @staticmethod
-    def get_location_health_report(db: Session, location: str) -> Dict[str, any]:
+    def get_location_health_report(db: Session, location: str,
+                                   allowed: Optional[List[int]] = None) -> Dict[str, any]:
         """
         Generate a comprehensive health report for a location
         combining hydro system data and detection data
         """
         # Get hydro devices at location
-        hydro_devices = HydroIntegrationUtils.get_devices_at_location(db, location)
+        hydro_devices = HydroIntegrationUtils.get_devices_at_location(db, location, allowed)
         
         # Get recent hardware detections
         from datetime import datetime, timedelta
@@ -161,7 +172,7 @@ class HydroIntegrationUtils:
         
         # Get validation report
         validation_report = HydroIntegrationUtils.validate_detection_against_hydro_system(
-            db, location, recent_detections
+            db, location, recent_detections, allowed
         )
         
         # Compile health report
@@ -234,16 +245,16 @@ class HydroIntegrationUtils:
         return recommendations
     
     @staticmethod
-    def suggest_camera_placement(db: Session) -> List[Dict[str, any]]:
+    def suggest_camera_placement(db: Session, allowed: Optional[List[int]] = None) -> List[Dict[str, any]]:
         """
         Suggest optimal camera placement based on hydro device locations
         """
-        locations = HydroIntegrationUtils.get_hydro_locations(db)
+        locations = HydroIntegrationUtils.get_hydro_locations(db, allowed)
         
         suggestions = []
         for location in locations:
-            devices = HydroIntegrationUtils.get_devices_at_location(db, location)
-            expected_hardware = HydroIntegrationUtils.get_expected_hardware_at_location(db, location)
+            devices = HydroIntegrationUtils.get_devices_at_location(db, location, allowed)
+            expected_hardware = HydroIntegrationUtils.get_expected_hardware_at_location(db, location, allowed)
             
             # Check if location has detection coverage
             recent_detections = db.query(HardwareDetection).filter(

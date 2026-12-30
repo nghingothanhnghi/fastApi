@@ -270,15 +270,19 @@ class HardwareDetectionService:
     @staticmethod
     def get_location_status(
         db: Session,
-        location: str
+        location: str,
+        allowed_device_ids: Optional[List[int]] = None,
     ) -> LocationStatusResponse:
         """Get comprehensive status for a location"""
         
         # Get expected hardware for this location
-        expected_inventory = db.query(LocationHardwareInventory).filter(
-            LocationHardwareInventory.location == location,
-            LocationHardwareInventory.is_active == True
-        ).all()
+        expected_inventory = HardwareDetectionService.visible_inventory(
+            db.query(LocationHardwareInventory).filter(
+                LocationHardwareInventory.location == location,
+                LocationHardwareInventory.is_active == True
+            ).all(),
+            allowed_device_ids,
+        )
         
         # Get recent detections for this location (last 24 hours)
         recent_cutoff = datetime.utcnow() - timedelta(hours=24)
@@ -345,6 +349,13 @@ class HardwareDetectionService:
         )
     
     @staticmethod
+    def visible_inventory(rows, allowed_device_ids: Optional[List[int]] = None):
+        """Drop rows that mirror another organisation's hydro device. Manual rows stay."""
+        if allowed_device_ids is None:
+            return list(rows)
+        return [r for r in rows if r.hydro_device_id is None or r.hydro_device_id in allowed_device_ids]
+
+    @staticmethod
     def create_location_inventory(
         db: Session,
         inventory_data: LocationHardwareInventoryCreate
@@ -362,7 +373,8 @@ class HardwareDetectionService:
     @staticmethod
     def sync_location_inventory_with_hydro_devices(
         db: Session,
-        location: str
+        location: str,
+        allowed_device_ids: Optional[List[int]] = None,
     ) -> List[LocationHardwareInventory]:
         """
         Idempotent sync: ensure inventory entries exist for hydro devices/actuators
@@ -376,10 +388,13 @@ class HardwareDetectionService:
         """
         
         # Get hydro devices at this location
-        hydro_devices = db.query(HydroDevice).filter(
+        query = db.query(HydroDevice).filter(
             HydroDevice.location == location,
             HydroDevice.is_active == True
-        ).all()
+        )
+        if allowed_device_ids is not None:            # location names repeat across organisations
+            query = query.filter(HydroDevice.id.in_(allowed_device_ids))
+        hydro_devices = query.all()
         
         synced_inventory: List[LocationHardwareInventory] = []
         

@@ -22,6 +22,7 @@ from app.hydro_system.models.irrigation import (
     WaterEfficiencyAlert,
 )
 from app.hydro_system.services.baseline_service import baseline_service
+from app.hydro_system.services.irrigation_session_service import restrict_to_devices
 from app.core.logging_config import get_logger
 
 logger = get_logger(__name__)
@@ -65,6 +66,7 @@ class WaterEfficiencyService:
         range_key: Optional[str] = "7d",
         start_date: Optional[datetime] = None,
         end_date: Optional[datetime] = None,
+        allowed_device_ids: Optional[list] = None,
     ) -> dict:
         start, end = self.resolve_range(range_key, start_date, end_date)
 
@@ -80,7 +82,7 @@ class WaterEfficiencyService:
         if actuator_id:
             query = query.filter(IrrigationSession.actuator_id == actuator_id)
 
-        sessions = query.all()
+        sessions = restrict_to_devices(query, allowed_device_ids).all()
         session_count = len(sessions)
 
         total_liters = sum(s.actual_volume_liters or 0.0 for s in sessions)
@@ -108,9 +110,11 @@ class WaterEfficiencyService:
         range_key: Optional[str] = "7d",
         start_date: Optional[datetime] = None,
         end_date: Optional[datetime] = None,
+        allowed_device_ids: Optional[list] = None,
     ) -> dict:
         stats = self.get_statistics(
-            db, zone_id=zone_id, range_key=range_key, start_date=start_date, end_date=end_date
+            db, zone_id=zone_id, range_key=range_key, start_date=start_date, end_date=end_date,
+            allowed_device_ids=allowed_device_ids,
         )
         baseline = baseline_service.get_or_create(db, zone_id)
 

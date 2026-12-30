@@ -867,6 +867,7 @@ async def websocket_endpoint(websocket: WebSocket, token: Optional[str] = Query(
                         from app.camera_object_detection.services.hardware_detection_service import HardwareDetectionService
                         from app.hydro_system.models.actuator import HydroActuator
                         from app.hydro_system.models.device import HydroDevice
+                        from app.hydro_system.helpers.access import visible_device_ids
 
                         # Short-lived session: opened just for this lookup and
                         # closed immediately after, instead of being held for
@@ -875,8 +876,9 @@ async def websocket_endpoint(websocket: WebSocket, token: Optional[str] = Query(
                         try:
                             user = get_current_user(token=token, db=db)
                             query = db.query(HydroActuator).join(HydroDevice)
-                            if not user.is_super_admin():
-                                query = query.filter(HydroDevice.client_id == user.client_id)
+                            allowed = visible_device_ids(db, user)
+                            if allowed is not None:            # also covers users with no organisation
+                                query = query.filter(HydroDevice.id.in_(allowed))
                             actuators = query.all()
                             known_actuators = [
                                 {
