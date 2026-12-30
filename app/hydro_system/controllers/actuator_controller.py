@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from typing import Optional
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
+from app.hydro_system.services import emergency_stop_service
 from app.hydro_system.config import DEFAULT_ACTUATORS, ACTUATOR_TYPES, SUPPORTED_ACTUATOR_TYPES
 from app.hydro_system.services.actuator_service import hydro_actuator_service
 from app.hydro_system.services.actuator_log_service import log_actuator_action
@@ -63,6 +64,9 @@ def control_actuator(db: Session, device_type: str, on: bool, device_id: str = N
 
     for actuator in actuators:
 
+        if emergency_stop_service.is_blocked(db, actuator, on):
+            continue
+
         actuator.current_state = on
         actuator.last_state_changed_at = datetime.now(timezone.utc)
 
@@ -113,6 +117,8 @@ def control_actuator_by_id(
             status_code=404,
             detail="Actuator not found",
         )
+
+    emergency_stop_service.ensure_allowed(db, actuator, on)
 
     state_str = "ON" if on else "OFF"
 
@@ -245,6 +251,11 @@ def set_manual_mode(db: Session, actuator_id: int, state: Optional[bool]):
 
     ❗ This is NOT just an action → it defines CONTROL AUTHORITY
     """
+    if state is not None:
+        target = hydro_actuator_service.get_actuator(db, actuator_id)
+        if target:                      # refuse before the override is saved
+            emergency_stop_service.ensure_allowed(db, target, state)
+
     actuator = hydro_actuator_service.set_manual_state(db, actuator_id, state)
 
     if not actuator:

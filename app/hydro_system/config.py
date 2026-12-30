@@ -88,6 +88,10 @@ ACTUATOR_TYPES = {
      "sliding_door": {"emoji_on": "⬆️", "emoji_off": "⬇️", "label": "Sliding Door"},
 }
 
+# Emergency stop: how long a controller has to confirm, and when one counts as offline
+EMERGENCY_STOP_CONFIRM_SECONDS = 60
+DEVICE_OFFLINE_AFTER_SECONDS = 120
+
 SUPPORTED_ACTUATOR_TYPES = ["pump", "light", "fan", "water_pump", "valve", "nutrient_pump", "sliding_door"]
 
 

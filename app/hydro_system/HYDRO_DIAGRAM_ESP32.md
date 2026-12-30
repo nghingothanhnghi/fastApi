@@ -377,8 +377,10 @@ every FLOW_PERIOD    (5-10 s, only while a flow pump is ON): POST /hydro/flow-re
 every STATUS_PERIOD  (3-10 s):    GET /hydro/status
     for each actuator:
         want = is_active and current_state
-        if want != last_applied[id]: drive GPIO(pin), POST reported-state
-        if pending_command == "stop": halt motor
+        if pending_command == "stop": halt motor          (do not drive)
+        else if want != last_applied[id]: drive GPIO(pin)
+        if something changed OR emergency_stop_id is set:
+            POST reported-state (echo emergency_stop_id)
 on 401:        login again, retry once
 on net error:  exponential backoff (1 s ... 30 s), keep the last applied state
 ```
@@ -399,11 +401,22 @@ on net error:  exponential backoff (1 s ... 30 s), keep the last applied state
 - Debounce and filter sensors locally (median of N samples). The backend debounces rain (3 consecutive readings) but nothing else.
 - Use a watchdog; reboot if the main loop stalls.
 
-### 8.4 Memory and TLS
+### 8.4 Emergency stop
+
+`POST /hydro/emergency-stop` cannot reach a board directly. It locks the organisation (nothing can be switched on until an admin or manager calls `POST /hydro/emergency-stop/release`), sets every actuator to OFF, and then waits for the boards to answer.
+
+- While an answer is outstanding, `/hydro/status` sends `emergency_stop_id` for the actuator. Apply OFF (or halt the motor) and post `reported-state` with that id, **even if nothing changed**.
+- Only reports signed in as the **device owner** count, and only they (with sensor, flow and config requests) mark the board online.
+- A board silent for 120 s counts as offline: its actuators are logged as `not_executed`. An online board that does not answer within 60 s is logged the same way. Neither is ever shown as stopped.
+- Boards running firmware without this field confirm only actuators that actually changed from ON to OFF, and can never confirm a sliding door.
+
+This is a software stop. Keep a physical emergency stop on the power supply of anything dangerous.
+
+### 8.5 Memory and TLS
 
 `/hydro/status` also returns batch stages, recipes and rule traces, which can be tens of KB. On small boards:
 
-- Arduino: use an `ArduinoJson` **filter** (`actuators[].{id,pin,type,is_active,current_state,pending_command}`).
+- Arduino: use an `ArduinoJson` **filter** (`actuators[].{id,pin,type,is_active,current_state,pending_command,emergency_stop_id}`).
 - MicroPython: read the body in one `resp.json()` only when there is enough free heap (`gc.collect()` first); otherwise stream/parse incrementally.
 - Prefer HTTPS in production (Render serves HTTPS). Tokens and sensor data cross the internet.
 
@@ -523,7 +536,7 @@ def read_sensors():
 
 
 def post_sensors():
-    req("POST", "/sensor/data", {"device_id": DEVICE_ID, "data": read_sensors()}, auth=False)
+    req("POST", "/sensor/data", {"device_id": DEVICE_ID, "data": read_sensors()})
 
 
 def apply(actuators):
@@ -533,13 +546,18 @@ def apply(actuators):
         if pin is None:
             pin = pins[aid] = machine.Pin(int(a["pin"]), machine.Pin.OUT, value=0)
         want = bool(a["is_active"] and a["current_state"])
-        if applied.get(aid) != want:
+        stop_id = a.get("emergency_stop_id")     # set while an emergency stop awaits our answer
+        changed = applied.get(aid) != want
+        if a.get("pending_command") == "stop":
+            pin.value(0)                         # sliding door: halt the motor, do not drive it
+            applied[aid] = want
+        elif changed:
             pin.value(1 if want else 0)          # invert here if your relay board is active-low
             applied[aid] = want
+        if changed or stop_id:                   # answer a stop even if we were already OFF
             req("POST", "/hydro/actuator/%d/reported-state" % aid,
-                {"device_id": device_db_id, "reported_state": want})
-        if a.get("pending_command") == "stop":
-            pass  # sliding door: halt the motor here
+                {"device_id": device_db_id, "reported_state": want,
+                 "emergency_stop_id": stop_id})
 
 
 def failsafe():

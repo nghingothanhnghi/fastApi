@@ -61,6 +61,7 @@ from app.billiard.config import WATCHDOG_INTERVAL_SECONDS as BILLIARD_WATCHDOG_I
 from app.transform_data.jobs.transform_job import transform_unprocessed_data
 from app.jackpot.jobs.draw_job import draw_job
 from app.hydro_system.scheduler import start_sensor_job
+from app.hydro_system.jobs.emergency_stop_job import emergency_stop_job
 from app.cms.jobs.scheduled_publish_job import publish_scheduled_posts_job
 from app.payments.jobs.transfer_expiry_job import expire_stale_transfer_lines_job
 from app.user.jobs.password_reset_cleanup_job import purge_password_reset_job
@@ -229,6 +230,13 @@ try:
 
     start_sensor_job()  # Register hydro system sensor job
     # start_batch_stage_job() <- removed: already started by start_sensor_job()
+    add_job(
+        emergency_stop_job,
+        job_id="hydro_emergency_stop_job",
+        module="hydro",
+        seconds=15,
+        job_name="Hydro Emergency Stop Confirmation"
+    )
 
     add_job(
         transform_unprocessed_data,

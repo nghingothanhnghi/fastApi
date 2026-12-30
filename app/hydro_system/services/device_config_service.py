@@ -2,6 +2,7 @@ from sqlalchemy.orm import Session, selectinload
 from app.hydro_system.models.device import HydroDevice
 from app.hydro_system.models.actuator import HydroActuator
 from app.hydro_system.services.threshold_service import threshold_service
+from app.hydro_system.services import emergency_stop_service
 
 
 def _hhmm(t):
@@ -25,6 +26,8 @@ class DeviceConfigService:
         t = threshold_service.get_for_device(device)
         thresholds = {k: v for k, v in t.items() if not isinstance(v, dict)}
 
+        stopped = emergency_stop_service.active_stop_for(db, device) is not None
+
         actuators = []
         for a in device.actuators:
             if not a.is_active:
@@ -34,8 +37,8 @@ class DeviceConfigService:
                 "type": a.type,
                 "pin": a.pin,
                 "port": a.port,
-                "state": a.current_state,
-                "manual": a.manual_state,   # true / false / null(auto)
+                "state": a.current_state and not (stopped and a.type not in emergency_stop_service.MOMENTARY_TYPES),
+                "manual": False if stopped else a.manual_state,   # true / false / null(auto)
                 "schedules": [
                     {
                         "start": _hhmm(s.start_time),

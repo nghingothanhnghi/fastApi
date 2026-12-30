@@ -176,7 +176,7 @@ def test_emergency_stop_leaves_other_organisations_running(api, db, farms):
     db.query(HydroActuator).update({HydroActuator.current_state: True})
     db.commit()
     r = api.post("/hydro/emergency-stop", headers=login(api, "boss"))
-    assert r.status_code == 200 and r.json()["devices_stopped"] == [farms["B"]["device"]]
+    assert r.status_code == 200 and [d["device_id"] for d in r.json()["devices"]] == [farms["B"]["device"]]
     db.expire_all()
     assert db.get(HydroActuator, farms["A"]["pump"]).current_state is True
     assert db.get(HydroActuator, farms["B"]["pump"]).current_state is False

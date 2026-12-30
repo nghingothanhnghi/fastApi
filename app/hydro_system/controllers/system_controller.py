@@ -13,6 +13,7 @@ from app.hydro_system.services.threshold_service import threshold_service
 from app.hydro_system.services.device_service import hydro_device_service
 from app.hydro_system.services.actuator_service import hydro_actuator_service
 from app.hydro_system.services.rain_debounce_service import rain_debounce_service
+from app.hydro_system.services import emergency_stop_service
 from app.hydro_system.models.plant_batch import PlantBatch
 from app.hydro_system.models.growth_stage import GrowthStage
 from app.hydro_system.models.irrigation import IrrigationSession, IrrigationSessionStatus
@@ -73,6 +74,9 @@ def get_system_status(db: Session, user: User, device_id: Optional[int] = None):
         # 🔥 map rules → actuator
         rules_map = {a["actuator_id"]: a for a in rules_result["actions"]}
 
+        stop = emergency_stop_service.active_stop_for(db, device)
+        unconfirmed = emergency_stop_service.unconfirmed_actuator_ids(stop)
+
         actuators_state = []
 
         # --- Map each actuator's info and current state ---
@@ -91,9 +95,19 @@ def get_system_status(db: Session, user: User, device_id: Optional[int] = None):
                 if device.user_id == user.id
                 else actuator.pending_command
             )
+
+            # While stopped, never hand out an ON, whatever the stored row says
+            momentary = actuator.type in emergency_stop_service.MOMENTARY_TYPES
+            desired_state = actuator.current_state
+            if stop and not momentary:
+                desired_state = False
+            if stop and momentary and actuator.id in unconfirmed:
+                pending_command = "stop"        # resent until the controller confirms
             
             # ✅ MANUAL MODE HANDLING
-            if actuator.manual_state is not None:
+            if stop:
+                rule_info = {"reason": "emergency_stop"}
+            elif actuator.manual_state is not None:
                 rule_info = {
                     "reason": "manual_override",
                     "interval_mode": None,
@@ -116,7 +130,7 @@ def get_system_status(db: Session, user: User, device_id: Optional[int] = None):
                 "linked_sensor_value": sensor_value,
                 # Get last known state from state_manager (True=ON, False=OFF)
                 # Using DB state instead of state_manager for real-time accuracy
-                "current_state": actuator.current_state,
+                "current_state": desired_state,
                 "last_state_changed_at": actuator.last_state_changed_at,
                 "reported_state": actuator.reported_state,
                 "reported_state_at": actuator.reported_state_at,
@@ -136,6 +150,8 @@ def get_system_status(db: Session, user: User, device_id: Optional[int] = None):
                 "oneshot": rule_info.get("oneshot"),
                 "sensor_triggered": rule_info.get("sensor_triggered"),
                 "pending_command": pending_command,   # "stop" or null
+                # set: apply OFF and report back with this id, even if nothing changed
+                "emergency_stop_id": stop.id if stop and actuator.id in unconfirmed else None,
             })      
 
         # 5️⃣ Get currently growing batch for this device
@@ -229,6 +245,7 @@ def get_system_status(db: Session, user: User, device_id: Optional[int] = None):
             "device_id": device.id,
             "device_name": device.name,
             "location": device.location,
+            "emergency_stop": {"id": stop.id, "created_at": stop.created_at} if stop else None,
             "sensors": sensor_data,
             "actuators": actuators_state,
             "growing_batch": batch_info,
@@ -265,8 +282,9 @@ def set_manual_mode(db: Session, actuator_id: int, state: Optional[bool]):
     return actuator_controller.set_manual_mode(db, actuator_id, state)
 
 
-def emergency_stop(db: Session, user_id: int):
-    logger.warning(f"EMERGENCY STOP activated for user {user_id} - turning off all actuators")
+def _switch_off_own_devices(db: Session, user_id: int):
+    """Used when the platform stops the scheduler. The emergency stop is emergency_stop_service."""
+    logger.warning(f"Switching off all actuators of user {user_id}'s devices")
 
     devices = hydro_device_service.get_devices_by_user(db, user_id)
     for device in devices:
@@ -277,10 +295,7 @@ def emergency_stop(db: Session, user_id: int):
             except Exception as e:
                 logger.warning(f"Failed to stop {actuator_type} for device {device.id}: {e}")
 
-    return {
-        "message": f"Emergency stop completed for user {user_id}",
-        "devices_stopped": [d.id for d in devices]
-    }
+    return [d.id for d in devices]
 
 
 def scheduler_control(action: str, user_id: Optional[int] = None, device_id: Optional[int] = None):
@@ -293,7 +308,7 @@ def scheduler_control(action: str, user_id: Optional[int] = None, device_id: Opt
             from app.database import SessionLocal
             db = SessionLocal()
             try:
-                emergency_stop(db, user_id)
+                _switch_off_own_devices(db, user_id)
                 logger.info(f"System stopped and emergency shutdown triggered for user {user_id}")
             finally:
                 db.close()

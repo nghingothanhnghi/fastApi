@@ -59,6 +59,8 @@ class HydroActuatorStateReport(BaseModel):
     device_id: int
     reported_state: bool
     error: Optional[str] = Field(None, max_length=500)
+    emergency_stop_id: Optional[int] = Field(
+        None, description="Echo of the id /hydro/status sent; required to confirm a halted motor")
 
 class HydroActuatorOut(HydroActuatorBase):
     id: int

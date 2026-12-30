@@ -15,6 +15,7 @@ ROLE_GRANTS = {
     "tenant.update": ADMIN,
     "members.manage": ADMIN,        # members, invitations, GET /users
     "product.manage": MANAGER,
+    "hydro.emergency_release": MANAGER,
     "billiard.manage": MANAGER,
     "cms.content.edit": EDITOR,
     "cms.content.admin": ADMIN,
@@ -27,6 +28,7 @@ STORED = ("tenant.domain.manage",)
 # The routes behind these keys also sit behind require_module(); a switched-off module grants nothing.
 MODULE_OF = {
     "product.manage": "product",
+    "hydro.emergency_release": "hydro",
     "billiard.manage": "billiard",
     "cms.content.edit": "cms",
     "cms.content.admin": "cms",

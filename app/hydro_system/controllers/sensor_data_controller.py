@@ -4,6 +4,7 @@ from fastapi import HTTPException
 from sqlalchemy.orm import Session
 from datetime import datetime, timedelta
 
+from app.hydro_system.services import emergency_stop_service
 from app.hydro_system.models.sensor_data import SensorData
 from app.hydro_system.models.device import HydroDevice
 from app.hydro_system.schemas import sensor_data
@@ -83,6 +84,7 @@ def create_sensor_data(payload: SensorDataCreateSchema, db: Session, current_use
 
     # A reading drives automation, so only the device's own organisation may submit it
     _ensure_device_access(device, current_user)
+    emergency_stop_service.heartbeat(db, device, current_user)
 
     new_data = SensorData(
         temperature=payload.data.temperature,

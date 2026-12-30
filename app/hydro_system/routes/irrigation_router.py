@@ -23,6 +23,7 @@ from app.hydro_system.models.irrigation import IrrigationSessionStatus as ModelS
 from app.hydro_system.services.irrigation_session_service import irrigation_session_service
 from app.hydro_system.services.baseline_service import baseline_service
 from app.hydro_system.services.water_efficiency_service import water_efficiency_service
+from app.hydro_system.services import emergency_stop_service
 from app.hydro_system.helpers.access import (
     require_actuator, require_device, require_session, visible_device_ids,
 )
@@ -49,6 +50,7 @@ def start_irrigation_session(data: IrrigationSessionStart, db: Session = Depends
         raise HTTPException(status_code=400, detail="Actuator does not belong to device")
     if zone.client_id != device.client_id:
         raise HTTPException(status_code=400, detail="Zone belongs to a different organisation")
+    emergency_stop_service.ensure_not_stopped(db, device)
     return irrigation_session_service.start_session(db, data)
 
 

@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from typing import List, Dict
 
+from app.hydro_system.services import emergency_stop_service
 from app.database import get_db
 from app.hydro_system.schemas.flow_reading import FlowReadingCreate, FlowReadingOut
 from app.hydro_system.services.flow_reading_service import flow_reading_service
@@ -19,7 +20,8 @@ router = APIRouter(dependencies=[Depends(require_module("hydro"))], prefix="/hyd
 @router.post("", response_model=FlowReadingOut)
 def create_flow_reading(payload: FlowReadingCreate, db: Session = Depends(get_db),
                         current_user: User = Depends(get_current_user)):
-    require_actuator(db, current_user, payload.actuator_id)
+    actuator = require_actuator(db, current_user, payload.actuator_id)
+    emergency_stop_service.heartbeat(db, actuator.device, current_user)
     try:
         return flow_reading_service.create_reading(db, payload)
     except ValueError as e:

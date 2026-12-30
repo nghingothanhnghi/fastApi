@@ -11,6 +11,9 @@ from .hydro_system.models.plant_batch import PlantBatch
 from .hydro_system.models.growth_stage import GrowthStage
 from .hydro_system.models.growth_recipe import GrowthRecipe
 from .hydro_system.models.schedule import HydroSchedule
+from .hydro_system.models.emergency_stop import (  # noqa: F401
+    HydroEmergencyStop, HydroEmergencyStopResult, HydroDeviceHeartbeat,
+)
 from .hydro_system.models.flow_reading import HydroFlowReading
 from .hydro_system.models.rain_debounce import RainSensorDebounceState 
 from .hydro_system.models.irrigation import (

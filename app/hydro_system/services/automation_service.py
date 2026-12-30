@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 
 from sqlalchemy.orm import Session, joinedload
 
+from app.hydro_system.services import emergency_stop_service
 from app.hydro_system.models.plant_batch import PlantBatch
 from app.hydro_system.models.growth_stage import GrowthStage
 from app.hydro_system.models.actuator import HydroActuator
@@ -339,6 +340,10 @@ class AutomationService:
         on: bool,
         source: str = "automation",
     ) -> None:
+
+        if emergency_stop_service.is_blocked(db, actuator, on):
+            logger.info(f"[Actuator] {actuator.id} unchanged: emergency stop is active")
+            return
 
         state_str = "ON" if on else "OFF"
 
