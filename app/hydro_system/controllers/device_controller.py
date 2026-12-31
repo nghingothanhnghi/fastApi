@@ -75,7 +75,7 @@ def delete_device(db: Session, device_id: int, current_user: User):
     if not device:
         raise HTTPException(status_code=404, detail="Device not found")
     _ensure_device_access(device, current_user)
-    hydro_device_service.delete_device(db, device)
+    hydro_device_service.delete_device(db, device, current_user.is_super_admin())
     return {"detail": "Device deleted successfully"}
  
 # Activation helpers

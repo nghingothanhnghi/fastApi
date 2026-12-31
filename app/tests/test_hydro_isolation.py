@@ -14,6 +14,7 @@ from app.hydro_system.models.plant_batch import PlantBatch
 from app.hydro_system.models.schedule import HydroSchedule
 from app.hydro_system.models.sensor_data import SensorData
 from app.hydro_system.models.growth_plan import GrowthPlan
+from app.hydro_system.models.growth_recipe import GrowthRecipe
 from app.hydro_system.routes import (actuator_router, batch_router, flow_reading_router, flow_sensor_router,
                                      growth_plan_router, irrigation_router, schedule_router, sensor_router,
                                      system_router)
@@ -304,3 +305,33 @@ def test_system_administrator_can_edit_the_library(api, library):
     assert api.put(f"/batches/recipes/{library['recipe']}", headers=headers,
                    json={"end_time": "10:00:00"}).status_code == 200
     assert api.delete(f"/batches/recipes/{library['recipe']}", headers=headers).status_code == 200
+
+
+def _target_recipe(api, farms, library):
+    """A System Administrator pins the library recipe to organisation A's pump."""
+    r = api.put(f"/batches/recipes/{library['recipe']}", headers=login(api, "root"),
+                json={"actuator_id": farms["A"]["pump"]})
+    assert r.status_code == 200, r.text
+
+
+@pytest.mark.parametrize("path", ["/actuators/{pump}", "/hydro/devices/{device}"])
+def test_deleting_equipment_never_removes_a_library_recipe_for_members(api, db, farms, library, path):
+    _target_recipe(api, farms, library)
+    url = path.format(**farms["A"])
+    r = api.delete(url, headers=login(api, "anna"))
+    assert r.status_code == 409, r.text
+    assert str(library["recipe"]) in r.json()["detail"]
+    db.expire_all()
+    assert db.get(GrowthRecipe, library["recipe"]).actuator_id == farms["A"]["pump"]
+    assert db.get(HydroActuator, farms["A"]["pump"]) is not None
+    assert db.get(HydroDevice, farms["A"]["device"]) is not None
+
+
+@pytest.mark.parametrize("path", ["/actuators/{pump}", "/hydro/devices/{device}"])
+def test_system_administrator_deletes_equipment_with_its_recipes(api, db, farms, library, path):
+    _target_recipe(api, farms, library)
+    r = api.delete(path.format(**farms["A"]), headers=login(api, "root"))
+    assert r.status_code == 200, r.text
+    db.expire_all()
+    assert db.get(GrowthRecipe, library["recipe"]) is None
+    assert db.get(HydroActuator, farms["A"]["pump"]) is None

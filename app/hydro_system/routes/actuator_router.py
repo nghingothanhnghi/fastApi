@@ -82,7 +82,7 @@ def delete_actuator(actuator_id: int, db: Session = Depends(get_db),
                     current_user: User = Depends(get_current_user)):
     require_actuator(db, current_user, actuator_id)
     # Schedules of the actuator are removed by the ORM cascade.
-    actuator = hydro_actuator_service.delete_actuator(db, actuator_id)
+    actuator = hydro_actuator_service.delete_actuator(db, actuator_id, current_user.is_super_admin())
     if not actuator:
         raise HTTPException(status_code=404, detail="Actuator not found")
     return {"detail": "Actuator deleted successfully"}

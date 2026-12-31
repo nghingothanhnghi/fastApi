@@ -6,7 +6,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.hydro_system.models.actuator import HydroActuator
 from app.hydro_system.schemas.actuator import HydroActuatorCreate, HydroActuatorUpdate
 from app.hydro_system.helpers.actuator_helper import validate_actuator_access, validate_gpio_pin_available
-from app.hydro_system.models.growth_recipe import GrowthRecipe
+from app.hydro_system.services.recipe_target_guard import release_recipe_targets
 
 class HydroActuatorService:
 
@@ -71,13 +71,12 @@ class HydroActuatorService:
             db.rollback()
             raise e
 
-    def delete_actuator(self, db: Session, actuator_id: int) -> bool:
+    def delete_actuator(self, db: Session, actuator_id: int, can_edit_library: bool = False) -> bool:
         actuator = self.get_actuator(db, actuator_id)
         if not actuator:
             return False
         try:
-            db.query(GrowthRecipe).filter(GrowthRecipe.actuator_id == actuator_id) \
-                .delete(synchronize_session=False)
+            release_recipe_targets(db, [actuator_id], can_edit_library)
             db.delete(actuator)
             db.commit()
             return True

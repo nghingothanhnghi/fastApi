@@ -3,6 +3,7 @@
 
 from sqlalchemy import and_, or_, select
 from app.user.models.client import Client
+from app.hydro_system.services.recipe_target_guard import release_recipe_targets
 from app.user.models.user import User
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
@@ -173,9 +174,10 @@ class HydroDeviceService:
             logger.error(f"Failed to update device ID {device.id}: {e}")
             raise e
 
-    def delete_device(self, db: Session, device: HydroDevice) -> None:
+    def delete_device(self, db: Session, device: HydroDevice, can_edit_library: bool = False) -> None:
         logger.warning(f"Deleting device ID: {device.id}")
         try:
+            release_recipe_targets(db, [a.id for a in device.actuators], can_edit_library)
             db.delete(device)
             db.commit()
             logger.info(f"Device ID {device.id} deleted successfully.")
