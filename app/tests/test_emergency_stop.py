@@ -212,7 +212,7 @@ def test_sliding_door_is_halted_not_moved(api, db, farms):
     assert _result(_get(api, boss, body["id"]), door_id)["status"] == "pending"
     report(emergency_stop_id=body["id"])
     assert _result(_get(api, boss, body["id"]), door_id)["status"] == "confirmed"
-    assert poll()["pending_command"] is None
+    assert poll()["pending_command"] == "stop"                      # door stays halted until release
 
 
 def test_controller_requests_mark_it_online(api, db, farms):
@@ -240,3 +240,36 @@ def test_sliding_door_cannot_be_moved_either_way_while_stopped(api, db, farms):
     automation_service._apply_actuator_action(db, _actuator(db, door_id), False)
     door = _actuator(db, door_id)
     assert door.current_state is True and door.manual_state is None
+
+
+def test_controller_is_never_given_a_way_to_switch_back_on(api, db, farms):
+    """Firmware prefers manual_state to current_state, and runs schedules itself when offline."""
+    b, boss = farms["B"], login(api, "boss")
+    door = HydroActuator(type="sliding_door", name="roof", pin="7", port=7, device_id=b["device"])
+    db.add(door)
+    db.commit()
+    door_id = door.id
+    _online(db, b["device"])
+    body = _stop(api, boss)
+    # an edit can still store a manual ON during a stop
+    assert api.put(f"/actuators/{b['pump']}", headers=boss, json={"manual_state": True}).status_code == 200
+
+    entry = api.get("/hydro/status", headers=boss).json()[0]
+    pump = next(a for a in entry["actuators"] if a["id"] == b["pump"])
+    assert (pump["manual_state"], pump["current_state"]) == (False, False)
+
+    config = api.get("/hydro/config?device_id=esp-B", headers=boss).json()
+    assert config["emergency_stop"] == {"id": body["id"]}
+    assert all(a["schedules"] == [] and a["manual"] is False for a in config["actuators"])
+
+    # the door stays halted even after it confirmed
+    api.post(f"/hydro/actuator/{door_id}/reported-state", headers=boss,
+             json={"device_id": b["device"], "reported_state": False, "emergency_stop_id": body["id"]})
+    entry = api.get("/hydro/status", headers=boss).json()[0]
+    door = next(a for a in entry["actuators"] if a["id"] == door_id)
+    assert door["pending_command"] == "stop" and door["emergency_stop_id"] is None
+
+    assert api.post("/hydro/emergency-stop/release", headers=boss).status_code == 200
+    config = api.get("/hydro/config?device_id=esp-B", headers=boss).json()
+    assert config["emergency_stop"] is None
+    assert any(a["schedules"] for a in config["actuators"])

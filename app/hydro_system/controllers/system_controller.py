@@ -101,8 +101,10 @@ def get_system_status(db: Session, user: User, device_id: Optional[int] = None):
             desired_state = actuator.current_state
             if stop and not momentary:
                 desired_state = False
-            if stop and momentary and actuator.id in unconfirmed:
-                pending_command = "stop"        # resent until the controller confirms
+            if stop and momentary:
+                pending_command = "stop"        # for the whole stop: a rebooted board must not move it
+            # Controllers prefer manual_state to current_state, so mask a stored ON as well
+            manual_state = False if stop and actuator.manual_state is True else actuator.manual_state
             
             # ✅ MANUAL MODE HANDLING
             if stop:
@@ -137,7 +139,7 @@ def get_system_status(db: Session, user: User, device_id: Optional[int] = None):
                 "reported_state_error": actuator.reported_state_error,
 
                 # 🔥 MANUAL CONTROL
-                "manual_state": actuator.manual_state,
+                "manual_state": manual_state,
                 "mode": (
                     "manual_on" if actuator.manual_state is True else
                     "manual_off" if actuator.manual_state is False else

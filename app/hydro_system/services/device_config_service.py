@@ -26,7 +26,8 @@ class DeviceConfigService:
         t = threshold_service.get_for_device(device)
         thresholds = {k: v for k, v in t.items() if not isinstance(v, dict)}
 
-        stopped = emergency_stop_service.active_stop_for(db, device) is not None
+        stop = emergency_stop_service.active_stop_for(db, device)
+        stopped = stop is not None
 
         actuators = []
         for a in device.actuators:
@@ -39,7 +40,8 @@ class DeviceConfigService:
                 "port": a.port,
                 "state": a.current_state and not (stopped and a.type not in emergency_stop_service.MOMENTARY_TYPES),
                 "manual": False if stopped else a.manual_state,   # true / false / null(auto)
-                "schedules": [
+                # none while stopped: a controller that loses the network runs these by itself
+                "schedules": [] if stopped else [
                     {
                         "start": _hhmm(s.start_time),
                         "end": _hhmm(s.end_time),
@@ -56,6 +58,7 @@ class DeviceConfigService:
             "device_id": device.device_id,
             "active": device.is_active,
             "thresholds": thresholds,
+            "emergency_stop": {"id": stop.id} if stop else None,
             "actuators": actuators,
         }
 

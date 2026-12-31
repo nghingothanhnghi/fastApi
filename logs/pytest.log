@@ -1,4 +1,515 @@
-2026-12-30 13:01:38 [DEBUG] loaded lazy attr 'SafeConfigParser': <class 'configparser.ConfigParser'>
-2026-12-30 13:01:38 [DEBUG] loaded lazy attr 'NativeStringIO': <class '_io.StringIO'>
-2026-12-30 13:01:38 [DEBUG] loaded lazy attr 'BytesIO': <class '_io.BytesIO'>
-2026-12-30 13:01:38 [DEBUG] registered 'bcrypt' handler: <class 'passlib.handlers.bcrypt.bcrypt'>
+2026-12-31 09:35:01 [DEBUG] loaded lazy attr 'SafeConfigParser': <class 'configparser.ConfigParser'>
+2026-12-31 09:35:01 [DEBUG] loaded lazy attr 'NativeStringIO': <class '_io.StringIO'>
+2026-12-31 09:35:01 [DEBUG] loaded lazy attr 'BytesIO': <class '_io.BytesIO'>
+2026-12-31 09:35:01 [DEBUG] registered 'bcrypt' handler: <class 'passlib.handlers.bcrypt.bcrypt'>
+2026-12-31 09:35:01 [DEBUG] Looking up time zone info from registry
+2026-12-31 09:35:02 [DEBUG] detected 'bcrypt' backend, version '3.2.2'
+2026-12-31 09:35:02 [DEBUG] 'bcrypt' backend lacks $2$ support, enabling workaround
+2026-12-31 09:35:04 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:04 [DEBUG] Calling on_field_start with no data
+2026-12-31 09:35:04 [DEBUG] Calling on_field_name with data[0:8]
+2026-12-31 09:35:04 [DEBUG] Calling on_field_data with data[9:13]
+2026-12-31 09:35:04 [DEBUG] Calling on_field_end with no data
+2026-12-31 09:35:04 [DEBUG] Calling on_field_start with no data
+2026-12-31 09:35:04 [DEBUG] Calling on_field_name with data[14:22]
+2026-12-31 09:35:04 [DEBUG] Calling on_field_data with data[23:35]
+2026-12-31 09:35:04 [DEBUG] Calling on_field_end with no data
+2026-12-31 09:35:04 [DEBUG] Calling on_end with no data
+2026-12-31 09:35:04 [INFO] HTTP Request: POST http://testserver/auth/login "HTTP/1.1 200 OK"
+2026-12-31 09:35:04 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:04 [INFO] [Irrigation] Stopped session 2: 0.0L over 0.938696s
+2026-12-31 09:35:04 [WARNING] EMERGENCY STOP #1 by user 4 (boss) org=B devices=[2] outcome=awaiting_confirmation
+2026-12-31 09:35:04 [INFO] HTTP Request: POST http://testserver/hydro/emergency-stop "HTTP/1.1 200 OK"
+2026-12-31 09:35:04 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:04 [DEBUG] Calling on_field_start with no data
+2026-12-31 09:35:04 [DEBUG] Calling on_field_name with data[0:8]
+2026-12-31 09:35:04 [DEBUG] Calling on_field_data with data[9:13]
+2026-12-31 09:35:04 [DEBUG] Calling on_field_end with no data
+2026-12-31 09:35:04 [DEBUG] Calling on_field_start with no data
+2026-12-31 09:35:04 [DEBUG] Calling on_field_name with data[14:22]
+2026-12-31 09:35:04 [DEBUG] Calling on_field_data with data[23:35]
+2026-12-31 09:35:04 [DEBUG] Calling on_field_end with no data
+2026-12-31 09:35:04 [DEBUG] Calling on_end with no data
+2026-12-31 09:35:05 [INFO] HTTP Request: POST http://testserver/auth/login "HTTP/1.1 200 OK"
+2026-12-31 09:35:05 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:05 [DEBUG] Fetching device ID 1 for user ID: 2
+2026-12-31 09:35:05 [INFO] Turning ON Pump: 1 (Actuator ID: 1)
+2026-12-31 09:35:05 [INFO] HTTP Request: POST http://testserver/hydro/actuator/1/on "HTTP/1.1 200 OK"
+2026-12-31 09:35:07 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:07 [DEBUG] Calling on_field_start with no data
+2026-12-31 09:35:07 [DEBUG] Calling on_field_name with data[0:8]
+2026-12-31 09:35:07 [DEBUG] Calling on_field_data with data[9:13]
+2026-12-31 09:35:07 [DEBUG] Calling on_field_end with no data
+2026-12-31 09:35:07 [DEBUG] Calling on_field_start with no data
+2026-12-31 09:35:07 [DEBUG] Calling on_field_name with data[14:22]
+2026-12-31 09:35:07 [DEBUG] Calling on_field_data with data[23:35]
+2026-12-31 09:35:07 [DEBUG] Calling on_field_end with no data
+2026-12-31 09:35:07 [DEBUG] Calling on_end with no data
+2026-12-31 09:35:07 [INFO] HTTP Request: POST http://testserver/auth/login "HTTP/1.1 200 OK"
+2026-12-31 09:35:07 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:07 [WARNING] EMERGENCY STOP #1 by user 1 (root) org=P devices=[] outcome=no_devices
+2026-12-31 09:35:07 [INFO] HTTP Request: POST http://testserver/hydro/emergency-stop "HTTP/1.1 200 OK"
+2026-12-31 09:35:09 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:09 [DEBUG] Calling on_field_start with no data
+2026-12-31 09:35:09 [DEBUG] Calling on_field_name with data[0:8]
+2026-12-31 09:35:09 [DEBUG] Calling on_field_data with data[9:13]
+2026-12-31 09:35:09 [DEBUG] Calling on_field_end with no data
+2026-12-31 09:35:09 [DEBUG] Calling on_field_start with no data
+2026-12-31 09:35:09 [DEBUG] Calling on_field_name with data[14:22]
+2026-12-31 09:35:09 [DEBUG] Calling on_field_data with data[23:35]
+2026-12-31 09:35:09 [DEBUG] Calling on_field_end with no data
+2026-12-31 09:35:09 [DEBUG] Calling on_end with no data
+2026-12-31 09:35:09 [INFO] HTTP Request: POST http://testserver/auth/login "HTTP/1.1 200 OK"
+2026-12-31 09:35:09 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:09 [INFO] [Irrigation] Stopped session 2: 0.0L over 0.55427s
+2026-12-31 09:35:09 [WARNING] EMERGENCY STOP #1 by user 5 (bill) org=B devices=[2] outcome=incomplete
+2026-12-31 09:35:09 [INFO] HTTP Request: POST http://testserver/hydro/emergency-stop "HTTP/1.1 200 OK"
+2026-12-31 09:35:09 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:09 [DEBUG] Calling on_field_start with no data
+2026-12-31 09:35:09 [DEBUG] Calling on_field_name with data[0:8]
+2026-12-31 09:35:09 [DEBUG] Calling on_field_data with data[9:13]
+2026-12-31 09:35:09 [DEBUG] Calling on_field_end with no data
+2026-12-31 09:35:09 [DEBUG] Calling on_field_start with no data
+2026-12-31 09:35:09 [DEBUG] Calling on_field_name with data[14:22]
+2026-12-31 09:35:09 [DEBUG] Calling on_field_data with data[23:35]
+2026-12-31 09:35:09 [DEBUG] Calling on_field_end with no data
+2026-12-31 09:35:09 [DEBUG] Calling on_end with no data
+2026-12-31 09:35:09 [INFO] HTTP Request: POST http://testserver/auth/login "HTTP/1.1 200 OK"
+2026-12-31 09:35:09 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:09 [INFO] HTTP Request: GET http://testserver/hydro/emergency-stop/1 "HTTP/1.1 404 Not Found"
+2026-12-31 09:35:09 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:09 [DEBUG] Calling on_field_start with no data
+2026-12-31 09:35:09 [DEBUG] Calling on_field_name with data[0:8]
+2026-12-31 09:35:09 [DEBUG] Calling on_field_data with data[9:13]
+2026-12-31 09:35:09 [DEBUG] Calling on_field_end with no data
+2026-12-31 09:35:09 [DEBUG] Calling on_field_start with no data
+2026-12-31 09:35:09 [DEBUG] Calling on_field_name with data[14:22]
+2026-12-31 09:35:09 [DEBUG] Calling on_field_data with data[23:35]
+2026-12-31 09:35:09 [DEBUG] Calling on_field_end with no data
+2026-12-31 09:35:09 [DEBUG] Calling on_end with no data
+2026-12-31 09:35:10 [INFO] HTTP Request: POST http://testserver/auth/login "HTTP/1.1 200 OK"
+2026-12-31 09:35:10 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:10 [INFO] HTTP Request: GET http://testserver/hydro/emergency-stop "HTTP/1.1 200 OK"
+2026-12-31 09:35:10 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:10 [DEBUG] Calling on_field_start with no data
+2026-12-31 09:35:10 [DEBUG] Calling on_field_name with data[0:8]
+2026-12-31 09:35:10 [DEBUG] Calling on_field_data with data[9:13]
+2026-12-31 09:35:10 [DEBUG] Calling on_field_end with no data
+2026-12-31 09:35:10 [DEBUG] Calling on_field_start with no data
+2026-12-31 09:35:10 [DEBUG] Calling on_field_name with data[14:22]
+2026-12-31 09:35:10 [DEBUG] Calling on_field_data with data[23:35]
+2026-12-31 09:35:10 [DEBUG] Calling on_field_end with no data
+2026-12-31 09:35:10 [DEBUG] Calling on_end with no data
+2026-12-31 09:35:10 [INFO] HTTP Request: POST http://testserver/auth/login "HTTP/1.1 200 OK"
+2026-12-31 09:35:10 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:10 [INFO] HTTP Request: POST http://testserver/hydro/emergency-stop/release "HTTP/1.1 404 Not Found"
+2026-12-31 09:35:10 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:10 [INFO] HTTP Request: POST http://testserver/hydro/emergency-stop "HTTP/1.1 401 Unauthorized"
+2026-12-31 09:35:12 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:12 [DEBUG] Calling on_field_start with no data
+2026-12-31 09:35:12 [DEBUG] Calling on_field_name with data[0:8]
+2026-12-31 09:35:12 [DEBUG] Calling on_field_data with data[9:13]
+2026-12-31 09:35:12 [DEBUG] Calling on_field_end with no data
+2026-12-31 09:35:12 [DEBUG] Calling on_field_start with no data
+2026-12-31 09:35:12 [DEBUG] Calling on_field_name with data[14:22]
+2026-12-31 09:35:12 [DEBUG] Calling on_field_data with data[23:35]
+2026-12-31 09:35:12 [DEBUG] Calling on_field_end with no data
+2026-12-31 09:35:12 [DEBUG] Calling on_end with no data
+2026-12-31 09:35:12 [INFO] HTTP Request: POST http://testserver/auth/login "HTTP/1.1 200 OK"
+2026-12-31 09:35:12 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:12 [INFO] [Irrigation] Stopped session 2: 0.0L over 0.869371s
+2026-12-31 09:35:12 [WARNING] EMERGENCY STOP #1 by user 4 (boss) org=B devices=[2] outcome=incomplete
+2026-12-31 09:35:12 [INFO] HTTP Request: POST http://testserver/hydro/emergency-stop "HTTP/1.1 200 OK"
+2026-12-31 09:35:12 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:12 [DEBUG] Calling on_field_start with no data
+2026-12-31 09:35:12 [DEBUG] Calling on_field_name with data[0:8]
+2026-12-31 09:35:12 [DEBUG] Calling on_field_data with data[9:13]
+2026-12-31 09:35:12 [DEBUG] Calling on_field_end with no data
+2026-12-31 09:35:12 [DEBUG] Calling on_field_start with no data
+2026-12-31 09:35:12 [DEBUG] Calling on_field_name with data[14:22]
+2026-12-31 09:35:12 [DEBUG] Calling on_field_data with data[23:35]
+2026-12-31 09:35:12 [DEBUG] Calling on_field_end with no data
+2026-12-31 09:35:12 [DEBUG] Calling on_end with no data
+2026-12-31 09:35:13 [INFO] HTTP Request: POST http://testserver/auth/login "HTTP/1.1 200 OK"
+2026-12-31 09:35:13 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:13 [INFO] 📡 Reading sensors for device 2 (mock=False)
+2026-12-31 09:35:14 [INFO] 📈 Sensor readings: {'device_id': 2, 'device_name': 'Sau vuon', 'temperature': 25.0, 'humidity': 60.0, 'light': 500.0, 'moisture': 50.0, 'ec': 0.0, 'ppm': 0.0, 'water_level': 15.0, 'rain_detected': False, 'rain_intensity': 0.0}
+2026-12-31 09:35:14 [INFO] [RULE] actuator=2 manual=None
+2026-12-31 09:35:14 [INFO] [SCHEDULE] now=09:35:14.266396 day=thu start=08:00:00 end=09:00:00 repeat=['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
+2026-12-31 09:35:14 [INFO] [SCHEDULE] Active=False
+2026-12-31 09:35:14 [INFO] [SCHEDULE RESULT] actuator_id=2 type=pump scheduled_on=False has_schedule=True
+2026-12-31 09:35:14 [INFO] [INTERVAL RESULT] actuator_id=2 type=pump interval_on=False interval_status=inactive recipe=None
+2026-12-31 09:35:14 [INFO] Actuator=pump, Rule=<app.hydro_system.rules.pump_rule.PumpRule object at 0x000001DE59799160>
+2026-12-31 09:35:14 [INFO] [RULE RESULT] pump -> False
+2026-12-31 09:35:14 [INFO] [FINAL DECISION] actuator_id=2 type=pump sensor=False scheduled_on=False has_schedule=True interval=inactive manual=None rain=False final_on=False reason=schedule_off
+2026-12-31 09:35:14 [INFO] HTTP Request: GET http://testserver/hydro/status "HTTP/1.1 200 OK"
+2026-12-31 09:35:14 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:14 [INFO] HTTP Request: POST http://testserver/hydro/actuator/2/reported-state "HTTP/1.1 200 OK"
+2026-12-31 09:35:14 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:14 [INFO] HTTP Request: GET http://testserver/hydro/emergency-stop/1 "HTTP/1.1 200 OK"
+2026-12-31 09:35:16 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:16 [DEBUG] Calling on_field_start with no data
+2026-12-31 09:35:16 [DEBUG] Calling on_field_name with data[0:8]
+2026-12-31 09:35:16 [DEBUG] Calling on_field_data with data[9:13]
+2026-12-31 09:35:16 [DEBUG] Calling on_field_end with no data
+2026-12-31 09:35:16 [DEBUG] Calling on_field_start with no data
+2026-12-31 09:35:16 [DEBUG] Calling on_field_name with data[14:22]
+2026-12-31 09:35:16 [DEBUG] Calling on_field_data with data[23:35]
+2026-12-31 09:35:16 [DEBUG] Calling on_field_end with no data
+2026-12-31 09:35:16 [DEBUG] Calling on_end with no data
+2026-12-31 09:35:16 [INFO] HTTP Request: POST http://testserver/auth/login "HTTP/1.1 200 OK"
+2026-12-31 09:35:16 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:16 [INFO] [Irrigation] Stopped session 2: 0.0L over 0.699229s
+2026-12-31 09:35:16 [WARNING] EMERGENCY STOP #1 by user 4 (boss) org=B devices=[2] outcome=awaiting_confirmation
+2026-12-31 09:35:16 [INFO] HTTP Request: POST http://testserver/hydro/emergency-stop "HTTP/1.1 200 OK"
+2026-12-31 09:35:16 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:16 [DEBUG] Calling on_field_start with no data
+2026-12-31 09:35:16 [DEBUG] Calling on_field_name with data[0:8]
+2026-12-31 09:35:16 [DEBUG] Calling on_field_data with data[9:13]
+2026-12-31 09:35:16 [DEBUG] Calling on_field_end with no data
+2026-12-31 09:35:16 [DEBUG] Calling on_field_start with no data
+2026-12-31 09:35:16 [DEBUG] Calling on_field_name with data[14:22]
+2026-12-31 09:35:16 [DEBUG] Calling on_field_data with data[23:35]
+2026-12-31 09:35:16 [DEBUG] Calling on_field_end with no data
+2026-12-31 09:35:16 [DEBUG] Calling on_end with no data
+2026-12-31 09:35:17 [INFO] HTTP Request: POST http://testserver/auth/login "HTTP/1.1 200 OK"
+2026-12-31 09:35:17 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:17 [INFO] HTTP Request: POST http://testserver/hydro/actuator/2/reported-state "HTTP/1.1 200 OK"
+2026-12-31 09:35:17 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:17 [INFO] HTTP Request: GET http://testserver/hydro/emergency-stop/1 "HTTP/1.1 200 OK"
+2026-12-31 09:35:17 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:17 [INFO] HTTP Request: POST http://testserver/hydro/actuator/2/reported-state "HTTP/1.1 200 OK"
+2026-12-31 09:35:17 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:17 [INFO] HTTP Request: GET http://testserver/hydro/emergency-stop/1 "HTTP/1.1 200 OK"
+2026-12-31 09:35:17 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:17 [INFO] HTTP Request: POST http://testserver/hydro/actuator/2/reported-state "HTTP/1.1 200 OK"
+2026-12-31 09:35:17 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:17 [INFO] HTTP Request: GET http://testserver/hydro/emergency-stop/1 "HTTP/1.1 200 OK"
+2026-12-31 09:35:17 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:17 [INFO] HTTP Request: POST http://testserver/hydro/actuator/2/reported-state "HTTP/1.1 200 OK"
+2026-12-31 09:35:17 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:17 [INFO] HTTP Request: GET http://testserver/hydro/emergency-stop/1 "HTTP/1.1 200 OK"
+2026-12-31 09:35:17 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:17 [INFO] 📡 Reading sensors for device 2 (mock=False)
+2026-12-31 09:35:18 [INFO] 📈 Sensor readings: {'device_id': 2, 'device_name': 'Sau vuon', 'temperature': 25.0, 'humidity': 60.0, 'light': 500.0, 'moisture': 50.0, 'ec': 0.0, 'ppm': 0.0, 'water_level': 15.0, 'rain_detected': False, 'rain_intensity': 0.0}
+2026-12-31 09:35:18 [INFO] [RULE] actuator=2 manual=None
+2026-12-31 09:35:18 [INFO] [SCHEDULE] now=09:35:18.354645 day=thu start=08:00:00 end=09:00:00 repeat=['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
+2026-12-31 09:35:18 [INFO] [SCHEDULE] Active=False
+2026-12-31 09:35:18 [INFO] [SCHEDULE RESULT] actuator_id=2 type=pump scheduled_on=False has_schedule=True
+2026-12-31 09:35:18 [INFO] [INTERVAL RESULT] actuator_id=2 type=pump interval_on=False interval_status=inactive recipe=None
+2026-12-31 09:35:18 [INFO] Actuator=pump, Rule=<app.hydro_system.rules.pump_rule.PumpRule object at 0x000001DE59799160>
+2026-12-31 09:35:18 [INFO] [RULE RESULT] pump -> False
+2026-12-31 09:35:18 [INFO] [FINAL DECISION] actuator_id=2 type=pump sensor=False scheduled_on=False has_schedule=True interval=inactive manual=None rain=False final_on=False reason=schedule_off
+2026-12-31 09:35:18 [INFO] HTTP Request: GET http://testserver/hydro/status "HTTP/1.1 200 OK"
+2026-12-31 09:35:20 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:20 [DEBUG] Calling on_field_start with no data
+2026-12-31 09:35:20 [DEBUG] Calling on_field_name with data[0:8]
+2026-12-31 09:35:20 [DEBUG] Calling on_field_data with data[9:13]
+2026-12-31 09:35:20 [DEBUG] Calling on_field_end with no data
+2026-12-31 09:35:20 [DEBUG] Calling on_field_start with no data
+2026-12-31 09:35:20 [DEBUG] Calling on_field_name with data[14:22]
+2026-12-31 09:35:20 [DEBUG] Calling on_field_data with data[23:35]
+2026-12-31 09:35:20 [DEBUG] Calling on_field_end with no data
+2026-12-31 09:35:20 [DEBUG] Calling on_end with no data
+2026-12-31 09:35:20 [INFO] HTTP Request: POST http://testserver/auth/login "HTTP/1.1 200 OK"
+2026-12-31 09:35:20 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:20 [INFO] [Irrigation] Stopped session 2: 0.0L over 0.600712s
+2026-12-31 09:35:20 [WARNING] EMERGENCY STOP #1 by user 4 (boss) org=B devices=[2] outcome=awaiting_confirmation
+2026-12-31 09:35:20 [INFO] HTTP Request: POST http://testserver/hydro/emergency-stop "HTTP/1.1 200 OK"
+2026-12-31 09:35:20 [WARNING] Emergency stop #1 outcome=incomplete
+2026-12-31 09:35:22 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:22 [DEBUG] Calling on_field_start with no data
+2026-12-31 09:35:22 [DEBUG] Calling on_field_name with data[0:8]
+2026-12-31 09:35:22 [DEBUG] Calling on_field_data with data[9:13]
+2026-12-31 09:35:22 [DEBUG] Calling on_field_end with no data
+2026-12-31 09:35:22 [DEBUG] Calling on_field_start with no data
+2026-12-31 09:35:22 [DEBUG] Calling on_field_name with data[14:22]
+2026-12-31 09:35:22 [DEBUG] Calling on_field_data with data[23:35]
+2026-12-31 09:35:22 [DEBUG] Calling on_field_end with no data
+2026-12-31 09:35:22 [DEBUG] Calling on_end with no data
+2026-12-31 09:35:22 [INFO] HTTP Request: POST http://testserver/auth/login "HTTP/1.1 200 OK"
+2026-12-31 09:35:22 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:22 [INFO] [Irrigation] Stopped session 2: 0.0L over 0.854899s
+2026-12-31 09:35:22 [WARNING] EMERGENCY STOP #1 by user 4 (boss) org=B devices=[2] outcome=incomplete
+2026-12-31 09:35:22 [INFO] HTTP Request: POST http://testserver/hydro/emergency-stop "HTTP/1.1 200 OK"
+2026-12-31 09:35:22 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:22 [DEBUG] Fetching device ID 2 for user ID: 4
+2026-12-31 09:35:22 [INFO] HTTP Request: POST http://testserver/hydro/actuator/2/on "HTTP/1.1 409 Conflict"
+2026-12-31 09:35:22 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:22 [INFO] [i18n] cookie=None state_locale='vi'
+2026-12-31 09:35:22 [INFO] [i18n] Translator locale='vi'
+2026-12-31 09:35:22 [DEBUG] Fetching device ID 2 for user ID: 4
+2026-12-31 09:35:22 [INFO] HTTP Request: POST http://testserver/hydro/actuator/2/manual "HTTP/1.1 409 Conflict"
+2026-12-31 09:35:22 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:22 [INFO] HTTP Request: POST http://testserver/irrigation/sessions/start "HTTP/1.1 409 Conflict"
+2026-12-31 09:35:22 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:22 [DEBUG] Fetching devices by location: Greenhouse
+2026-12-31 09:35:22 [ERROR] Failed to control actuator 2: 409: Emergency stop is active. Release it before switching anything on or moving a door.
+2026-12-31 09:35:22 [INFO] Controlled 1 device(s) at location 'Greenhouse' -> ON
+2026-12-31 09:35:22 [INFO] HTTP Request: POST http://testserver/hydro/devices/location/Greenhouse/control?on=true "HTTP/1.1 200 OK"
+2026-12-31 09:35:22 [INFO] [Actuator] 2 unchanged: emergency stop is active
+2026-12-31 09:35:22 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:22 [INFO] 📡 Reading sensors for device 2 (mock=False)
+2026-12-31 09:35:24 [INFO] 📈 Sensor readings: {'device_id': 2, 'device_name': 'Sau vuon', 'temperature': 25.0, 'humidity': 60.0, 'light': 500.0, 'moisture': 50.0, 'ec': 0.0, 'ppm': 0.0, 'water_level': 15.0, 'rain_detected': False, 'rain_intensity': 0.0}
+2026-12-31 09:35:24 [INFO] [RULE] actuator=2 manual=None
+2026-12-31 09:35:24 [INFO] [SCHEDULE] now=09:35:24.045257 day=thu start=08:00:00 end=09:00:00 repeat=['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
+2026-12-31 09:35:24 [INFO] [SCHEDULE] Active=False
+2026-12-31 09:35:24 [INFO] [SCHEDULE RESULT] actuator_id=2 type=pump scheduled_on=False has_schedule=True
+2026-12-31 09:35:24 [INFO] [INTERVAL RESULT] actuator_id=2 type=pump interval_on=False interval_status=inactive recipe=None
+2026-12-31 09:35:24 [INFO] Actuator=pump, Rule=<app.hydro_system.rules.pump_rule.PumpRule object at 0x000001DE59799160>
+2026-12-31 09:35:24 [INFO] [RULE RESULT] pump -> False
+2026-12-31 09:35:24 [INFO] [FINAL DECISION] actuator_id=2 type=pump sensor=False scheduled_on=False has_schedule=True interval=inactive manual=None rain=False final_on=False reason=schedule_off
+2026-12-31 09:35:24 [INFO] HTTP Request: GET http://testserver/hydro/status "HTTP/1.1 200 OK"
+2026-12-31 09:35:24 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:24 [DEBUG] Fetching device by external ID: esp-B
+2026-12-31 09:35:24 [INFO] HTTP Request: GET http://testserver/hydro/config?device_id=esp-B "HTTP/1.1 200 OK"
+2026-12-31 09:35:24 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:24 [DEBUG] Calling on_field_start with no data
+2026-12-31 09:35:24 [DEBUG] Calling on_field_name with data[0:8]
+2026-12-31 09:35:24 [DEBUG] Calling on_field_data with data[9:13]
+2026-12-31 09:35:24 [DEBUG] Calling on_field_end with no data
+2026-12-31 09:35:24 [DEBUG] Calling on_field_start with no data
+2026-12-31 09:35:24 [DEBUG] Calling on_field_name with data[14:22]
+2026-12-31 09:35:24 [DEBUG] Calling on_field_data with data[23:35]
+2026-12-31 09:35:24 [DEBUG] Calling on_field_end with no data
+2026-12-31 09:35:24 [DEBUG] Calling on_end with no data
+2026-12-31 09:35:24 [INFO] HTTP Request: POST http://testserver/auth/login "HTTP/1.1 200 OK"
+2026-12-31 09:35:24 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:24 [INFO] HTTP Request: POST http://testserver/hydro/emergency-stop/release "HTTP/1.1 403 Forbidden"
+2026-12-31 09:35:24 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:24 [WARNING] Emergency stop released by user 4 (boss) org=B
+2026-12-31 09:35:24 [INFO] HTTP Request: POST http://testserver/hydro/emergency-stop/release "HTTP/1.1 200 OK"
+2026-12-31 09:35:24 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:24 [DEBUG] Fetching device ID 2 for user ID: 4
+2026-12-31 09:35:24 [INFO] Turning ON Pump: 2 (Actuator ID: 2)
+2026-12-31 09:35:24 [INFO] HTTP Request: POST http://testserver/hydro/actuator/2/on "HTTP/1.1 200 OK"
+2026-12-31 09:35:26 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:26 [DEBUG] Calling on_field_start with no data
+2026-12-31 09:35:26 [DEBUG] Calling on_field_name with data[0:8]
+2026-12-31 09:35:26 [DEBUG] Calling on_field_data with data[9:13]
+2026-12-31 09:35:26 [DEBUG] Calling on_field_end with no data
+2026-12-31 09:35:26 [DEBUG] Calling on_field_start with no data
+2026-12-31 09:35:26 [DEBUG] Calling on_field_name with data[14:22]
+2026-12-31 09:35:26 [DEBUG] Calling on_field_data with data[23:35]
+2026-12-31 09:35:26 [DEBUG] Calling on_field_end with no data
+2026-12-31 09:35:26 [DEBUG] Calling on_end with no data
+2026-12-31 09:35:26 [INFO] HTTP Request: POST http://testserver/auth/login "HTTP/1.1 200 OK"
+2026-12-31 09:35:26 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:26 [INFO] [Irrigation] Stopped session 2: 0.0L over 0.864498s
+2026-12-31 09:35:26 [WARNING] EMERGENCY STOP #1 by user 4 (boss) org=B devices=[2] outcome=incomplete
+2026-12-31 09:35:26 [INFO] HTTP Request: POST http://testserver/hydro/emergency-stop "HTTP/1.1 200 OK"
+2026-12-31 09:35:26 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:26 [WARNING] EMERGENCY STOP #2 by user 4 (boss) org=B devices=[2] outcome=incomplete
+2026-12-31 09:35:26 [INFO] HTTP Request: POST http://testserver/hydro/emergency-stop "HTTP/1.1 200 OK"
+2026-12-31 09:35:26 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:26 [INFO] HTTP Request: GET http://testserver/hydro/emergency-stop?active=true "HTTP/1.1 200 OK"
+2026-12-31 09:35:26 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:26 [INFO] HTTP Request: GET http://testserver/hydro/emergency-stop "HTTP/1.1 200 OK"
+2026-12-31 09:35:26 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:26 [INFO] HTTP Request: GET http://testserver/hydro/emergency-stop/1 "HTTP/1.1 200 OK"
+2026-12-31 09:35:28 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:28 [DEBUG] Calling on_field_start with no data
+2026-12-31 09:35:28 [DEBUG] Calling on_field_name with data[0:8]
+2026-12-31 09:35:28 [DEBUG] Calling on_field_data with data[9:13]
+2026-12-31 09:35:28 [DEBUG] Calling on_field_end with no data
+2026-12-31 09:35:28 [DEBUG] Calling on_field_start with no data
+2026-12-31 09:35:28 [DEBUG] Calling on_field_name with data[14:22]
+2026-12-31 09:35:28 [DEBUG] Calling on_field_data with data[23:35]
+2026-12-31 09:35:28 [DEBUG] Calling on_field_end with no data
+2026-12-31 09:35:28 [DEBUG] Calling on_end with no data
+2026-12-31 09:35:29 [INFO] HTTP Request: POST http://testserver/auth/login "HTTP/1.1 200 OK"
+2026-12-31 09:35:29 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:29 [INFO] [Irrigation] Stopped session 2: 0.0L over 1.285586s
+2026-12-31 09:35:29 [WARNING] EMERGENCY STOP #1 by user 4 (boss) org=B devices=[2] outcome=awaiting_confirmation
+2026-12-31 09:35:29 [INFO] HTTP Request: POST http://testserver/hydro/emergency-stop "HTTP/1.1 200 OK"
+2026-12-31 09:35:29 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:29 [INFO] 📡 Reading sensors for device 2 (mock=False)
+2026-12-31 09:35:30 [INFO] 📈 Sensor readings: {'device_id': 2, 'device_name': 'Sau vuon', 'temperature': 25.0, 'humidity': 60.0, 'light': 500.0, 'moisture': 50.0, 'ec': 0.0, 'ppm': 0.0, 'water_level': 15.0, 'rain_detected': False, 'rain_intensity': 0.0}
+2026-12-31 09:35:30 [INFO] [RULE] actuator=2 manual=None
+2026-12-31 09:35:30 [INFO] [SCHEDULE] now=09:35:30.777356 day=thu start=08:00:00 end=09:00:00 repeat=['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
+2026-12-31 09:35:30 [INFO] [SCHEDULE] Active=False
+2026-12-31 09:35:30 [INFO] [SCHEDULE RESULT] actuator_id=2 type=pump scheduled_on=False has_schedule=True
+2026-12-31 09:35:30 [INFO] [INTERVAL RESULT] actuator_id=2 type=pump interval_on=False interval_status=inactive recipe=None
+2026-12-31 09:35:30 [INFO] Actuator=pump, Rule=<app.hydro_system.rules.pump_rule.PumpRule object at 0x000001DE59799160>
+2026-12-31 09:35:30 [INFO] [RULE RESULT] pump -> False
+2026-12-31 09:35:30 [INFO] [FINAL DECISION] actuator_id=2 type=pump sensor=False scheduled_on=False has_schedule=True interval=inactive manual=None rain=False final_on=False reason=schedule_off
+2026-12-31 09:35:30 [INFO] [RULE] actuator=3 manual=None
+2026-12-31 09:35:30 [INFO] [SCHEDULE RESULT] actuator_id=3 type=sliding_door scheduled_on=False has_schedule=False
+2026-12-31 09:35:30 [INFO] [INTERVAL RESULT] actuator_id=3 type=sliding_door interval_on=False interval_status=inactive recipe=None
+2026-12-31 09:35:30 [INFO] Actuator=sliding_door, Rule=<app.hydro_system.rules.rain_rule.RainRule object at 0x000001DE59799BE0>
+2026-12-31 09:35:30 [INFO] [RULE RESULT] sliding_door -> False
+2026-12-31 09:35:30 [INFO] [FINAL DECISION] actuator_id=3 type=sliding_door sensor=False scheduled_on=False has_schedule=False interval=inactive manual=None rain=False final_on=False reason=sensor_off
+2026-12-31 09:35:30 [INFO] HTTP Request: GET http://testserver/hydro/status "HTTP/1.1 200 OK"
+2026-12-31 09:35:30 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:30 [INFO] 📡 Reading sensors for device 2 (mock=False)
+2026-12-31 09:35:32 [INFO] 📈 Sensor readings: {'device_id': 2, 'device_name': 'Sau vuon', 'temperature': 25.0, 'humidity': 60.0, 'light': 500.0, 'moisture': 50.0, 'ec': 0.0, 'ppm': 0.0, 'water_level': 15.0, 'rain_detected': False, 'rain_intensity': 0.0}
+2026-12-31 09:35:32 [INFO] [RULE] actuator=2 manual=None
+2026-12-31 09:35:32 [INFO] [SCHEDULE] now=09:35:32.640488 day=thu start=08:00:00 end=09:00:00 repeat=['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
+2026-12-31 09:35:32 [INFO] [SCHEDULE] Active=False
+2026-12-31 09:35:32 [INFO] [SCHEDULE RESULT] actuator_id=2 type=pump scheduled_on=False has_schedule=True
+2026-12-31 09:35:32 [INFO] [INTERVAL RESULT] actuator_id=2 type=pump interval_on=False interval_status=inactive recipe=None
+2026-12-31 09:35:32 [INFO] Actuator=pump, Rule=<app.hydro_system.rules.pump_rule.PumpRule object at 0x000001DE59799160>
+2026-12-31 09:35:32 [INFO] [RULE RESULT] pump -> False
+2026-12-31 09:35:32 [INFO] [FINAL DECISION] actuator_id=2 type=pump sensor=False scheduled_on=False has_schedule=True interval=inactive manual=None rain=False final_on=False reason=schedule_off
+2026-12-31 09:35:32 [INFO] [RULE] actuator=3 manual=None
+2026-12-31 09:35:32 [INFO] [SCHEDULE RESULT] actuator_id=3 type=sliding_door scheduled_on=False has_schedule=False
+2026-12-31 09:35:32 [INFO] [INTERVAL RESULT] actuator_id=3 type=sliding_door interval_on=False interval_status=inactive recipe=None
+2026-12-31 09:35:32 [INFO] Actuator=sliding_door, Rule=<app.hydro_system.rules.rain_rule.RainRule object at 0x000001DE59799BE0>
+2026-12-31 09:35:32 [INFO] [RULE RESULT] sliding_door -> False
+2026-12-31 09:35:32 [INFO] [FINAL DECISION] actuator_id=3 type=sliding_door sensor=False scheduled_on=False has_schedule=False interval=inactive manual=None rain=False final_on=False reason=sensor_off
+2026-12-31 09:35:32 [INFO] HTTP Request: GET http://testserver/hydro/status "HTTP/1.1 200 OK"
+2026-12-31 09:35:32 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:32 [INFO] HTTP Request: POST http://testserver/hydro/actuator/3/reported-state "HTTP/1.1 200 OK"
+2026-12-31 09:35:32 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:32 [INFO] HTTP Request: GET http://testserver/hydro/emergency-stop/1 "HTTP/1.1 200 OK"
+2026-12-31 09:35:32 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:32 [INFO] HTTP Request: POST http://testserver/hydro/actuator/3/reported-state "HTTP/1.1 200 OK"
+2026-12-31 09:35:32 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:32 [INFO] HTTP Request: GET http://testserver/hydro/emergency-stop/1 "HTTP/1.1 200 OK"
+2026-12-31 09:35:32 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:32 [INFO] 📡 Reading sensors for device 2 (mock=False)
+2026-12-31 09:35:34 [INFO] 📈 Sensor readings: {'device_id': 2, 'device_name': 'Sau vuon', 'temperature': 25.0, 'humidity': 60.0, 'light': 500.0, 'moisture': 50.0, 'ec': 0.0, 'ppm': 0.0, 'water_level': 15.0, 'rain_detected': False, 'rain_intensity': 0.0}
+2026-12-31 09:35:34 [INFO] [RULE] actuator=2 manual=None
+2026-12-31 09:35:34 [INFO] [SCHEDULE] now=09:35:34.701266 day=thu start=08:00:00 end=09:00:00 repeat=['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
+2026-12-31 09:35:34 [INFO] [SCHEDULE] Active=False
+2026-12-31 09:35:34 [INFO] [SCHEDULE RESULT] actuator_id=2 type=pump scheduled_on=False has_schedule=True
+2026-12-31 09:35:34 [INFO] [INTERVAL RESULT] actuator_id=2 type=pump interval_on=False interval_status=inactive recipe=None
+2026-12-31 09:35:34 [INFO] Actuator=pump, Rule=<app.hydro_system.rules.pump_rule.PumpRule object at 0x000001DE59799160>
+2026-12-31 09:35:34 [INFO] [RULE RESULT] pump -> False
+2026-12-31 09:35:34 [INFO] [FINAL DECISION] actuator_id=2 type=pump sensor=False scheduled_on=False has_schedule=True interval=inactive manual=None rain=False final_on=False reason=schedule_off
+2026-12-31 09:35:34 [INFO] [RULE] actuator=3 manual=None
+2026-12-31 09:35:34 [INFO] [SCHEDULE RESULT] actuator_id=3 type=sliding_door scheduled_on=False has_schedule=False
+2026-12-31 09:35:34 [INFO] [INTERVAL RESULT] actuator_id=3 type=sliding_door interval_on=False interval_status=inactive recipe=None
+2026-12-31 09:35:34 [INFO] Actuator=sliding_door, Rule=<app.hydro_system.rules.rain_rule.RainRule object at 0x000001DE59799BE0>
+2026-12-31 09:35:34 [INFO] [RULE RESULT] sliding_door -> False
+2026-12-31 09:35:34 [INFO] [FINAL DECISION] actuator_id=3 type=sliding_door sensor=False scheduled_on=False has_schedule=False interval=inactive manual=None rain=False final_on=False reason=sensor_off
+2026-12-31 09:35:34 [INFO] HTTP Request: GET http://testserver/hydro/status "HTTP/1.1 200 OK"
+2026-12-31 09:35:37 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:37 [DEBUG] Calling on_field_start with no data
+2026-12-31 09:35:37 [DEBUG] Calling on_field_name with data[0:8]
+2026-12-31 09:35:37 [DEBUG] Calling on_field_data with data[9:13]
+2026-12-31 09:35:37 [DEBUG] Calling on_field_end with no data
+2026-12-31 09:35:37 [DEBUG] Calling on_field_start with no data
+2026-12-31 09:35:37 [DEBUG] Calling on_field_name with data[14:22]
+2026-12-31 09:35:37 [DEBUG] Calling on_field_data with data[23:35]
+2026-12-31 09:35:37 [DEBUG] Calling on_field_end with no data
+2026-12-31 09:35:37 [DEBUG] Calling on_end with no data
+2026-12-31 09:35:37 [INFO] HTTP Request: POST http://testserver/auth/login "HTTP/1.1 200 OK"
+2026-12-31 09:35:37 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:37 [DEBUG] Fetching device by external ID: esp-B
+2026-12-31 09:35:37 [INFO] [RULE] actuator=2 manual=None
+2026-12-31 09:35:37 [INFO] [SCHEDULE] now=09:35:37.686707 day=thu start=08:00:00 end=09:00:00 repeat=['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
+2026-12-31 09:35:37 [INFO] [SCHEDULE] Active=False
+2026-12-31 09:35:37 [INFO] [SCHEDULE RESULT] actuator_id=2 type=pump scheduled_on=False has_schedule=True
+2026-12-31 09:35:37 [INFO] [INTERVAL RESULT] actuator_id=2 type=pump interval_on=False interval_status=inactive recipe=None
+2026-12-31 09:35:37 [INFO] Actuator=pump, Rule=<app.hydro_system.rules.pump_rule.PumpRule object at 0x000001DE59799160>
+2026-12-31 09:35:37 [INFO] [RULE RESULT] pump -> False
+2026-12-31 09:35:37 [INFO] [FINAL DECISION] actuator_id=2 type=pump sensor=False scheduled_on=False has_schedule=True interval=inactive manual=None rain=None final_on=False reason=schedule_off
+2026-12-31 09:35:37 [DEBUG] [Automation] No change for pump_2_1, remains False
+2026-12-31 09:35:37 [INFO] ✅ New sensor data created: ID=3, device_id=2, T=None°C, H=None%, WL=None%
+2026-12-31 09:35:37 [INFO] HTTP Request: POST http://testserver/sensor/data "HTTP/1.1 200 OK"
+2026-12-31 09:35:37 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:37 [DEBUG] Calling on_field_start with no data
+2026-12-31 09:35:37 [DEBUG] Calling on_field_name with data[0:8]
+2026-12-31 09:35:37 [DEBUG] Calling on_field_data with data[9:13]
+2026-12-31 09:35:37 [DEBUG] Calling on_field_end with no data
+2026-12-31 09:35:37 [DEBUG] Calling on_field_start with no data
+2026-12-31 09:35:37 [DEBUG] Calling on_field_name with data[14:22]
+2026-12-31 09:35:37 [DEBUG] Calling on_field_data with data[23:35]
+2026-12-31 09:35:37 [DEBUG] Calling on_field_end with no data
+2026-12-31 09:35:37 [DEBUG] Calling on_end with no data
+2026-12-31 09:35:38 [INFO] HTTP Request: POST http://testserver/auth/login "HTTP/1.1 200 OK"
+2026-12-31 09:35:38 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:38 [DEBUG] Fetching device by external ID: esp-B
+2026-12-31 09:35:38 [INFO] [RULE] actuator=2 manual=None
+2026-12-31 09:35:38 [INFO] [SCHEDULE] now=09:35:38.214438 day=thu start=08:00:00 end=09:00:00 repeat=['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
+2026-12-31 09:35:38 [INFO] [SCHEDULE] Active=False
+2026-12-31 09:35:38 [INFO] [SCHEDULE RESULT] actuator_id=2 type=pump scheduled_on=False has_schedule=True
+2026-12-31 09:35:38 [INFO] [INTERVAL RESULT] actuator_id=2 type=pump interval_on=False interval_status=inactive recipe=None
+2026-12-31 09:35:38 [INFO] Actuator=pump, Rule=<app.hydro_system.rules.pump_rule.PumpRule object at 0x000001DE59799160>
+2026-12-31 09:35:38 [INFO] [RULE RESULT] pump -> False
+2026-12-31 09:35:38 [INFO] [FINAL DECISION] actuator_id=2 type=pump sensor=False scheduled_on=False has_schedule=True interval=inactive manual=None rain=None final_on=False reason=schedule_off
+2026-12-31 09:35:38 [DEBUG] [Automation] No change for pump_2_1, remains False
+2026-12-31 09:35:38 [INFO] ✅ New sensor data created: ID=4, device_id=2, T=None°C, H=None%, WL=None%
+2026-12-31 09:35:38 [INFO] HTTP Request: POST http://testserver/sensor/data "HTTP/1.1 200 OK"
+2026-12-31 09:35:41 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:41 [DEBUG] Calling on_field_start with no data
+2026-12-31 09:35:41 [DEBUG] Calling on_field_name with data[0:8]
+2026-12-31 09:35:41 [DEBUG] Calling on_field_data with data[9:13]
+2026-12-31 09:35:41 [DEBUG] Calling on_field_end with no data
+2026-12-31 09:35:41 [DEBUG] Calling on_field_start with no data
+2026-12-31 09:35:41 [DEBUG] Calling on_field_name with data[14:22]
+2026-12-31 09:35:41 [DEBUG] Calling on_field_data with data[23:35]
+2026-12-31 09:35:41 [DEBUG] Calling on_field_end with no data
+2026-12-31 09:35:41 [DEBUG] Calling on_end with no data
+2026-12-31 09:35:41 [INFO] HTTP Request: POST http://testserver/auth/login "HTTP/1.1 200 OK"
+2026-12-31 09:35:41 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:41 [INFO] [Irrigation] Stopped session 2: 0.0L over 0.527439s
+2026-12-31 09:35:41 [WARNING] EMERGENCY STOP #1 by user 4 (boss) org=B devices=[2] outcome=incomplete
+2026-12-31 09:35:41 [INFO] HTTP Request: POST http://testserver/hydro/emergency-stop "HTTP/1.1 200 OK"
+2026-12-31 09:35:41 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:41 [DEBUG] Fetching device ID 2 for user ID: 4
+2026-12-31 09:35:41 [INFO] HTTP Request: POST http://testserver/hydro/actuator/3/on "HTTP/1.1 409 Conflict"
+2026-12-31 09:35:41 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:41 [DEBUG] Fetching device ID 2 for user ID: 4
+2026-12-31 09:35:41 [INFO] HTTP Request: POST http://testserver/hydro/actuator/3/off "HTTP/1.1 409 Conflict"
+2026-12-31 09:35:41 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:41 [INFO] [i18n] cookie=None state_locale='vi'
+2026-12-31 09:35:41 [INFO] [i18n] Translator locale='vi'
+2026-12-31 09:35:41 [DEBUG] Fetching device ID 2 for user ID: 4
+2026-12-31 09:35:41 [INFO] HTTP Request: POST http://testserver/hydro/actuator/3/manual "HTTP/1.1 409 Conflict"
+2026-12-31 09:35:41 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:41 [DEBUG] Fetching devices by location: Greenhouse
+2026-12-31 09:35:41 [INFO] Turning OFF Pump: 2 (Actuator ID: 2)
+2026-12-31 09:35:41 [ERROR] Failed to control actuator 3: 409: Emergency stop is active. Release it before switching anything on or moving a door.
+2026-12-31 09:35:41 [INFO] Controlled 1 device(s) at location 'Greenhouse' -> OFF
+2026-12-31 09:35:41 [INFO] HTTP Request: POST http://testserver/hydro/devices/location/Greenhouse/control?on=false "HTTP/1.1 200 OK"
+2026-12-31 09:35:41 [INFO] [Actuator] 3 unchanged: emergency stop is active
+2026-12-31 09:35:44 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:44 [DEBUG] Calling on_field_start with no data
+2026-12-31 09:35:44 [DEBUG] Calling on_field_name with data[0:8]
+2026-12-31 09:35:44 [DEBUG] Calling on_field_data with data[9:13]
+2026-12-31 09:35:44 [DEBUG] Calling on_field_end with no data
+2026-12-31 09:35:44 [DEBUG] Calling on_field_start with no data
+2026-12-31 09:35:44 [DEBUG] Calling on_field_name with data[14:22]
+2026-12-31 09:35:44 [DEBUG] Calling on_field_data with data[23:35]
+2026-12-31 09:35:44 [DEBUG] Calling on_field_end with no data
+2026-12-31 09:35:44 [DEBUG] Calling on_end with no data
+2026-12-31 09:35:45 [INFO] HTTP Request: POST http://testserver/auth/login "HTTP/1.1 200 OK"
+2026-12-31 09:35:45 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:45 [INFO] [Irrigation] Stopped session 2: 0.0L over 1.113793s
+2026-12-31 09:35:45 [WARNING] EMERGENCY STOP #1 by user 4 (boss) org=B devices=[2] outcome=awaiting_confirmation
+2026-12-31 09:35:45 [INFO] HTTP Request: POST http://testserver/hydro/emergency-stop "HTTP/1.1 200 OK"
+2026-12-31 09:35:45 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:45 [INFO] HTTP Request: PUT http://testserver/actuators/2 "HTTP/1.1 200 OK"
+2026-12-31 09:35:45 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:45 [INFO] 📡 Reading sensors for device 2 (mock=False)
+2026-12-31 09:35:47 [INFO] 📈 Sensor readings: {'device_id': 2, 'device_name': 'Sau vuon', 'temperature': 25.0, 'humidity': 60.0, 'light': 500.0, 'moisture': 50.0, 'ec': 0.0, 'ppm': 0.0, 'water_level': 15.0, 'rain_detected': False, 'rain_intensity': 0.0}
+2026-12-31 09:35:47 [INFO] [RULE] actuator=3 manual=None
+2026-12-31 09:35:47 [INFO] [SCHEDULE RESULT] actuator_id=3 type=sliding_door scheduled_on=False has_schedule=False
+2026-12-31 09:35:47 [INFO] [INTERVAL RESULT] actuator_id=3 type=sliding_door interval_on=False interval_status=inactive recipe=None
+2026-12-31 09:35:47 [INFO] Actuator=sliding_door, Rule=<app.hydro_system.rules.rain_rule.RainRule object at 0x000001DE59799BE0>
+2026-12-31 09:35:47 [INFO] [RULE RESULT] sliding_door -> False
+2026-12-31 09:35:47 [INFO] [FINAL DECISION] actuator_id=3 type=sliding_door sensor=False scheduled_on=False has_schedule=False interval=inactive manual=None rain=False final_on=False reason=sensor_off
+2026-12-31 09:35:47 [INFO] HTTP Request: GET http://testserver/hydro/status "HTTP/1.1 200 OK"
+2026-12-31 09:35:47 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:47 [DEBUG] Fetching device by external ID: esp-B
+2026-12-31 09:35:47 [INFO] HTTP Request: GET http://testserver/hydro/config?device_id=esp-B "HTTP/1.1 200 OK"
+2026-12-31 09:35:47 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:47 [INFO] HTTP Request: POST http://testserver/hydro/actuator/3/reported-state "HTTP/1.1 200 OK"
+2026-12-31 09:35:47 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:47 [INFO] 📡 Reading sensors for device 2 (mock=False)
+2026-12-31 09:35:49 [INFO] 📈 Sensor readings: {'device_id': 2, 'device_name': 'Sau vuon', 'temperature': 25.0, 'humidity': 60.0, 'light': 500.0, 'moisture': 50.0, 'ec': 0.0, 'ppm': 0.0, 'water_level': 15.0, 'rain_detected': False, 'rain_intensity': 0.0}
+2026-12-31 09:35:49 [INFO] [RULE] actuator=3 manual=None
+2026-12-31 09:35:49 [INFO] [SCHEDULE RESULT] actuator_id=3 type=sliding_door scheduled_on=False has_schedule=False
+2026-12-31 09:35:49 [INFO] [INTERVAL RESULT] actuator_id=3 type=sliding_door interval_on=False interval_status=inactive recipe=None
+2026-12-31 09:35:49 [INFO] Actuator=sliding_door, Rule=<app.hydro_system.rules.rain_rule.RainRule object at 0x000001DE59799BE0>
+2026-12-31 09:35:49 [INFO] [RULE RESULT] sliding_door -> False
+2026-12-31 09:35:49 [INFO] [FINAL DECISION] actuator_id=3 type=sliding_door sensor=False scheduled_on=False has_schedule=False interval=inactive manual=None rain=False final_on=False reason=sensor_off
+2026-12-31 09:35:49 [INFO] HTTP Request: GET http://testserver/hydro/status "HTTP/1.1 200 OK"
+2026-12-31 09:35:49 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:49 [WARNING] Emergency stop released by user 4 (boss) org=B
+2026-12-31 09:35:49 [INFO] HTTP Request: POST http://testserver/hydro/emergency-stop/release "HTTP/1.1 200 OK"
+2026-12-31 09:35:49 [DEBUG] Using proactor: IocpProactor
+2026-12-31 09:35:49 [DEBUG] Fetching device by external ID: esp-B
+2026-12-31 09:35:49 [INFO] HTTP Request: GET http://testserver/hydro/config?device_id=esp-B "HTTP/1.1 200 OK"

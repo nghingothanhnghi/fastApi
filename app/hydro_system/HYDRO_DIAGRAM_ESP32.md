@@ -406,6 +406,7 @@ on net error:  exponential backoff (1 s ... 30 s), keep the last applied state
 `POST /hydro/emergency-stop` cannot reach a board directly. It locks the organisation (nothing can be switched on until an admin or manager calls `POST /hydro/emergency-stop/release`), sets every actuator to OFF, and then waits for the boards to answer.
 
 - While an answer is outstanding, `/hydro/status` sends `emergency_stop_id` for the actuator. Apply OFF (or halt the motor) and post `reported-state` with that id, **even if nothing changed**.
+- While stopped, a sliding door gets `pending_command: "stop"` on every poll, `/hydro/status` and `/hydro/config` never offer a manual ON, and `/hydro/config` sends **no schedules** and `emergency_stop: {id}`. A board that runs schedules offline must also remember the stop in flash and hold everything off until it sees `emergency_stop: null`.
 - Only reports signed in as the **device owner** count, and only they (with sensor, flow and config requests) mark the board online.
 - A board silent for 120 s counts as offline: its actuators are logged as `not_executed`. An online board that does not answer within 60 s is logged the same way. Neither is ever shown as stopped.
 - Boards running firmware without this field confirm only actuators that actually changed from ON to OFF, and can never confirm a sliding door.
