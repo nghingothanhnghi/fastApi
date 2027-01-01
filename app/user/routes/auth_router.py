@@ -26,6 +26,8 @@ def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depend
     user = crud_user.get_user_by_username(db, form_data.username)
     if not user or not verify_password(form_data.password, user.hashed_password):
         raise HTTPException(status_code=401, detail="Invalid credentials")
+    # Checked after the password, so only the account's owner learns that it is deactivated.
+    tenant_context.ensure_account_active(user)
 
     access_token = create_access_token(data=tenant_context.login_claims(db, user))
     return {"access_token": access_token, "token_type": "bearer"}

@@ -6,6 +6,7 @@
 # Home-tenant rights never carry into another tenant.
 from typing import List, Optional
 
+from fastapi import HTTPException
 from sqlalchemy import select, union
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.attributes import set_committed_value
@@ -60,6 +61,12 @@ def view_in(db: Session, user: User, client_id: str) -> User:
         if user.is_guest:                       # who created them belongs to their home tenant
             set_committed_value(user, "created_by", None)
     return user
+
+
+def ensure_account_active(user: User) -> None:
+    """No token for a deactivated account, whichever way the person signs in."""
+    if not user.is_active:
+        raise HTTPException(status_code=403, detail="This account is deactivated. Contact your administrator.")
 
 
 def login_claims(db: Session, user: User) -> dict:

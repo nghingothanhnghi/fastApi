@@ -59,6 +59,7 @@ class OAuthService:
         return crud_user.create_user(db, user_in, current_user=None)
 
     def _issue_token(self, user: User) -> dict:
+        tenant_context.ensure_account_active(user)
         access_token = create_access_token(data=tenant_context.login_claims(object_session(user), user))
         return {"access_token": access_token, "token_type": "bearer"}
 

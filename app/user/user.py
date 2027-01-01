@@ -5,6 +5,7 @@ from fastapi import HTTPException
 from app.user.models.client import Client
 from app.user.utils.tenant import default_modules, dump_modules
 
+from sqlalchemy import func
 from sqlalchemy.orm import Session, joinedload
 from app.user.models.user import User
 from app.user.enums.role_enum import RoleEnum
@@ -130,6 +131,12 @@ def create_user(
     user: UserCreate,
     current_user: User | None  # None = anonymous: bootstrap (first ever user) OR a new tenant signing up
     ):
+
+    # Case-insensitive: the unique constraint alone would let Anna@x.com and anna@x.com both register.
+    # Checked before anything is written, so a refused signup leaves no organisation behind.
+    email = str(user.email).strip().lower()
+    if db.query(User.id).filter(func.lower(User.email) == email).first():
+        raise HTTPException(status_code=400, detail="Email already exists")
 
     role_service = RoleService(db)
     is_bootstrap = False
