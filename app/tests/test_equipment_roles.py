@@ -118,3 +118,41 @@ def test_registered_board_keeps_booting_without_edit_rights(api, db, farms):
     assert same.status_code == 200
     moved = api.put(f"/hydro/devices/{device.id}", json={"location": "Elsewhere"}, headers=headers)
     assert moved.status_code == 403
+
+
+def _record_writes(api, headers, ids):
+    """Growing batches, irrigation sessions and baselines."""
+    d, b = ids["device"], ids["batch"]
+    return {
+        "add batch": api.post("/batches", json={"plant_id": ids["plant"], "zone_id": d,
+                                                "start_date": "2027-01-01"}, headers=headers),
+        "edit batch": api.put(f"/batches/{b}", json={"status": "failed"}, headers=headers),
+        "set stage": api.post(f"/batches/{b}/set-stage/1", headers=headers),
+        "start irrigation": api.post("/irrigation/sessions/start",
+                                     json={"actuator_id": ids["pump"], "device_id": d}, headers=headers),
+        "stop irrigation": api.post(f"/irrigation/sessions/{ids['session']}/stop", json={}, headers=headers),
+        "baseline": api.put(f"/irrigation/baseline?zone_id={d}", json={"area_m2": 2}, headers=headers),
+    }
+
+
+@pytest.mark.parametrize("role", ["moderator", "user"])
+def test_moderators_and_users_cannot_change_batches_or_irrigation(api, db, farms, role):
+    _set_role(db, "anna", role)
+    headers, a = login(api, "anna"), farms["A"]
+    _assert_all_refused({**_record_writes(api, headers, a),
+                         "delete batch": api.delete(f"/batches/{a['batch']}", headers=headers)})
+    for url in (f"/batches/{a['batch']}", f"/irrigation/sessions/{a['session']}",
+                f"/irrigation/baseline?zone_id={a['device']}"):
+        assert api.get(url, headers=headers).status_code == 200, url
+
+
+def test_manager_changes_batches_and_irrigation_but_cannot_delete(api, db, farms):
+    _set_role(db, "anna", "manager")
+    headers = login(api, "anna")
+    codes = {name: r.status_code for name, r in _record_writes(api, headers, farms["A"]).items()}
+    assert 403 not in codes.values(), codes
+    assert api.delete(f"/batches/{farms['A']['batch']}", headers=headers).status_code == 403
+
+
+def test_admin_deletes_a_batch(api, db, farms):
+    assert api.delete(f"/batches/{farms['A']['batch']}", headers=login(api, "anna")).status_code == 204

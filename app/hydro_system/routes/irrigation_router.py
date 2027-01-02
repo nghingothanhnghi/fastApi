@@ -27,6 +27,7 @@ from app.hydro_system.services import emergency_stop_service
 from app.hydro_system.helpers.access import (
     require_actuator, require_device, require_session, visible_device_ids,
 )
+from app.hydro_system.helpers.permissions import require_equipment_editor
 from app.user.models.user import User
 from app.user.utils.token import get_current_user
 
@@ -38,7 +39,7 @@ router = APIRouter(dependencies=[Depends(require_module("hydro"))], prefix="/irr
 
 # ── Sessions ─────────────────────────────────────────────────────────────
 
-@router.post("/sessions/start", response_model=IrrigationSessionOut)
+@router.post("/sessions/start", response_model=IrrigationSessionOut, dependencies=[Depends(require_equipment_editor)])
 def start_irrigation_session(data: IrrigationSessionStart, db: Session = Depends(get_db),
                              current_user: User = Depends(get_current_user)):
     """Idempotent: calling this again while a session is already running for
@@ -54,7 +55,7 @@ def start_irrigation_session(data: IrrigationSessionStart, db: Session = Depends
     return irrigation_session_service.start_session(db, data)
 
 
-@router.post("/sessions/{session_id}/stop", response_model=IrrigationSessionOut)
+@router.post("/sessions/{session_id}/stop", response_model=IrrigationSessionOut, dependencies=[Depends(require_equipment_editor)])
 def stop_irrigation_session(
     session_id: int,
     data: IrrigationSessionStop = IrrigationSessionStop(),
@@ -164,7 +165,7 @@ def get_zone_baseline(
     return baseline_service.get_or_create(db, zone_id)
 
 
-@router.put("/baseline", response_model=ZoneBaselineOut)
+@router.put("/baseline", response_model=ZoneBaselineOut, dependencies=[Depends(require_equipment_editor)])
 def update_zone_baseline(
     data: ZoneBaselineUpdate,
     zone_id: int = Query(..., description="Zone identifier (HydroDevice.id)"),

@@ -21,6 +21,7 @@ from app.hydro_system.services.growth_recipe_service import growth_recipe_servic
 from app.hydro_system.services.recipe_engine_service import recipe_engine_service
 from app.hydro_system.helpers.schedule_helper import get_local_today
 from app.hydro_system.helpers.access import batch_scope, require_batch, require_device
+from app.hydro_system.helpers.permissions import require_equipment_admin, require_equipment_editor
 from app.user.models.user import User
 from app.user.utils.token import get_current_user
 from app.user.utils.library_access import LIBRARY_ADMIN
@@ -40,7 +41,7 @@ def get_plants(db: Session = Depends(get_db)):
     return plant_service.get_all_plants(db)
 
 # Batch Routes
-@router.post("", response_model=BatchDetail)
+@router.post("", response_model=BatchDetail, dependencies=[Depends(require_equipment_editor)])
 def create_batch(batch_in: BatchCreate, db: Session = Depends(get_db),
                  current_user: User = Depends(get_current_user)):
     if batch_in.zone_id is not None:
@@ -65,7 +66,7 @@ def get_batch(batch_id: int, db: Session = Depends(get_db), current_user: User =
         raise HTTPException(status_code=404, detail="Batch not found")
     return batch
 
-@router.put("/{batch_id}", response_model=BatchDetail)
+@router.put("/{batch_id}", response_model=BatchDetail, dependencies=[Depends(require_equipment_editor)])
 def update_batch(batch_id: int, batch_in: BatchUpdate, db: Session = Depends(get_db),
                  current_user: User = Depends(get_current_user)):
     require_batch(db, current_user, batch_id)
@@ -87,7 +88,7 @@ def update_batch(batch_id: int, batch_in: BatchUpdate, db: Session = Depends(get
 
     return plant_batch_service.get_batch_detail(db, batch.id)
 
-@router.delete("/{batch_id}", status_code=204)
+@router.delete("/{batch_id}", status_code=204, dependencies=[Depends(require_equipment_admin)])
 def delete_batch(batch_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     require_batch(db, current_user, batch_id)
     success = plant_batch_service.delete_batch(db, batch_id)
@@ -97,7 +98,7 @@ def delete_batch(batch_id: int, db: Session = Depends(get_db), current_user: Use
 
     return None
 
-@router.post("/{batch_id}/set-stage/{stage_id}")
+@router.post("/{batch_id}/set-stage/{stage_id}", dependencies=[Depends(require_equipment_editor)])
 def set_batch_stage(batch_id: int, stage_id: int, db: Session = Depends(get_db),
                     current_user: User = Depends(get_current_user)):
     batch = require_batch(db, current_user, batch_id)

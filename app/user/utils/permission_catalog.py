@@ -16,8 +16,8 @@ ROLE_GRANTS = {
     "members.manage": ADMIN,        # members, invitations, GET /users
     "product.manage": MANAGER,
     "hydro.emergency_release": MANAGER,
-    "hydro.equipment.edit": MANAGER,    # add/edit devices, actuators, schedules, thresholds
-    "hydro.equipment.delete": ADMIN,    # delete devices and actuators
+    "hydro.equipment.edit": MANAGER,    # add/edit devices, actuators, schedules, thresholds, batches, irrigation
+    "hydro.equipment.delete": ADMIN,    # delete devices, actuators and batches
     "billiard.manage": MANAGER,
     "cms.content.edit": EDITOR,
     "cms.content.admin": ADMIN,
