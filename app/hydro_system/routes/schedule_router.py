@@ -3,6 +3,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from typing import List
+from app.hydro_system.helpers.permissions import require_equipment_editor
 from app.database import get_db
 from app.hydro_system.schemas.schedule import (
     HydroScheduleCreate,
@@ -19,7 +20,7 @@ from app.user.utils.module_access import require_module
 
 router = APIRouter(dependencies=[Depends(require_module("hydro"))], prefix="/schedules", tags=["Hydro - Schedules"])
 
-@router.post("/", response_model=HydroScheduleOut)
+@router.post("/", response_model=HydroScheduleOut, dependencies=[Depends(require_equipment_editor)])
 def create_schedule(schedule_in: HydroScheduleCreate, db: Session = Depends(get_db),
                     current_user: User = Depends(get_current_user)):
     require_actuator(db, current_user, schedule_in.actuator_id)
@@ -36,7 +37,7 @@ def list_schedules_by_actuator(actuator_id: int, db: Session = Depends(get_db),
     require_actuator(db, current_user, actuator_id)
     return hydro_schedule_service.get_schedules_by_actuator(db, actuator_id)
 
-@router.patch("/{schedule_id}", response_model=HydroScheduleOut)
+@router.patch("/{schedule_id}", response_model=HydroScheduleOut, dependencies=[Depends(require_equipment_editor)])
 def patch_schedule(schedule_id: int, schedule_in: HydroScheduleUpdate, db: Session = Depends(get_db),
                    current_user: User = Depends(get_current_user)):
     require_schedule(db, current_user, schedule_id)
@@ -45,7 +46,7 @@ def patch_schedule(schedule_id: int, schedule_in: HydroScheduleUpdate, db: Sessi
         raise HTTPException(status_code=404, detail="Schedule not found")
     return schedule
 
-@router.delete("/{schedule_id}")
+@router.delete("/{schedule_id}", dependencies=[Depends(require_equipment_editor)])
 def delete_schedule(schedule_id: int, db: Session = Depends(get_db),
                     current_user: User = Depends(get_current_user)):
     require_schedule(db, current_user, schedule_id)
@@ -55,7 +56,7 @@ def delete_schedule(schedule_id: int, db: Session = Depends(get_db),
     return {"detail": "Schedule deleted successfully"}
 
 
-@router.post("/bulk", response_model=List[HydroScheduleOut])
+@router.post("/bulk", response_model=List[HydroScheduleOut], dependencies=[Depends(require_equipment_editor)])
 def create_schedules_bulk(schedules_in: List[HydroScheduleCreate], db: Session = Depends(get_db),
                           current_user: User = Depends(get_current_user)):
     for schedule in schedules_in:          # check every target before creating any

@@ -255,7 +255,9 @@ def test_cannot_invite_super_admin_role(world, client, auth, db, mails):
 
 
 def test_invite_of_missing_role_is_rejected(world, client, auth, db, mails):
-    as_user(auth, db, "alice")                           # default roles have no "manager"
+    as_user(auth, db, "alice")
+    db.query(Role).filter(Role.name == "manager").delete()   # a database seeded without it
+    db.commit()
     assert client.post("/invites", json={"email": "s@example.com", "role": "manager"}).status_code == 400
 
 

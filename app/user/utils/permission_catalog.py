@@ -16,6 +16,8 @@ ROLE_GRANTS = {
     "members.manage": ADMIN,        # members, invitations, GET /users
     "product.manage": MANAGER,
     "hydro.emergency_release": MANAGER,
+    "hydro.equipment.edit": MANAGER,    # add/edit devices, actuators, schedules, thresholds
+    "hydro.equipment.delete": ADMIN,    # delete devices and actuators
     "billiard.manage": MANAGER,
     "cms.content.edit": EDITOR,
     "cms.content.admin": ADMIN,
@@ -29,6 +31,8 @@ STORED = ("tenant.domain.manage",)
 MODULE_OF = {
     "product.manage": "product",
     "hydro.emergency_release": "hydro",
+    "hydro.equipment.edit": "hydro",
+    "hydro.equipment.delete": "hydro",
     "billiard.manage": "billiard",
     "cms.content.edit": "cms",
     "cms.content.admin": "cms",

@@ -165,9 +165,10 @@ def test_owners_keep_working(api, db, farms):
     assert api.post(f"/hydro/actuator/{a['pump']}/on", headers=headers).status_code == 200
     assert api.post("/sensor/data", headers=headers,
                     json={"device_id": "esp-A", "data": {"water_level": 40}}).status_code == 200
-    r = api.post("/schedules/", headers=headers,
-                 json={"actuator_id": a["pump"], "start_time": "10:00:00", "end_time": "11:00:00"})
-    assert r.status_code == 200
+    schedule = {"actuator_id": a["pump"], "start_time": "10:00:00", "end_time": "11:00:00"}
+    assert api.post("/schedules/", headers=headers, json=schedule).status_code == 403   # plain user
+    headers = login(api, "anna")
+    assert api.post("/schedules/", headers=headers, json=schedule).status_code == 200
     assert api.patch(f"/actuators/{a['pump']}", headers=headers, json={"name": "Main"}).status_code == 200
     assert {x["id"] for x in api.get("/batches", headers=login(api, "root")).json()} == {
         farms["A"]["batch"], farms["B"]["batch"]}

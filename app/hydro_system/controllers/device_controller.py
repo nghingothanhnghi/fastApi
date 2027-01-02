@@ -37,6 +37,26 @@ def _ensure_device_access(device: HydroDevice, current_user: User) -> None:
 def create_device(db: Session, device_in: HydroDeviceCreate) -> HydroDevice:
     return hydro_device_service.create_device(db, device_in)
 
+# A controller board signs in as a person who may not be allowed to edit equipment.
+# On every boot it re-registers itself and re-sends its location. Neither changes anything,
+# so these two answer as before; anything that would write is refused.
+_EDITORS_ONLY = "Only an administrator or manager can add or edit equipment"
+
+def refuse_new_device(db: Session, device_id: str, current_user: User) -> None:
+    existing = db.query(HydroDevice).filter(HydroDevice.device_id == device_id).first()
+    if existing:
+        _ensure_device_access(existing, current_user)
+        raise HTTPException(status_code=400, detail="Device ID already exists.")
+    raise HTTPException(status_code=403, detail=_EDITORS_ONLY)
+
+def unchanged_device(db: Session, device_id: int, updates: HydroDeviceUpdate, current_user: User) -> HydroDevice:
+    device = get_device(db, device_id)
+    _ensure_device_access(device, current_user)
+    changes = updates.model_dump(exclude_unset=True)
+    if any(getattr(device, name, None) != value for name, value in changes.items()):
+        raise HTTPException(status_code=403, detail=_EDITORS_ONLY)
+    return device
+
 def get_or_create_default_device(db: Session) -> HydroDevice:
     return hydro_device_service.get_or_create_default_device(db)
 

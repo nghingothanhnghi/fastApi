@@ -37,7 +37,6 @@ def Session():
 def db(Session):
     session = Session()
     RoleService(session).create_default_roles()
-    session.add(Role(name="manager", display_name="Manager"))
     session.add_all([Client(id="A", name="Farm A", is_active=True), Client(id="B", name="Club B", is_active=True)])
     for name, tenant, role in [("root", "P", "super_admin"), ("anna", "A", "admin"), ("amy", "A", "user"),
                                ("boss", "B", "admin"), ("bill", "B", "user")]:

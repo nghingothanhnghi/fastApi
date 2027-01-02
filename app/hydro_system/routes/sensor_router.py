@@ -1,6 +1,7 @@
 # app/hydro_system/routes/sensor_router.py
 # This file defines the API endpoints for managing sensor data in the hydroponics system.
 from fastapi import APIRouter, Depends, Query
+from app.hydro_system.helpers.permissions import require_equipment_editor
 from app.database import get_db
 from sqlalchemy.orm import Session
 from app.hydro_system.schemas.sensor_data import SensorDataSchema, SensorDataCreateSchema
@@ -46,7 +47,7 @@ def get_device_thresholds(
 #     new = controller.update_thresholds(thresholds)
 #     return {"message": "Thresholds updated", "new": new}
 
-@router.post("/thresholds/{device_id}")
+@router.post("/thresholds/{device_id}", dependencies=[Depends(require_equipment_editor)])
 def update_device_thresholds(
     device_id: int,
     thresholds: dict,

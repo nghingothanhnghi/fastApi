@@ -3,6 +3,7 @@
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
+from app.hydro_system.helpers.permissions import require_equipment_admin, require_equipment_editor
 from app.database import get_db
 from app.user.utils.token import get_current_user
 from app.user.models.user import User
@@ -26,7 +27,7 @@ def _reapply_schedules(db: Session, device_ids) -> None:
         recipe_engine_service.reapply_for_device(db, device_id)
     db.commit()
 
-@router.post("/", response_model=HydroActuatorOut)
+@router.post("/", response_model=HydroActuatorOut, dependencies=[Depends(require_equipment_editor)])
 def create_actuator(actuator_in: HydroActuatorCreate, db: Session = Depends(get_db),
                     current_user: User = Depends(get_current_user)):
     require_device(db, current_user, actuator_in.device_id)
@@ -59,14 +60,14 @@ def _update_and_reapply(actuator_id: int, actuator_in: HydroActuatorUpdate, db: 
         db.refresh(actuator)
     return actuator
 
-@router.put("/{actuator_id}", response_model=HydroActuatorOut)
+@router.put("/{actuator_id}", response_model=HydroActuatorOut, dependencies=[Depends(require_equipment_editor)])
 def update_actuator(actuator_id: int, actuator_in: HydroActuatorUpdate, db: Session = Depends(get_db),
                     current_user: User = Depends(get_current_user)):
     require_actuator(db, current_user, actuator_id)
     return _update_and_reapply(actuator_id, actuator_in, db)
 
 # PATCH is used to partially update an existing resource. It allows you to modify only a subset of fields without affecting other fields.
-@router.patch("/{actuator_id}", response_model=HydroActuatorOut)
+@router.patch("/{actuator_id}", response_model=HydroActuatorOut, dependencies=[Depends(require_equipment_editor)])
 def patch_actuator(
     actuator_id: int,
     actuator_in: HydroActuatorUpdate,
@@ -77,7 +78,7 @@ def patch_actuator(
     return _update_and_reapply(actuator_id, actuator_in, db)
 
 
-@router.delete("/{actuator_id}")
+@router.delete("/{actuator_id}", dependencies=[Depends(require_equipment_admin)])
 def delete_actuator(actuator_id: int, db: Session = Depends(get_db),
                     current_user: User = Depends(get_current_user)):
     require_actuator(db, current_user, actuator_id)
@@ -88,7 +89,7 @@ def delete_actuator(actuator_id: int, db: Session = Depends(get_db),
     return {"detail": "Actuator deleted successfully"}
 
 # bulk create feature (instead of posting 4x times)
-@router.post("/bulk", response_model=list[HydroActuatorOut])
+@router.post("/bulk", response_model=list[HydroActuatorOut], dependencies=[Depends(require_equipment_editor)])
 def create_actuators_bulk(actuators_in: list[HydroActuatorCreate], db: Session = Depends(get_db),
                           current_user: User = Depends(get_current_user)):
     for actuator in actuators_in:          # check every target before creating any

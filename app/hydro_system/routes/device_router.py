@@ -4,6 +4,7 @@ from fastapi import APIRouter, Query, Depends, Body, Path
 from sqlalchemy.orm import Session
 from typing import Optional, List
 
+from app.hydro_system.helpers.permissions import require_equipment_admin, require_equipment_editor, can_edit_equipment
 from app.database import get_db
 from app.user.utils.token import get_current_user
 from app.user.utils.role_requirements import require_roles
@@ -73,6 +74,8 @@ def create_device(
     device_in.user_id = current_user.id
     device_in.client_id = current_user.client_id
     """Create a new device"""
+    if not can_edit_equipment(current_user):
+        device_controller.refuse_new_device(db, device_in.device_id, current_user)
     return device_controller.create_device(db, device_in)
 
 
@@ -87,10 +90,12 @@ def update_device(
     """Update an existing device. Restricted to the device's owner,
     same-client users, or SUPER_ADMIN - see
     device_controller._ensure_device_access."""
+    if not can_edit_equipment(current_user):
+        return device_controller.unchanged_device(db, device_id, updates, current_user)
     return device_controller.update_device(db, device_id, updates, current_user)
 
 
-@device_router.delete("/{device_id}")
+@device_router.delete("/{device_id}", dependencies=[Depends(require_equipment_admin)])
 def delete_device(
     device_id: int = Path(..., gt=0),
     db: Session = Depends(get_db),
@@ -99,7 +104,7 @@ def delete_device(
     """Delete a device by ID. Same ownership restriction as update."""
     return device_controller.delete_device(db, device_id, current_user)
 
-@device_router.post("/{device_id}/activate")
+@device_router.post("/{device_id}/activate", dependencies=[Depends(require_equipment_editor)])
 def activate_device(
     device_id: int = Path(..., gt=0),
     db: Session = Depends(get_db),
@@ -108,7 +113,7 @@ def activate_device(
     """Activate a specific device (enable heartbeat + hardware activation)"""
     return device_controller.activate_device(db, device_id, current_user)
  
-@device_router.post("/{device_id}/deactivate")
+@device_router.post("/{device_id}/deactivate", dependencies=[Depends(require_equipment_editor)])
 def deactivate_device(
     device_id: int = Path(..., gt=0),
     db: Session = Depends(get_db),

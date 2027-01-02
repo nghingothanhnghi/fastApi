@@ -384,6 +384,13 @@ class RoleService:
                 "is_system_role": True
             },
             {
+                "name": "manager",
+                "display_name": "Manager",
+                "description": "Manage equipment and day-to-day operations",
+                "permissions": ["read_profile", "update_profile"],
+                "is_system_role": True
+            },
+            {
                 "name": "user",
                 "display_name": "Regular User",
                 "description": "Standard user access",
