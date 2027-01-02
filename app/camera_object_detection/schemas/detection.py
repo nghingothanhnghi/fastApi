@@ -1,6 +1,7 @@
 # backend/app/camera_object_detection/schemas/detection.py
 # This file defines the Pydantic schemas for object detection results.
 
+from pydantic import ConfigDict
 from pydantic import BaseModel
 from typing import List, Optional, Dict, Any
 from datetime import datetime
@@ -18,8 +19,7 @@ class DetectionObjectSchema(BaseModel):
     bbox_area: Optional[float] = None
     created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class DetectionResultSchema(BaseModel):
@@ -36,15 +36,13 @@ class DetectionResultSchema(BaseModel):
     created_at: datetime
     updated_at: Optional[datetime] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class DetectionResultWithObjectsSchema(DetectionResultSchema):
     detection_objects: List[DetectionObjectSchema] = []
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class DetectionStatsSchema(BaseModel):

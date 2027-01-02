@@ -1,4 +1,5 @@
 # app/hydro_system/models/growth_recipe.py
+from app.utils.clock import utcnow
 from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, Time
 from datetime import datetime
 from sqlalchemy.orm import relationship
@@ -26,4 +27,4 @@ class GrowthRecipe(Base):
     interval_on_min = Column(Integer, nullable=True)
     interval_off_min = Column(Integer, nullable=True)
 
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)

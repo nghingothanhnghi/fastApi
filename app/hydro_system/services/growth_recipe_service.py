@@ -28,7 +28,7 @@ class GrowthRecipeService:
 
     def create_recipe(self, db: Session, recipe_in: GrowthRecipeCreate) -> GrowthRecipe:
         self.validate_target(db, recipe_in.actuator_type, recipe_in.actuator_id)
-        recipe = GrowthRecipe(**recipe_in.dict())
+        recipe = GrowthRecipe(**recipe_in.model_dump())
         db.add(recipe)
         db.commit()
         db.refresh(recipe)

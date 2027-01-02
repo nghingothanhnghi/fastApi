@@ -8,7 +8,7 @@ from app.hydro_system.services.growth_plan_service import growth_plan_service
 
 class PlantService:
     def create_plant(self, db: Session, plant_in: PlantCreate) -> Plant:
-        plant = Plant(**plant_in.dict())
+        plant = Plant(**plant_in.model_dump())
         db.add(plant)
         db.commit()
         db.refresh(plant)

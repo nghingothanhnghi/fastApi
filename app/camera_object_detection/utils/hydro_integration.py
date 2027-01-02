@@ -1,6 +1,7 @@
 # app/camera_object_detection/utils/hydro_integration.py
 # Utility functions for integrating camera detection with hydro system
 
+from app.utils.clock import utcnow
 from sqlalchemy.orm import Session
 from typing import List, Dict, Optional, Tuple
 import logging
@@ -163,7 +164,7 @@ class HydroIntegrationUtils:
         
         # Get recent hardware detections
         from datetime import datetime, timedelta
-        recent_cutoff = datetime.utcnow() - timedelta(hours=24)
+        recent_cutoff = utcnow() - timedelta(hours=24)
         
         recent_detections = db.query(HardwareDetection).filter(
             HardwareDetection.location == location,
@@ -178,7 +179,7 @@ class HydroIntegrationUtils:
         # Compile health report
         health_report = {
             "location": location,
-            "timestamp": datetime.utcnow(),
+            "timestamp": utcnow(),
             "hydro_system": {
                 "device_count": len(hydro_devices),
                 "active_devices": len([d for d in hydro_devices if d.is_active]),

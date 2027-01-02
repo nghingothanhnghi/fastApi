@@ -1,5 +1,6 @@
 # app/hydro_system/models/plant_batch.py
 # PlantBatch model representing a batch of plants in the hydroponic system
+from app.utils.clock import utcnow
 from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, func, Boolean, JSON, Date
 from datetime import datetime
 from sqlalchemy.orm import relationship
@@ -31,4 +32,4 @@ class PlantBatch(Base):
     start_date = Column(Date, nullable=False)
     status = Column(String(20), default="growing")
 
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)

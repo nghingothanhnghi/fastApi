@@ -126,7 +126,7 @@ def duplicate_growth_plan(
 def update_growth_plan(plan_id: int, updates: GrowthPlanUpdate, db: Session = Depends(get_db),
                        current_user: User = Depends(get_current_user)):
     try:
-        plan = growth_plan_service.update_plan(db, plan_id, updates.dict(exclude_unset=True))
+        plan = growth_plan_service.update_plan(db, plan_id, updates.model_dump(exclude_unset=True))
     except PlanNameConflictError as e:
         raise HTTPException(status_code=409, detail=str(e))
     except ValueError as e:

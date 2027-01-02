@@ -4,6 +4,7 @@
 # This removes the dependency on someone manually calling the public
 # signup endpoint to bootstrap the first account.
 
+from app.utils.clock import utcnow
 import os
 from datetime import datetime
 from uuid import uuid4
@@ -62,7 +63,7 @@ def seed_default_super_admin() -> None:
             user_id=db_user.id,
             role_id=super_admin_role.id,
             assigned_by=db_user.id,
-            assigned_at=datetime.utcnow(),
+            assigned_at=utcnow(),
         ))
 
         db.commit()

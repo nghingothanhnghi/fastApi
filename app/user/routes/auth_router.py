@@ -1,5 +1,7 @@
 # app/user/routes/auth_router.py
 
+from app.utils.clock import utcnow
+from datetime import timezone
 from datetime import datetime
 from typing import List
 
@@ -73,5 +75,5 @@ def switch_tenant(
     claims = {"sub": current_user.username}
     if data.client_id != current_user.home_client_id:
         claims["cid"] = data.client_id
-    new_token = create_access_token(claims, expires_delta=datetime.utcfromtimestamp(expires) - datetime.utcnow())
+    new_token = create_access_token(claims, expires_delta=datetime.fromtimestamp(expires, timezone.utc).replace(tzinfo=None) - utcnow())
     return {"access_token": new_token, "token_type": "bearer"}

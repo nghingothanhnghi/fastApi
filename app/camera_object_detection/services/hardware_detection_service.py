@@ -1,6 +1,7 @@
 # app/camera_object_detection/services/hardware_detection_service.py
 # Service for managing hardware detection and location-based validation
 
+from app.utils.clock import utcnow
 from sqlalchemy.orm import Session
 from sqlalchemy import func, desc, and_, or_
 from typing import List, Dict, Any, Optional, Tuple
@@ -79,7 +80,7 @@ class HardwareDetectionService:
             )
             detection_data.hardware_type = mapped_type
         
-        hardware_detection = HardwareDetection(**detection_data.dict())
+        hardware_detection = HardwareDetection(**detection_data.model_dump())
         db.add(hardware_detection)
         db.commit()
         db.refresh(hardware_detection)
@@ -225,7 +226,7 @@ class HardwareDetectionService:
         # Update validation fields
         detection.is_validated = validation_data.is_validated
         detection.validation_notes = validation_data.validation_notes
-        detection.validated_at = datetime.utcnow()
+        detection.validated_at = utcnow()
         
         if validation_data.condition_status:
             detection.condition_status = validation_data.condition_status
@@ -285,7 +286,7 @@ class HardwareDetectionService:
         )
         
         # Get recent detections for this location (last 24 hours)
-        recent_cutoff = datetime.utcnow() - timedelta(hours=24)
+        recent_cutoff = utcnow() - timedelta(hours=24)
         recent_detections = db.query(HardwareDetection).filter(
             HardwareDetection.location == location,
             HardwareDetection.detected_at >= recent_cutoff
@@ -362,7 +363,7 @@ class HardwareDetectionService:
     ) -> LocationHardwareInventory:
         """Create expected hardware inventory for a location"""
         
-        inventory = LocationHardwareInventory(**inventory_data.dict())
+        inventory = LocationHardwareInventory(**inventory_data.model_dump())
         db.add(inventory)
         db.commit()
         db.refresh(inventory)
@@ -577,7 +578,7 @@ class HardwareDetectionService:
                 locations = [loc[0] for loc in locations_result]
             
             summaries = []
-            current_date = datetime.utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
+            current_date = utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
             
             for loc in locations:
                 # Get detections for this location from the last 24 hours

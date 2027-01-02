@@ -1,4 +1,5 @@
 # app/ai_vision/repositories/anomaly_repository.py
+from app.utils.clock import utcnow
 from datetime import datetime
 from typing import Optional
 
@@ -53,7 +54,7 @@ class AnomalyTrackerRepository:
         """
         tracker = self.get_or_create(db, plant_id, anomaly_type)
         tracker.consecutive_count = tracker.consecutive_count + 1 if is_crossing else 0
-        tracker.last_evaluated_at = datetime.utcnow()
+        tracker.last_evaluated_at = utcnow()
         if value is not None:
             tracker.last_value = value
         db.flush()
@@ -67,7 +68,7 @@ class AnomalyTrackerRepository:
         crossings, instead of firing again on every subsequent evaluation
         while the condition remains bad.
         """
-        tracker.last_triggered_at = datetime.utcnow()
+        tracker.last_triggered_at = utcnow()
         tracker.consecutive_count = 0
         db.flush()
         return tracker

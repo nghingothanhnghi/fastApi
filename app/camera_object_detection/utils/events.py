@@ -1,6 +1,7 @@
 # app/camera_object_detection/websocket/events.py
 # Event system for broadcasting hardware detection updates
 
+from app.utils.clock import utcnow
 import asyncio
 from typing import Dict, Any, List, Optional
 from datetime import datetime
@@ -36,7 +37,7 @@ class HardwareDetectionEventBroadcaster:
             "type": HardwareDetectionEventType.NEW_DETECTION.value,
             "data": detection_data,
             "location": location,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": utcnow().isoformat(),
             "message": f"New hardware detected at {location}"
         }
         
@@ -53,7 +54,7 @@ class HardwareDetectionEventBroadcaster:
             "data": detection_data,
             "location": location,
             "validation_status": validation_status,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": utcnow().isoformat(),
             "message": f"Detection {'validated' if validation_status else 'invalidated'} at {location}"
         }
         
@@ -69,7 +70,7 @@ class HardwareDetectionEventBroadcaster:
             "data": detections_data,
             "location": location,
             "count": count,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": utcnow().isoformat(),
             "message": f"{count} new detections created at {location}"
         }
         
@@ -86,7 +87,7 @@ class HardwareDetectionEventBroadcaster:
             "location": location,
             "detection_result_id": detection_result_id,
             "count": len(detections_data),
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": utcnow().isoformat(),
             "message": f"Detection result {detection_result_id} processed at {location}"
         }
         
@@ -100,7 +101,7 @@ class HardwareDetectionEventBroadcaster:
             "type": HardwareDetectionEventType.LOCATION_STATUS_CHANGED.value,
             "data": status_data,
             "location": location,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": utcnow().isoformat(),
             "message": f"Status updated for location {location}"
         }
         
@@ -114,7 +115,7 @@ class HardwareDetectionEventBroadcaster:
             "type": HardwareDetectionEventType.INVENTORY_UPDATED.value,
             "data": inventory_data,
             "location": location,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": utcnow().isoformat(),
             "message": f"Inventory updated for location {location}"
         }
         
@@ -132,7 +133,7 @@ class HardwareDetectionEventBroadcaster:
                 "hydro_device": hydro_device_data
             },
             "location": location,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": utcnow().isoformat(),
             "message": f"Hardware detection matched with hydro device at {location}"
         }
         
@@ -145,7 +146,7 @@ class HardwareDetectionEventBroadcaster:
         event_data = {
             "type": HardwareDetectionEventType.STATS_UPDATED.value,
             "data": stats_data,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": utcnow().isoformat(),
             "message": "Hardware detection statistics updated"
         }
         
@@ -162,7 +163,7 @@ class HardwareDetectionEventBroadcaster:
         event_data = {
             "type": event_type,
             "data": data,
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": utcnow().isoformat(),
             "message": message or f"Custom event: {event_type}"
         }
         

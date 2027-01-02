@@ -3,6 +3,7 @@
 # the target belongs to the caller's tenant (404 otherwise). The platform super admin may manage any tenant.
 # Guards: a tenant can never lose its last active admin, nobody deactivates themselves, and only the platform
 # super admin may touch a super_admin account or hand out the super_admin role.
+from app.utils.clock import utcnow
 from datetime import datetime
 from types import SimpleNamespace
 
@@ -57,7 +58,7 @@ class MemberService:
         if existing is not None:
             raise HTTPException(status_code=400, detail=f"User already has role '{role.name}'")
         row = MembershipRole(
-            membership_id=membership.id, role_id=role.id, assigned_by=actor.id, assigned_at=datetime.utcnow()
+            membership_id=membership.id, role_id=role.id, assigned_by=actor.id, assigned_at=utcnow()
         )
         db.add(row)
         db.commit()

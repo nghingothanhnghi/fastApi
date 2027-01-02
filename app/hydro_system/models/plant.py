@@ -1,5 +1,6 @@
 # app/hydro_system/models/plant.py
 # Plant model for the hydroponic system application
+from app.utils.clock import utcnow
 from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, func, Boolean, JSON, Text
 from datetime import datetime
 from sqlalchemy.orm import relationship
@@ -12,4 +13,4 @@ class Plant(Base):
     name = Column(String(100), nullable=False)
     description = Column(Text)
 
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)

@@ -20,7 +20,7 @@ class HydroActuatorService:
                 pin=actuator_in.pin
             )
 
-            actuator = HydroActuator(**actuator_in.dict())
+            actuator = HydroActuator(**actuator_in.model_dump())
             db.add(actuator)
             db.commit()
             db.refresh(actuator)
@@ -48,7 +48,7 @@ class HydroActuatorService:
             return None
         try:
 
-            update_data = updates.dict(exclude_unset=True)
+            update_data = updates.model_dump(exclude_unset=True)
 
             # ✅ Validate GPIO uniqueness only if pin changed
             if "pin" in update_data and update_data["pin"]:

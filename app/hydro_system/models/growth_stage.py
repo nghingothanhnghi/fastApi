@@ -1,5 +1,6 @@
 # app/hydro_system/models/growth_stage.py
 # GrowthStage model representing a stage in the plant growth cycle
+from app.utils.clock import utcnow
 from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, func, Boolean, JSON
 from datetime import datetime
 from sqlalchemy.orm import relationship
@@ -26,4 +27,4 @@ class GrowthStage(Base):
 
     plan = relationship("GrowthPlan", back_populates="stages")
 
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)

@@ -1,3 +1,4 @@
+from app.utils.clock import utcnow
 from sqlalchemy.orm import Session
 from sqlalchemy import func, desc, and_
 from typing import List, Dict, Any, Optional
@@ -186,7 +187,7 @@ class DetectionService:
             detections_by_class[class_name] = count
         
         # Recent detections (last 24 hours)
-        yesterday = datetime.utcnow() - timedelta(days=1)
+        yesterday = utcnow() - timedelta(days=1)
         recent_detections = db.query(DetectionResult).filter(
             DetectionResult.created_at >= yesterday
         ).count()
@@ -220,7 +221,7 @@ class DetectionService:
     def cleanup_old_detections(db: Session, days_to_keep: int = 30) -> int:
         """Clean up old detection results"""
         
-        cutoff_date = datetime.utcnow() - timedelta(days=days_to_keep)
+        cutoff_date = utcnow() - timedelta(days=days_to_keep)
         
         # Get IDs of old detection results
         old_detection_ids = db.query(DetectionResult.id).filter(

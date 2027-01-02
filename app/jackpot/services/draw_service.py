@@ -1,4 +1,5 @@
 # app/jackpot/services/draw_service.py
+from app.utils.clock import utcnow
 from typing import Optional, List, Tuple
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
@@ -41,10 +42,10 @@ class DrawService:
             # Always compute scheduled draw_date if not provided
             if not draw_date:
                 rules = rule_service.get_rules()
-                draw_date = get_next_draw_date(datetime.utcnow(), rules["draw_days"], rules["draw_time"])
+                draw_date = get_next_draw_date(utcnow(), rules["draw_days"], rules["draw_time"])
 
             draw = Draw(
-                draw_date=draw_date or datetime.utcnow(),
+                draw_date=draw_date or utcnow(),
                 numbers=numbers or [],
                 bonus_number=bonus_number,
                 draw_type=draw_type,
@@ -104,7 +105,7 @@ class DrawService:
         - Always guarantee current draw_date > now.
         """
         rules = rule_service.get_rules()
-        now = datetime.utcnow()
+        now = utcnow()
 
         # 🔧 First, complete any past scheduled draws that have passed their time
         past_scheduled_draws = db.query(Draw).filter(

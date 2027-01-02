@@ -1,4 +1,5 @@
 # app/ai_vision/integrations/hydroponic_client.py
+from app.utils.clock import utcnow
 from datetime import datetime, timedelta, timezone
 from typing import Optional, Dict, Any, List
 from sqlalchemy.orm import Session
@@ -51,7 +52,7 @@ class SensorFusionService:
     def _to_naive_utc(ts: Optional[datetime]) -> datetime:
         """SensorData.created_at is naive UTC; captured_at may be aware."""
         if ts is None:
-            return datetime.utcnow()
+            return utcnow()
         if ts.tzinfo is not None:
             return ts.astimezone(timezone.utc).replace(tzinfo=None)
         return ts

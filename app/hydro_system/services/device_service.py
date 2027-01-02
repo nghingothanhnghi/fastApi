@@ -27,7 +27,7 @@ class HydroDeviceService:
             raise HTTPException(status_code=400, detail="Device ID already exists.")
 
         try:
-            device = HydroDevice(**device_in.dict())
+            device = HydroDevice(**device_in.model_dump())
             db.add(device)
             db.flush()  # Get device.id before commit
             logger.info(f"Created base device entry with ID: {device.id}")
@@ -162,7 +162,7 @@ class HydroDeviceService:
     def update_device(self, db: Session, device: HydroDevice, updates: HydroDeviceUpdate) -> HydroDevice:
         logger.info(f"Updating device ID: {device.id}")
         try:
-            for field, value in updates.dict(exclude_unset=True).items():
+            for field, value in updates.model_dump(exclude_unset=True).items():
                 setattr(device, field, value)
                 logger.debug(f"Updated '{field}' to '{value}'")
             db.commit()

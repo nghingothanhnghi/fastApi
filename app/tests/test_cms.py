@@ -187,9 +187,9 @@ def test_job_publishes_only_due_posts(client):
         )
         db.commit()
         assert post_service.publish_due_scheduled_posts(db) == 1
-        assert db.query(CmsPost).get(due["id"]).status == PostStatus.published
-        assert db.query(CmsPost).get(due["id"]).published_at is not None
-        assert db.query(CmsPost).get(later["id"]).status == PostStatus.scheduled
+        assert db.get(CmsPost, due["id"]).status == PostStatus.published
+        assert db.get(CmsPost, due["id"]).published_at is not None
+        assert db.get(CmsPost, later["id"]).status == PostStatus.scheduled
 
 
 # ── categories ───────────────────────────────────────────────────────────

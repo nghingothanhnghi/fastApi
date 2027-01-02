@@ -1,6 +1,7 @@
 # app/camera_object_detection/schemas/hardware_detection.py
 # Pydantic schemas for hardware detection system
 
+from pydantic import ConfigDict
 from pydantic import BaseModel, Field
 from typing import Optional, List, Dict, Any
 from datetime import datetime
@@ -80,8 +81,7 @@ class HardwareDetectionResponse(HardwareDetectionBase):
     created_at: datetime
     updated_at: Optional[datetime]
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # Location Hardware Inventory Schemas
@@ -113,8 +113,7 @@ class LocationHardwareInventoryResponse(LocationHardwareInventoryBase):
     created_at: datetime
     updated_at: Optional[datetime]
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # Hardware Detection Summary Schemas
@@ -135,8 +134,7 @@ class HardwareDetectionSummaryResponse(BaseModel):
     detection_confidence_avg: Optional[float]
     created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # Filter and Query Schemas

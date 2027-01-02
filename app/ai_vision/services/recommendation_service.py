@@ -1,4 +1,5 @@
 # app/ai_vision/services/recommendation_service.py
+from app.utils.clock import utcnow
 from datetime import datetime, timedelta
 from sqlalchemy.orm import Session
 from typing import Optional, List, Tuple
@@ -65,7 +66,7 @@ class RecommendationService:
         severity = "high" if (health_record.status == "critical" or fused) else "medium"
 
         # Same plant, same advice, same severity, still unreviewed -> don't pile up duplicates
-        cutoff = datetime.utcnow() - timedelta(hours=self.DEDUP_HOURS)
+        cutoff = utcnow() - timedelta(hours=self.DEDUP_HOURS)
         duplicate = (
             db.query(AIRecommendation)
             .filter(

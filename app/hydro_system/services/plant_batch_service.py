@@ -78,7 +78,7 @@ class PlantBatchService:
     def create_batch(self, db: Session, batch_in: BatchCreate,
                      owner_client_id: Optional[str] = None) -> PlantBatch:
         """Raises ValueError (route -> 400) on invalid input."""
-        data = batch_in.dict()
+        data = batch_in.model_dump()
 
         if not data.get("plan_id"):
             default_plan = growth_plan_service.get_default_plan_for_plant(

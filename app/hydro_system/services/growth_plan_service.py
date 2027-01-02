@@ -75,7 +75,7 @@ class GrowthPlanService:
 
         self._assert_unique_name(db, plan_in.plant_id, plan_in.name)
 
-        data = plan_in.dict()
+        data = plan_in.model_dump()
         has_plans = (
             db.query(GrowthPlan.id)
             .filter(GrowthPlan.plant_id == plan_in.plant_id)

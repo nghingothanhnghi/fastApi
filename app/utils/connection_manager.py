@@ -1,5 +1,6 @@
 # app/utils/connection_manager.py
 # WebSocket connection manager for hardware detection real-time updates
+from app.utils.clock import utcnow
 import json
 import logging
 from typing import Dict, List, Set, Optional, Any
@@ -39,10 +40,10 @@ class DetectionWebSocketManager:
             
             # Store metadata
             self.connection_metadata[connection_id] = {
-                "connected_at": datetime.utcnow(),
+                "connected_at": utcnow(),
                 "user_id": user_id,
                 "locations": locations or [],
-                "last_ping": datetime.utcnow()
+                "last_ping": utcnow()
             }
             
             # Subscriptions
@@ -59,7 +60,7 @@ class DetectionWebSocketManager:
                 "type": "connection_established",
                 "connection_id": connection_id,
                 "subscribed_locations": locations or [],
-                "timestamp": datetime.utcnow().isoformat()
+                "timestamp": utcnow().isoformat()
             })
             return True
             
@@ -148,7 +149,7 @@ class DetectionWebSocketManager:
             await self.send_to_connection(connection_id, {
                 "type": "subscription_added",
                 "location": location,
-                "timestamp": datetime.utcnow().isoformat()
+                "timestamp": utcnow().isoformat()
             })
     
     async def unsubscribe_from_location(self, connection_id: str, location: str):
@@ -160,13 +161,13 @@ class DetectionWebSocketManager:
         await self.send_to_connection(connection_id, {
             "type": "subscription_removed",
             "location": location,
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": utcnow().isoformat()
         })
     
     async def ping_connections(self):
         await self.broadcast_to_all({
             "type": "ping",
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": utcnow().isoformat()
         })
     
     async def cleanup_stale_connections(self):

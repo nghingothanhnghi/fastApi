@@ -1,4 +1,5 @@
 # app/jackpot/services/ticket_service.py
+from app.utils.clock import utcnow
 from typing import Optional, List
 from sqlalchemy.orm import Session, joinedload
 from sqlalchemy.exc import SQLAlchemyError
@@ -19,7 +20,7 @@ class TicketService:
             # Find the next available draw (future draw_date)
             next_draw = (
                 db.query(Draw)
-                .filter(Draw.draw_date >= datetime.utcnow())
+                .filter(Draw.draw_date >= utcnow())
                 .order_by(Draw.draw_date.asc())
                 .first()
             )
@@ -31,7 +32,7 @@ class TicketService:
             selected_draw = db.query(Draw).filter(Draw.id == draw_id).first()
             if not selected_draw:
                 raise ValueError(f"Draw {draw_id} not found.")
-            if selected_draw.draw_date < datetime.utcnow():
+            if selected_draw.draw_date < utcnow():
                 raise ValueError(f"Draw {draw_id} is already closed.")
 
         # ✅ 2. Validate Bao play type requires enough numbers

@@ -8,7 +8,7 @@ from app.hydro_system.schemas.schedule import HydroScheduleCreate, HydroSchedule
 
 class HydroScheduleService:
     def create_schedule(self, db: Session, schedule_in: HydroScheduleCreate) -> HydroSchedule:
-        schedule = HydroSchedule(**schedule_in.dict())
+        schedule = HydroSchedule(**schedule_in.model_dump())
         db.add(schedule)
         db.commit()
         db.refresh(schedule)
@@ -25,7 +25,7 @@ class HydroScheduleService:
         if not schedule:
             return None
         
-        update_data = updates.dict(exclude_unset=True)
+        update_data = updates.model_dump(exclude_unset=True)
         for field, value in update_data.items():
             setattr(schedule, field, value)
         

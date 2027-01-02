@@ -9,6 +9,7 @@
 #   accept_invite  -> creates the user inside the invite's tenant, single use, atomic
 #
 # Token: secrets.token_urlsafe(32), stored only as a SHA-256 hash. Nothing here logs a token.
+from app.utils.clock import utcnow
 import hashlib
 import os
 import secrets
@@ -181,7 +182,7 @@ class InviteService:
             db.flush()
             db.add(MembershipRole(
                 membership_id=membership.id, role_id=role.id, assigned_by=row.invited_by_id or user.id,
-                assigned_at=datetime.utcnow(),
+                assigned_at=utcnow(),
             ))
             if role.name == "admin" and tenant.owner_user_id is None:
                 tenant.owner_user_id = user.id
@@ -228,7 +229,7 @@ class InviteService:
             db.flush()
             db.add(UserRole(
                 user_id=user.id, role_id=role.id, assigned_by=row.invited_by_id or user.id,
-                assigned_at=datetime.utcnow(),
+                assigned_at=utcnow(),
             ))
             if row.role_name == "admin" and tenant.owner_user_id is None:
                 tenant.owner_user_id = user.id                       # first admin of a platform-created tenant

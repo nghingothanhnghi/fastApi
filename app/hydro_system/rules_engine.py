@@ -1,5 +1,6 @@
 # File: app/hydro_system/rules_engine.py
 # Description: Rules engine to determine actions based on sensor data
+from app.utils.clock import utcnow
 import app.hydro_system.rules
 from app.hydro_system.rules.registry import get_rule
 from datetime import datetime, time, timezone
@@ -130,7 +131,7 @@ def is_in_schedule(actuator) -> tuple[bool, bool]:
     if not hasattr(actuator, "schedules") or not actuator.schedules:
         return False, False
 
-    # now = datetime.utcnow()
+    # now = utcnow()
     # current_time = now.time()
     # current_day = now.strftime("%a").lower()
     current_time, current_day = get_schedule_context()
@@ -154,7 +155,7 @@ def is_in_schedule(actuator) -> tuple[bool, bool]:
 
 def is_in_interval(actuator, recipe=None) -> tuple[bool, str]:
 
-    # now = datetime.utcnow()
+    # now = utcnow()
     # current_time = now.time()
     # current_day = now.strftime("%a").lower()
     utc_now = get_utc_now()
@@ -252,7 +253,7 @@ def is_in_oneshot(actuator) -> tuple[bool, str]:
     if not start or not duration:
         return False, "inactive"
 
-    # now = datetime.utcnow()
+    # now = utcnow()
     # diff = (now - start).total_seconds()
     utc_now = get_utc_now()
 

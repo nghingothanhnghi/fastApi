@@ -2,6 +2,7 @@
 # This file defines the SQLAlchemy model for Android devices in the system.
 # It includes fields for device serial, name, status, properties, and timestamps.
 
+from app.utils.clock import utcnow
 from sqlalchemy import Column, Integer, String, Boolean, DateTime, JSON
 from app.database import Base
 from datetime import datetime
@@ -20,12 +21,12 @@ class Device(Base):
     properties = Column(JSON, nullable=True)
     
     # Connection info
-    last_seen = Column(DateTime, default=datetime.utcnow)
+    last_seen = Column(DateTime, default=utcnow)
     connection_count = Column(Integer, default=0)
     
     # Timestamps
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_at = Column(DateTime, default=utcnow)
+    updated_at = Column(DateTime, default=utcnow, onupdate=utcnow)
     
     def to_dict(self):
         """Convert device to dictionary representation"""

@@ -77,7 +77,7 @@ def update_batch(batch_id: int, batch_in: BatchUpdate, db: Session = Depends(get
         batch = plant_batch_service.update_batch(
             db,
             batch_id,
-            batch_in.dict(exclude_unset=True),
+            batch_in.model_dump(exclude_unset=True),
         )
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
@@ -147,7 +147,7 @@ def get_stages(plant_id: int, db: Session = Depends(get_db)):
 @router.put("/stages/{stage_id}", response_model=GrowthStageOut, tags=["Growth Stages"], dependencies=LIBRARY_ADMIN)
 def update_stage(stage_id: int, updates: GrowthStageUpdate, db: Session = Depends(get_db)):
     try:
-        stage = growth_stage_service.update_stage(db, stage_id, updates.dict(exclude_unset=True))
+        stage = growth_stage_service.update_stage(db, stage_id, updates.model_dump(exclude_unset=True))
     except StageRangeError as e:
         raise HTTPException(status_code=409, detail=str(e))
     if not stage:
@@ -208,7 +208,7 @@ def create_recipe(recipe_in: GrowthRecipeCreate, db: Session = Depends(get_db)):
 def update_recipe(recipe_id: int, updates: GrowthRecipeUpdate, db: Session = Depends(get_db)):
     try:
         recipe = growth_recipe_service.update_recipe(
-            db, recipe_id, updates.dict(exclude_unset=True)
+            db, recipe_id, updates.model_dump(exclude_unset=True)
         )
     except RecipeTargetError as e:
         raise HTTPException(status_code=400, detail=str(e))

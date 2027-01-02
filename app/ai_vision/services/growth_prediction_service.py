@@ -1,4 +1,5 @@
 # app/ai_vision/services/growth_prediction_service.py
+from app.utils.clock import utcnow
 from datetime import datetime, timedelta, time
 from typing import Optional, List, Dict, Any
 from sqlalchemy.orm import Session
@@ -62,7 +63,7 @@ class GrowthPredictionService:
                 f"across {sample_count} recent readings (variance={variance})"
             )
 
-        target_date = datetime.utcnow() + timedelta(days=horizon_days)
+        target_date = utcnow() + timedelta(days=horizon_days)
 
         predicted_canopy = None
         predicted_growth_pct = None
@@ -170,7 +171,7 @@ class GrowthPredictionService:
         adjusted_days = round(days_until / pace_ratio, 1)
         delta_days = round(adjusted_days - days_until, 1)
 
-        info["projected_stage_transition_date"] = datetime.utcnow() + timedelta(days=adjusted_days)
+        info["projected_stage_transition_date"] = utcnow() + timedelta(days=adjusted_days)
         info["stage_transition_delta_days"] = delta_days
 
         if delta_days > 1:

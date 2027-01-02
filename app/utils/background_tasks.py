@@ -72,7 +72,7 @@ class AsyncBackgroundTaskManager:
                     db = SessionLocal()
                     try:
                         stats = hardware_detection_service.get_hardware_detection_stats(db)
-                        stats_data = stats.dict() if hasattr(stats, 'dict') else stats
+                        stats_data = stats.model_dump() if hasattr(stats, 'model_dump') else stats
                         
                         await hardware_detection_broadcaster.broadcast_stats_updated(stats_data)
                     finally:
@@ -97,7 +97,7 @@ class AsyncBackgroundTaskManager:
                         for location in detection_ws_manager.location_subscriptions.keys():
                             try:
                                 status = hardware_detection_service.get_location_status(db, location)
-                                status_data = status.dict() if hasattr(status, 'dict') else status
+                                status_data = status.model_dump() if hasattr(status, 'model_dump') else status
                                 
                                 await hardware_detection_broadcaster.broadcast_location_status_change(
                                     location, status_data

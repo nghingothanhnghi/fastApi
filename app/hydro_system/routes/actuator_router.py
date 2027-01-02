@@ -48,7 +48,7 @@ def list_actuators_by_device(device_id: int, db: Session = Depends(get_db), curr
     return hydro_actuator_service.get_actuators_by_device(db, device_id)
 
 def _update_and_reapply(actuator_id: int, actuator_in: HydroActuatorUpdate, db: Session):
-    changed = actuator_in.dict(exclude_unset=True)
+    changed = actuator_in.model_dump(exclude_unset=True)
     actuator = hydro_actuator_service.update_actuator(db, actuator_id, actuator_in)
     if not actuator:
         raise HTTPException(status_code=404, detail="Actuator not found")

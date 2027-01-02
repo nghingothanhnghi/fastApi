@@ -1,5 +1,6 @@
 # app/hydro_system/controllers/sensor_data_controller.py
 # This file defines business logic and database interaction for managing sensor data
+from app.utils.clock import utcnow
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 from datetime import datetime, timedelta
@@ -97,7 +98,7 @@ def create_sensor_data(payload: SensorDataCreateSchema, db: Session, current_use
         rain_detected=payload.data.rain_detected,
         rain_intensity=payload.data.rain_intensity,
         device_id=device.id,   # ✅ Always store DB FK
-        created_at=datetime.utcnow(),
+        created_at=utcnow(),
     )
     db.add(new_data)
     db.commit()
@@ -135,7 +136,7 @@ def create_sensor_data(payload: SensorDataCreateSchema, db: Session, current_use
 
 
 def get_water_level_history(db: Session, hours: int = 24, device_ids=None):
-    since = datetime.utcnow() - timedelta(hours=hours)
+    since = utcnow() - timedelta(hours=hours)
     query = db.query(SensorData).filter(SensorData.created_at >= since, SensorData.water_level.isnot(None))
     if device_ids is not None:
         query = query.filter(SensorData.device_id.in_(device_ids))

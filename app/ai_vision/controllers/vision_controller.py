@@ -1,4 +1,5 @@
 # app/ai_vision/controllers/vision_controller.py
+from app.utils.clock import utcnow
 from sqlalchemy.orm import Session
 from datetime import datetime
 from app.ai_vision.services.image_service import image_service
@@ -63,7 +64,7 @@ def run_full_pipeline(db: Session, job: AIInferenceJob) -> None:
             )
 
         job.status = "completed"
-        job.completed_at = datetime.utcnow()
+        job.completed_at = utcnow()
         image.processing_status = "completed"
         db.commit()   # single durable commit for predictions + growth + health + disease + anomalies + recommendation + job status
 

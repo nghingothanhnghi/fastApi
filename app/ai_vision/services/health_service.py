@@ -1,4 +1,5 @@
 # app/ai_vision/services/health_service.py
+from app.utils.clock import utcnow
 from sqlalchemy.orm import Session
 from datetime import datetime
 from app.ai_vision.models.plant_health import PlantHealthRecord
@@ -21,7 +22,7 @@ class HealthService:
         # Device is resolved from the plant (batch zone > camera device >
         # tenant-scoped location), not from a bare location string.
         sensor_snapshot = sensor_fusion_service.get_window(
-            db, plant=plant, timestamp=image.captured_at or datetime.utcnow()
+            db, plant=plant, timestamp=image.captured_at or utcnow()
         )
 
         # Simple, explainable scoring - seam for a trained regression head later.

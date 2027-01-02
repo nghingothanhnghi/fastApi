@@ -1,6 +1,7 @@
 # app/camera_object_detection/routes/hardware_detection_router.py
 # API routes for hardware detection and location-based validation
 
+from app.utils.clock import utcnow
 from fastapi import APIRouter, Depends, HTTPException, Query, Path
 from sqlalchemy.orm import Session
 from typing import List, Optional
@@ -44,7 +45,7 @@ async def create_hardware_detection(
         detection = hardware_detection_service.create_hardware_detection(db, detection_data)
         
         # Broadcast new detection event
-        detection_dict = detection.dict() if hasattr(detection, 'dict') else detection.__dict__
+        detection_dict = detection.model_dump() if hasattr(detection, 'model_dump') else detection.__dict__
         asyncio.create_task(broadcast_new_detection(detection_dict, detection_data.location))
         
         return detection
@@ -62,7 +63,7 @@ async def create_bulk_hardware_detections(
         detections = hardware_detection_service.create_bulk_hardware_detections(db, bulk_data)
         
         # Broadcast bulk detections event
-        detections_dict = [d.dict() if hasattr(d, 'dict') else d.__dict__ for d in detections]
+        detections_dict = [d.model_dump() if hasattr(d, 'model_dump') else d.__dict__ for d in detections]
         asyncio.create_task(broadcast_bulk_detections(detections_dict, bulk_data.location, len(detections)))
         
         return detections
@@ -85,7 +86,7 @@ async def process_detection_for_hardware(
         )
         
         # Broadcast detection processed event
-        detections_dict = [d.dict() if hasattr(d, 'dict') else d.__dict__ for d in detections]
+        detections_dict = [d.model_dump() if hasattr(d, 'model_dump') else d.__dict__ for d in detections]
         asyncio.create_task(broadcast_detection_processed(detections_dict, location, detection_result_id))
         
         return detections
@@ -163,7 +164,7 @@ async def validate_hardware_detection(
         )
         
         # Broadcast validation event
-        detection_dict = detection.dict() if hasattr(detection, 'dict') else detection.__dict__
+        detection_dict = detection.model_dump() if hasattr(detection, 'model_dump') else detection.__dict__
         location = detection_dict.get('location', 'unknown')
         validation_status = validation_data.is_validated
         asyncio.create_task(broadcast_detection_validated(detection_dict, location, validation_status))
@@ -317,7 +318,7 @@ async def validate_location_hardware(
     
     try:
         # Get recent detections
-        cutoff = datetime.utcnow() - timedelta(hours=hours_back)
+        cutoff = utcnow() - timedelta(hours=hours_back)
         # recent_detections = db.query(hardware_detection_service.HardwareDetection).filter(
         #     hardware_detection_service.HardwareDetection.location == location,
         #     hardware_detection_service.HardwareDetection.detected_at >= cutoff

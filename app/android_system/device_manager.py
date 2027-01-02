@@ -1,6 +1,7 @@
 # app/android_system/device_manager.py
 # Device management and discovery logic
 
+from app.utils.clock import utcnow
 import logging
 from typing import List, Dict, Any, Optional
 from datetime import datetime
@@ -100,9 +101,9 @@ class DeviceManager:
             
             if existing_device:
                 # Update existing device
-                existing_device.last_seen = datetime.utcnow()
+                existing_device.last_seen = utcnow()
                 existing_device.connection_count += 1
-                existing_device.updated_at = datetime.utcnow()
+                existing_device.updated_at = utcnow()
                 
                 # Update device info
                 device_info = self.get_device_info(serial)

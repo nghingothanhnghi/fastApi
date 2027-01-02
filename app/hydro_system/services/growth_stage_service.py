@@ -87,7 +87,7 @@ class GrowthStageService:
         stage = GrowthStage(
             plan_id=plan.id,
             plant_id=plan.plant_id,
-            **stage_in.dict(exclude={"plan_id"}),
+            **stage_in.model_dump(exclude={"plan_id"}),
         )
         db.add(stage)
         db.commit()
@@ -158,7 +158,7 @@ class GrowthStageService:
             db.query(GrowthRecipe).filter(GrowthRecipe.stage_id == stage_id).delete()
             for r in data.recipes:
                 growth_recipe_service.validate_target(db, r.actuator_type, r.actuator_id)
-                db.add(GrowthRecipe(**r.dict(), stage_id=stage_id))
+                db.add(GrowthRecipe(**r.model_dump(), stage_id=stage_id))
 
             db.commit()
             db.refresh(stage)

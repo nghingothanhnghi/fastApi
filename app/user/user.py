@@ -1,6 +1,7 @@
 # app/user/user.py
 # This module contains functions for user management operations such as creating, updating, deleting users,
 # and handling password reset codes. It interacts with the database using SQLAlchemy ORM.
+from app.utils.clock import utcnow
 from fastapi import HTTPException
 from app.user.models.client import Client
 from app.user.utils.tenant import default_modules, dump_modules
@@ -110,7 +111,7 @@ def get_all_users(db: Session):
 #             user_id=db_user.id,
 #             role_id=super_admin_role.id,
 #             assigned_by=db_user.id,
-#             assigned_at=datetime.utcnow()
+#             assigned_at=utcnow()
 #         ))
 #     else:
 #         user_role = db.query(Role).filter_by(name=RoleEnum.USER).first()
@@ -119,7 +120,7 @@ def get_all_users(db: Session):
 #                 user_id=db_user.id,
 #                 role_id=user_role.id,
 #                 assigned_by=(current_user.id if current_user else db_user.id),
-#                 assigned_at=datetime.utcnow()
+#                 assigned_at=utcnow()
 #             ))
 
 #     db.commit()
@@ -152,7 +153,7 @@ def create_user(
             db.rollback()
             is_bootstrap = False
 
-    user_data = user.dict()
+    user_data = user.model_dump()
     password = user_data.pop("password")
     tenant_name = (user_data.pop("tenant_name", None) or "").strip()
     requested_client_id = user_data.pop("client_id", None)
@@ -193,7 +194,7 @@ def create_user(
         super_admin_role = db.query(Role).filter_by(name=RoleEnum.SUPER_ADMIN).first()
         db.add(UserRole(
             user_id=db_user.id, role_id=super_admin_role.id,
-            assigned_by=db_user.id, assigned_at=datetime.utcnow()
+            assigned_by=db_user.id, assigned_at=utcnow()
         ))
     else:
         # New tenant -> its founder is the tenant (tenant) admin; user created by an admin -> plain user.
@@ -203,7 +204,7 @@ def create_user(
             db.add(UserRole(
                 user_id=db_user.id, role_id=role.id,
                 assigned_by=(current_user.id if current_user else db_user.id),
-                assigned_at=datetime.utcnow()
+                assigned_at=utcnow()
             ))
 
     db.commit()
@@ -215,7 +216,7 @@ def update_user(db: Session, user_id: int, user_update: UserUpdate):
     if not user:
         return None
 
-    update_data = user_update.dict(exclude_unset=True)
+    update_data = user_update.model_dump(exclude_unset=True)
     
     if "password" in update_data and update_data["password"]:
         from app.user.utils.security import hash_password

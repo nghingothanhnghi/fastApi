@@ -394,7 +394,7 @@ async def hardware_detection_websocket(
                         await detection_ws_manager.send_to_connection(connection_id, {
                             "type": "initial_location_status",
                             "location": location,
-                            "data": status.dict() if hasattr(status, 'dict') else status,
+                            "data": status.model_dump() if hasattr(status, 'model_dump') else status,
                             "timestamp": None
                         })
                     except Exception as e:
@@ -422,7 +422,7 @@ async def hardware_detection_websocket(
                                 await detection_ws_manager.send_to_connection(connection_id, {
                                     "type": "location_status",
                                     "location": location,
-                                    "data": status.dict() if hasattr(status, 'dict') else status,
+                                    "data": status.model_dump() if hasattr(status, 'model_dump') else status,
                                     "timestamp": None
                                 })
                             except Exception as e:
@@ -443,7 +443,7 @@ async def hardware_detection_websocket(
                                 await detection_ws_manager.send_to_connection(connection_id, {
                                     "type": "location_status",
                                     "location": location,
-                                    "data": status.dict() if hasattr(status, 'dict') else status,
+                                    "data": status.model_dump() if hasattr(status, 'model_dump') else status,
                                     "timestamp": None
                                 })
                             except Exception as e:
@@ -460,7 +460,7 @@ async def hardware_detection_websocket(
                             stats = _get_hardware_detection_stats_safely()
                             await detection_ws_manager.send_to_connection(connection_id, {
                                 "type": "stats",
-                                "data": stats.dict() if hasattr(stats, 'dict') else stats,
+                                "data": stats.model_dump() if hasattr(stats, 'model_dump') else stats,
                                 "timestamp": None
                             })
                         except Exception as e:

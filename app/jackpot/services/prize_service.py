@@ -1,4 +1,5 @@
 # app/jackpot/services/prize_service.py
+from app.utils.clock import utcnow
 from typing import Optional
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
@@ -86,7 +87,7 @@ class PrizeService:
         Returns aggregated prize statistics for a given time range.
         Range: 'month', 'quarter', or 'year'
         """
-        now = datetime.utcnow()
+        now = utcnow()
         if range == "month":
             start_date = now - timedelta(days=30)
         elif range == "quarter":

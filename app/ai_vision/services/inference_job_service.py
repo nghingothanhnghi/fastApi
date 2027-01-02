@@ -1,3 +1,4 @@
+from app.utils.clock import utcnow
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Optional
 
@@ -51,7 +52,7 @@ class InferenceJobService:
             db.query(AIInferenceJob)
             .filter(AIInferenceJob.id == job_id, AIInferenceJob.status == "queued")
             .update(
-                {"status": "processing", "started_at": datetime.utcnow()},
+                {"status": "processing", "started_at": utcnow()},
                 synchronize_session=False,
             )
         )
@@ -62,7 +63,7 @@ class InferenceJobService:
         return db.get(AIInferenceJob, job_id)
 
     def requeue_expired_leases(self, db: Session) -> int:
-        cutoff = datetime.utcnow() - timedelta(seconds=config.AI_JOB_LEASE_SECONDS)
+        cutoff = utcnow() - timedelta(seconds=config.AI_JOB_LEASE_SECONDS)
         requeued = (
             db.query(AIInferenceJob)
             .filter(
