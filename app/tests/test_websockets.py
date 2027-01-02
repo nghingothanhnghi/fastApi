@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
+from starlette.websockets import WebSocketDisconnect
 
 # Ensure project root is on sys.path
 ROOT = Path(__file__).resolve().parents[2]
@@ -13,22 +14,33 @@ if str(ROOT) not in sys.path:
 
 # Import the FastAPI app
 from main import app
+from app.camera_object_detection.routes import object_detection_router, ws_router
+from app.tests.signed_in import signed_in_app
+from app.user.utils import ws_auth
 
 client = TestClient(app)
 
 
-def test_hardware_ws_handshake_and_stats(monkeypatch):
-    # Patch the acceptance check to be awaitable (bug in implementation uses await on sync fn)
-    from app.utils import connection_manager as cm
+@pytest.fixture()
+def token(monkeypatch):
+    with signed_in_app(app) as (Session, _, jwt):
+        # Sockets open their own short-lived sessions instead of using get_db.
+        for module in (ws_auth, ws_router, object_detection_router):
+            monkeypatch.setattr(module, "SessionLocal", Session)
+        yield jwt
 
-    async def _fake_ensure_already_accepted(self, websocket):
-        # No-op: test client already accepts before connect()
-        return None
 
-    monkeypatch.setattr(cm.DetectionWebSocketManager, "_ensure_already_accepted", _fake_ensure_already_accepted, raising=True)
+@pytest.mark.parametrize("url", ["/ws/hardware-detection", "/object-detection/ws"])
+def test_socket_without_a_token_is_closed(url):
+    with client.websocket_connect(url) as websocket:
+        with pytest.raises(WebSocketDisconnect) as closed:
+            websocket.receive_json()
+    assert closed.value.code == 1008
 
+
+def test_hardware_ws_handshake_and_stats(token):
     # Connect to /ws/hardware-detection and verify connection message
-    with client.websocket_connect("/ws/hardware-detection") as websocket:
+    with client.websocket_connect(f"/ws/hardware-detection?token={token}") as websocket:
         initial_msg = websocket.receive_json()
         assert initial_msg.get("type") == "connection_established"
         assert "connection_id" in initial_msg
@@ -56,7 +68,7 @@ def test_hardware_ws_handshake_and_stats(monkeypatch):
             pytest.fail("Did not receive subscription_removed after unsubscribe")
 
 
-def test_object_detection_ws_returns_detections(monkeypatch):
+def test_object_detection_ws_returns_detections(monkeypatch, token):
     # Patch ObjectDetector and enrichment utilities to avoid real YOLO/DB
     from app.camera_object_detection.routes import object_detection_router as odr
 
@@ -110,7 +122,7 @@ def test_object_detection_ws_returns_detections(monkeypatch):
     from app.camera_object_detection.services import hardware_detection_service as hds_module
     monkeypatch.setattr(hds_module, "HardwareDetectionService", _FakeHDS, raising=True)
 
-    with client.websocket_connect("/object-detection/ws") as websocket:
+    with client.websocket_connect(f"/object-detection/ws?token={token}") as websocket:
         # Send a minimal payload with a dummy image string
         websocket.send_text(json.dumps({"image": "dummy", "timestamp": 0}))
         msg = websocket.receive_json()

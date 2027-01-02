@@ -1,7 +1,8 @@
+import os
 import requests
 
 API_URL = "http://localhost:8000/hydro/devices"  # Replace with actual base URL
-TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbiIsImV4cCI6MTc1MzY3NTc1M30.2_OJDl4lHrphR3eVMD68OurKW1T5Yixk3ETs2_kMNQo"        # Replace with real token
+TOKEN = os.environ["API_TOKEN"]  # never commit a real token
 
 headers = {
     "Authorization": f"Bearer {TOKEN}",

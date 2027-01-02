@@ -464,7 +464,7 @@ def test_tenant_admin_cannot_change_platform_roles(world, client, auth, db):
 
 def test_platform_admin_can_manage_roles(world, client, auth, db):
     as_user(auth, db, "platform")
-    r = client.post("/roles/", json={"name": "cashier", "permissions": ["pay"]})
+    r = client.post("/roles/", json={"name": "cashier", "display_name": "Cashier", "permissions": ["pay"]})
     assert r.status_code == 200
     assert client.put(f"/roles/{r.json()['id']}", json={"description": "x"}).status_code == 200
     assert client.delete(f"/roles/{r.json()['id']}").status_code == 200
